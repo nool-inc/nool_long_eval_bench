@@ -136,6 +136,32 @@ class EvidenceGateTests(unittest.TestCase):
         self.assertIn("DEPENDENCY_METRICS_MISMATCH",
                       {item["code"] for item in report["issues"]})
 
+    def test_dependency_metric_primitives_are_independently_enforced(self):
+        valid = {
+            "applicable": True, "graph_present": True, "enforced": True,
+            "edge_count": 1, "waves": [["t1"]],
+            "dependency_wait_ms": {"t1": 0.0},
+            "predecessor_landed_commits": {"t1": {}},
+            "ordering_violations": 0, "blocked_tickets": [],
+        }
+        mutations = (
+            lambda metric: metric.update(applicable="yes"),
+            lambda metric: metric.update(graph_present=False),
+            lambda metric: metric.update(edge_count=0),
+        )
+        expected = ("DEPENDENCY_METRICS_INVALID",
+                    "DEPENDENCY_METRICS_MISMATCH",
+                    "DEPENDENCY_METRICS_MISMATCH")
+        for mutate, code in zip(mutations, expected):
+            rows = self.paired_rows()
+            metric = copy.deepcopy(valid)
+            mutate(metric)
+            rows[0]["dependency_metrics"] = metric
+            with self.subTest(code=code):
+                report = self.run_audit(rows)
+                self.assertEqual(report["status"], "invalid")
+                self.assertIn(code, {item["code"] for item in report["issues"]})
+
     def test_nool_dependency_arm_requires_semantic_plan_evidence(self):
         rows = self.paired_rows()
         rows[0]["arm"] = "nool_tasks_sdd_aram"

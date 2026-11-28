@@ -1,0 +1,27 @@
+diff --git a/api/handlers.go b/api/handlers.go
+--- a/api/handlers.go
++++ b/api/handlers.go
+@@ -46,6 +46,15 @@ func (a *App) handleOrderCreate(w http.ResponseWriter, r *http.Request) {
+ 	writeJSON(w, http.StatusOK, ord)
+ }
+ 
++func (a *App) handleOrderReceipt(w http.ResponseWriter, r *http.Request) {
++	receipt, err := a.Orders.Receipt(r.URL.Query().Get("id"))
++	if err != nil {
++		writeJSON(w, http.StatusNotFound, map[string]string{"error": err.Error()})
++		return
++	}
++	writeJSON(w, http.StatusOK, receipt)
++}
++
+ func atoi(s string) int {
+ 	n := 0
+ 	for _, c := range s {
+diff --git a/api/router.go b/api/router.go
+--- a/api/router.go
++++ b/api/router.go
+@@ -19,3 +19,4 @@ func (a *App) Router() *http.ServeMux {
+ 	mux.HandleFunc("/orders/create", a.handleOrderCreate)
++	mux.HandleFunc("/orders/receipt", a.handleOrderReceipt)
+ 	return mux
+ }

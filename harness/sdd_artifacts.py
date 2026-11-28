@@ -40,19 +40,39 @@ def install_bundle(workspace: Path, tickets: list[dict], commands: dict,
     """
     root = Path(workspace) / ROOT
     _write(root / "constitution.md", CONSTITUTION)
+    dependencies = {ticket["id"]: list(ticket.get("depends_on", []))
+                    for ticket in tickets}
+    edges = [{"from": dep, "to": tid} for tid, deps in dependencies.items()
+             for dep in deps]
     manifest = {
         "schema": "benchmark-sdd/v1",
         "repository": repository,
         "language": language,
         "artifact_order": ["constitution", "spec", "plan", "tasks"],
         "tickets": [ticket["id"] for ticket in tickets],
+        "dependency_edges": edges,
     }
     _write(root / "manifest.json", json.dumps(manifest, indent=2, sort_keys=True))
     verify = " and ".join("`" + " ".join(commands[name]) + "`"
                           for name in ("build", "test"))
+    shared = ["# Dependency-ordered implementation tasks", ""]
+    for ticket in tickets:
+        deps = dependencies[ticket["id"]]
+        parallel = " [P]" if not deps else ""
+        paths = ", ".join(f"`{path}`" for path in ticket["footprint"])
+        shared.append(f"- [ ] [{ticket['id']}]{parallel} {ticket['title']} — {paths}")
+        if deps:
+            shared.append(f"  - blocked by: {', '.join(deps)}")
+    shared += ["", "## Dependency graph", ""]
+    shared += ([f"- {edge['from']} -> {edge['to']}" for edge in edges]
+               or ["- No prerequisite edges."])
+    _write(root / "tasks.md", "\n".join(shared))
     for ticket in tickets:
         base = root / "features" / ticket["id"]
         scope = "\n".join(f"- `{path}`" for path in ticket["footprint"])
+        deps = dependencies[ticket["id"]]
+        prerequisites = ("\n".join(f"- `{dep}` must be landed" for dep in deps)
+                         if deps else "- None; this is a root task.")
         _write(base / "spec.md", f"""# {ticket['id']}: {ticket['title']}
 
 ## Intent
@@ -63,6 +83,10 @@ def install_bundle(workspace: Path, tickets: list[dict], commands: dict,
 
 {scope}
 
+## Prerequisites
+
+{prerequisites}
+
 ## Acceptance
 
 - The requested behavior is implemented.
@@ -71,7 +95,7 @@ def install_bundle(workspace: Path, tickets: list[dict], commands: dict,
 """)
         _write(base / "plan.md", f"""# Implementation plan
 
-1. Inspect the declared scope and its direct dependencies.
+1. Confirm prerequisites ({', '.join(deps) if deps else 'none'}) have landed.
 2. Make the smallest change satisfying `spec.md`.
 3. Verify with {verify}.
 4. Review the final diff against the constitution and feature specification.
@@ -91,7 +115,8 @@ def install_bundle(workspace: Path, tickets: list[dict], commands: dict,
         digest.update(rel.encode() + b"\0" + data + b"\0")
         files.append(rel)
     return {"schema": "benchmark-sdd/v1", "sha256": digest.hexdigest(),
-            "files": files, "ticket_count": len(tickets)}
+            "files": files, "ticket_count": len(tickets),
+            "dependency_edges": edges, "dependency_edge_count": len(edges)}
 
 
 def prompt_suffix(ticket_id: str) -> str:
@@ -99,7 +124,8 @@ def prompt_suffix(ticket_id: str) -> str:
     return f"""
 
 Specification-driven workflow (required): first read
-`{ROOT.as_posix()}/constitution.md`, `{base}/spec.md`, `{base}/plan.md`, and
+`{ROOT.as_posix()}/constitution.md`, `{ROOT.as_posix()}/tasks.md`,
+`{base}/spec.md`, `{base}/plan.md`, and
 `{base}/tasks.md`. Implement from those frozen artifacts, run their verification
 steps, and review the final diff against the specification before landing.
 Do not edit the benchmark SDD artifacts.

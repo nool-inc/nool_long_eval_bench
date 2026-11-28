@@ -34,13 +34,25 @@ class SDDPolicyTests(unittest.TestCase):
         self.assertTrue(cell["nool_tasks"])
         self.assertEqual(ARMS["nool_tasks_sdd_aram"]["merge"],
                          "task_propose")
+        self.assertEqual(ARMS["nool_tasks_sdd_aram"]["dispatch"],
+                         "dependency")
+        self.assertTrue(ARMS["nool_tasks_sdd_aram"]["semantic_plan"])
+        self.assertEqual(ARMS["git_speckit"]["dispatch"], "dependency")
+        self.assertIn(["git_speckit", "nool_tasks_sdd_aram"],
+                      protocol["primary_comparisons"])
         self.assertIn("stratify_by", protocol["analysis_rules"])
         self.assertTrue(protocol["pairing"]["require_explicit_shuffle_seed"])
         for metric in ("owned_acceptance", "workflow_wall_ms",
                        "workflow_throughput_owned_per_min",
                        "cost_per_owned_acceptance_usd",
-                       "task_ledger_metrics", "policy_metrics"):
+                       "task_ledger_metrics", "policy_metrics",
+                       "dependency_metrics"):
             self.assertIn(metric, protocol["required_metrics"])
+        for control in ("dependency_dag", "three_module_dependency_chain",
+                        "conflicting_task_footprints",
+                        "gold_empty_and_predecessor_validation",
+                        "same_dependency_dag_within_pair"):
+            self.assertTrue(protocol["required_controls"][control])
         self.assertEqual(len(digest), 64)
 
     def test_every_aram_rule_has_a_git_scanner_counterpart(self):

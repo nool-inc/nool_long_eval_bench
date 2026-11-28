@@ -55,12 +55,67 @@ def validate_corpus(corpus, protocol):
     ids = [ticket.get("id") for ticket in corpus.get("tickets", [])]
     if not ids or any(not tid for tid in ids) or len(ids) != len(set(ids)):
         raise ValueError("ticket ids must be present and unique")
+    by_id = {ticket["id"]: ticket for ticket in corpus["tickets"]}
     for ticket in corpus["tickets"]:
         for key in ("id", "title", "spec", "footprint"):
             if key not in ticket:
                 raise ValueError(f"ticket {ticket.get('id')} missing {key}")
         if not isinstance(ticket["footprint"], list):
             raise ValueError(f"ticket {ticket['id']} footprint must be a list")
+        deps = ticket.setdefault("depends_on", [])
+        if (not isinstance(deps, list) or
+                not all(isinstance(dep, str) and dep for dep in deps)):
+            raise ValueError(f"ticket {ticket['id']} depends_on must be a string list")
+        if ticket["id"] in deps:
+            raise ValueError(f"ticket {ticket['id']} cannot depend on itself")
+        unknown = sorted(set(deps) - set(by_id))
+        if unknown:
+            raise ValueError(f"ticket {ticket['id']} has unknown dependencies: {unknown}")
+
+    visiting, visited = set(), set()
+    def visit(tid):
+        if tid in visiting:
+            raise ValueError(f"dependency cycle includes {tid}")
+        if tid in visited:
+            return
+        visiting.add(tid)
+        for dep in by_id[tid]["depends_on"]:
+            visit(dep)
+        visiting.remove(tid)
+        visited.add(tid)
+    for tid in by_id:
+        visit(tid)
+
+    controls = protocol.get("required_controls") or {}
+    if controls.get("dependency_dag"):
+        edges = [(dep, ticket["id"]) for ticket in corpus["tickets"]
+                 for dep in ticket["depends_on"]]
+        if not edges:
+            raise ValueError("protocol requires a non-empty dependency DAG")
+        overlaps = []
+        for i, left in enumerate(corpus["tickets"]):
+            for right in corpus["tickets"][i + 1:]:
+                if set(left["footprint"]) & set(right["footprint"]):
+                    overlaps.append((left["id"], right["id"]))
+        if controls.get("conflicting_task_footprints") and not overlaps:
+            raise ValueError("protocol requires overlapping task footprints")
+        if controls.get("three_module_dependency_chain"):
+            memo = {}
+            def chains(tid):
+                if tid not in memo:
+                    deps = by_id[tid]["depends_on"]
+                    memo[tid] = ([[tid]] if not deps else
+                                 [chain + [tid] for dep in deps
+                                  for chain in chains(dep)])
+                return memo[tid]
+            valid = False
+            for tid in by_id:
+                for chain in chains(tid):
+                    modules = {path.split("/", 1)[0] for node in chain
+                               for path in by_id[node]["footprint"]}
+                    valid |= len(chain) >= 3 and len(modules) >= 3
+            if not valid:
+                raise ValueError("protocol requires a dependency chain spanning three modules")
     return True
 
 

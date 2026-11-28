@@ -18,6 +18,7 @@ fails. Do not pool scripted-adapter records with real-model results — the
 harness records harness="scripted" in provenance for exactly that reason.
 """
 import re
+import subprocess
 import time
 from pathlib import Path
 
@@ -238,6 +239,21 @@ func ResetIDs() { counter = 0 }
 
 SOLUTIONS = {"t1": _t1, "t2": _t2, "t3": _t3, "t4": _t4,
              "t5": _t5, "t6": _t6, "t7": _t7, "t8": _t8}
+
+
+def _dependency_patch(tid):
+    patch = (Path(__file__).resolve().parents[2] / "tasks" / "fleet_service" /
+             "validation_sdd_deps" / "patches" / f"{tid}.patch")
+    def apply(ws):
+        result = subprocess.run(["git", "apply", str(patch)], cwd=ws,
+                                text=True, capture_output=True)
+        if result.returncode:
+            raise RuntimeError(result.stderr.strip())
+    return apply
+
+
+for _tid in ("t61", "t62", "t63", "t64", "t65", "t66"):
+    SOLUTIONS[_tid] = _dependency_patch(_tid)
 
 _TICKET_RE = re.compile(r"Ticket\s+([a-z]?t?\d+)\s", re.IGNORECASE)
 

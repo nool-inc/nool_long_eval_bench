@@ -1,0 +1,31 @@
+diff --git a/model/order.go b/model/order.go
+--- a/model/order.go
++++ b/model/order.go
+@@ -7,3 +7,9 @@ type Order struct {
+ 	Cents  int
+ 	Label  string
+ }
++
++type OrderReceipt struct {
++	ID     string
++	Label  string
++	Amount int
++}
+diff --git a/service/orders.go b/service/orders.go
+--- a/service/orders.go
++++ b/service/orders.go
+@@ -40,6 +40,14 @@ func (o *Orders) Get(id string) (*model.Order, error) {
+ 	return &ord, nil
+ }
+ 
++func (o *Orders) Receipt(id string) (*model.OrderReceipt, error) {
++	ord, err := o.Get(id)
++	if err != nil {
++		return nil, err
++	}
++	return &model.OrderReceipt{ID: ord.ID, Label: ord.Label, Amount: ord.Cents}, nil
++}
++
+ // TotalFor sums cents across a user's orders.
+ func (o *Orders) TotalFor(userID string) int {
+ 	total := 0

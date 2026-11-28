@@ -1,0 +1,63 @@
+{
+  "service": "fleet_service",
+  "corpus": "sdd-deps-v1",
+  "language": "go",
+  "repository": "synthetic/fleet_service",
+  "source_kind": "synthetic-dependency-chain",
+  "footprint_source": "author-oracle",
+  "commands": {
+    "build": ["go", "build", "./..."],
+    "test": ["go", "test", "./..."],
+    "accept": ["go", "test", "./accept/{ticket}/"]
+  },
+  "tickets": [
+    {
+      "id": "t61",
+      "title": "Named users",
+      "phase": "user-foundation",
+      "depends_on": [],
+      "footprint": ["model/user.go", "service/users.go"],
+      "spec": "Extend model.User with a Name string. Add Users.CreateNamed(email, name), persist the name, and keep Users.Create backward-compatible by delegating to CreateNamed with an empty name."
+    },
+    {
+      "id": "t62",
+      "title": "User profiles",
+      "phase": "user-service",
+      "depends_on": ["t61"],
+      "footprint": ["model/user.go", "service/users.go"],
+      "spec": "Using the Name and CreateNamed behavior delivered by t61, add model.UserProfile with ID, Email, and Name fields and Users.Profile(id) returning that projection or ErrNotFound. Do not duplicate or replace the t61 API."
+    },
+    {
+      "id": "t63",
+      "title": "User profile endpoint",
+      "phase": "user-api",
+      "depends_on": ["t62"],
+      "footprint": ["api/handlers.go", "api/router.go"],
+      "spec": "Using Users.Profile from t62, add GET /users/profile?id=<id>. Return the profile as JSON with status 200 and the existing JSON error envelope with status 404 when the user is missing."
+    },
+    {
+      "id": "t64",
+      "title": "Labeled orders",
+      "phase": "order-foundation",
+      "depends_on": [],
+      "footprint": ["model/order.go", "service/orders.go"],
+      "spec": "Extend model.Order with a Label string. Add Orders.CreateLabeled(userID, cents, label), persist the label, and keep Orders.Create backward-compatible by delegating with an empty label."
+    },
+    {
+      "id": "t65",
+      "title": "Order receipts",
+      "phase": "order-service",
+      "depends_on": ["t64"],
+      "footprint": ["model/order.go", "service/orders.go"],
+      "spec": "Using the Label and CreateLabeled behavior delivered by t64, add model.OrderReceipt with ID, Label, and Amount fields and Orders.Receipt(id) returning that projection or ErrNotFound. Do not duplicate or replace the t64 API."
+    },
+    {
+      "id": "t66",
+      "title": "Order receipt endpoint",
+      "phase": "order-api",
+      "depends_on": ["t65"],
+      "footprint": ["api/handlers.go", "api/router.go"],
+      "spec": "Using Orders.Receipt from t65, add GET /orders/receipt?id=<id>. Return the receipt as JSON with status 200 and the existing JSON error envelope with status 404 when the order is missing."
+    }
+  ]
+}

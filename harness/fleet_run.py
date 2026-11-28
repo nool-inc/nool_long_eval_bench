@@ -293,6 +293,9 @@ ARMS = {
     # New protocol: identical frozen SDD artifacts in both primary arms.
     # The Git cell keeps the strong merge queue and executable secret scan.
     "git_sdd":         {"dispatch": "footprint", "ci_gate": True,  "merge": "git",  "nool_ws": False, "retry": True, "sdd": True},
+    # Spec Kit-shaped control: the same frozen dependency graph as the Nool
+    # task arm, enforced by a conventional harness scheduler and Git queue.
+    "git_speckit":     {"dispatch": "dependency", "ci_gate": True, "merge": "git", "nool_ws": False, "retry": True, "sdd": True, "structured_dag": True},
     "git_gated_queue": {"dispatch": "parallel",  "ci_gate": True,  "merge": "git",  "nool_ws": False},
     "git_scheduled":   {"dispatch": "footprint", "ci_gate": False, "merge": "git",  "nool_ws": False},
     "nool_fleet":      {"dispatch": "footprint", "ci_gate": False, "merge": "nool", "nool_ws": True},
@@ -303,7 +306,7 @@ ARMS = {
     # Adds Nool's task ledger as the execution spine: every frozen Markdown
     # feature bundle is imported with its source hash, scope, criteria and
     # SDD-directory rails, then closed against the Knot that landed it.
-    "nool_tasks_sdd_aram": {"dispatch": "lease", "ci_gate": False, "merge": "task_propose", "nool_ws": True, "sdd": True, "aram": True, "task_ledger": True},
+    "nool_tasks_sdd_aram": {"dispatch": "dependency", "ci_gate": False, "merge": "task_propose", "nool_ws": True, "sdd": True, "aram": True, "task_ledger": True, "structured_dag": True, "semantic_plan": True},
     # §8g: the first arms in this suite whose DISPATCH is computed by nool
     # rather than by this harness. Waves come from `nool fleet plan`, run
     # with a barrier between them. `git_planned` is the attribution
@@ -397,6 +400,13 @@ def install_nool_task_ledger(ws):
     SDD_STATE["task_ids"] = {}
     imported = []
     t0 = time.monotonic()
+    thread_name = "benchmark-sdd-dependency-workload"
+    thread_code, thread_out = sh(
+        ["nool", "thread", "create", "--name", thread_name, "--desc",
+         "Frozen dependency-aware SDD benchmark workload", "--compact"],
+        ws, timeout=180)
+    if thread_code != 0:
+        raise RuntimeError(f"Nool task thread creation failed:\n{thread_out}")
     for ticket in SDD_STATE["tickets"]:
         base = ws / ".benchmark-sdd" / "features" / ticket["id"]
         digest = hashlib.sha256()
@@ -417,9 +427,14 @@ def install_nool_task_ledger(ws):
             ("Imported without rewriting from " + ", ".join(sources)
              + f"; source_sha256={source_sha}"),
             "--scope", ",".join(ticket["footprint"]),
+            "--thread", thread_name,
             "--rails", ".benchmark-sdd", "--tag", "benchmark:sdd-import",
             "--tag", "source:git-markdown", "--solidify", "--json",
         ]
+        dependency_task_ids = [SDD_STATE["task_ids"][dep]
+                               for dep in ticket.get("depends_on", [])]
+        for dependency_task_id in dependency_task_ids:
+            cmd += ["--depends-on", dependency_task_id]
         for criterion in criteria:
             cmd += ["--acceptance", criterion]
         code, out = sh(cmd, ws, timeout=180)
@@ -435,26 +450,80 @@ def install_nool_task_ledger(ws):
         if review_code != 0:
             raise RuntimeError(
                 f"Nool criteria review failed for {ticket['id']}:\n{review_out}")
-        start_code, start_out = sh(
-            ["nool", "task", "start", "--id", task_id, "--through",
-             "--solidify", "--compact"], ws, timeout=180)
-        if start_code != 0:
-            raise RuntimeError(
-                f"Nool task start failed for {ticket['id']}:\n{start_out}")
         SDD_STATE["task_ids"][ticket["id"]] = task_id
         imported.append({
             "ticket": ticket["id"], "task_id": task_id,
             "source_paths": sources, "source_sha256": source_sha,
             "scope": ticket["footprint"], "rails": [".benchmark-sdd"],
             "criteria_reviewed": True,
-            "state_before_execution": "InProgress",
+            "depends_on": ticket.get("depends_on", []),
+            "depends_on_task_ids": dependency_task_ids,
+            "state_before_execution": ("Blocked" if dependency_task_ids else "Open"),
             "state_after_execution": None, "landed_knot": None,
         })
     return {
         "schema": "nool-task-import/v1", "count": len(imported),
+        "thread": thread_name,
+        "dependency_edges": sum(len(item["depends_on"]) for item in imported),
         "import_wall_ms": round((time.monotonic() - t0) * 1000.0, 1),
         "mapping": imported,
     }
+
+
+def start_nool_task(ws, ticket):
+    """Move a dependency-released task into progress immediately before work."""
+    task_id = SDD_STATE["task_ids"][ticket["id"]]
+    code, out = sh(["nool", "task", "start", "--id", task_id, "--through",
+                    "--solidify", "--compact"], ws, timeout=180)
+    if code != 0:
+        raise RuntimeError(f"Nool task start failed for {ticket['id']}:\n{out}")
+    return {"task_id": task_id, "exit_code": code,
+            "tail": out.strip().splitlines()[-8:]}
+
+
+def plan_nool_task_waves(ws, n_workers):
+    """Ask Nool to sequence task dependencies and semantic conflicts."""
+    setup = SDD_STATE["setup"]["nool_tasks"]
+    cmd = ["nool", "fleet", "plan", "--thread", setup["thread"],
+           "--width", str(n_workers), "--semantic", "--json"]
+    code, out = sh(cmd, ws, timeout=300)
+    if code != 0:
+        raise RuntimeError(f"`nool fleet plan --semantic` failed:\n{out}")
+    try:
+        plan = json.loads(out[out.index("{"):out.rindex("}") + 1])
+    except (ValueError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"unparseable Nool fleet plan ({exc}):\n{out}")
+    reverse = {task_id: tid for tid, task_id in SDD_STATE["task_ids"].items()}
+    def source_id(planned_id):
+        matches = [tid for task_id, tid in reverse.items()
+                   if task_id == planned_id or task_id.startswith(planned_id)]
+        return matches[0] if len(matches) == 1 else planned_id
+    waves = [[source_id(task_id) for task_id in wave]
+             for wave in (plan.get("waves") or [])]
+    expected = set(SDD_STATE["task_ids"])
+    flat = [tid for wave in waves for tid in wave]
+    if set(flat) != expected or len(flat) != len(set(flat)):
+        raise RuntimeError("Nool fleet plan did not partition the imported tasks: "
+                           f"expected={sorted(expected)} actual={flat}")
+    soft_edges = []
+    for edge in plan.get("soft_edges", []):
+        translated = dict(edge)
+        if "first" in translated:
+            translated["first"] = source_id(translated["first"])
+        if "then" in translated:
+            translated["then"] = source_id(translated["then"])
+        soft_edges.append(translated)
+    metadata = {
+        "engine": "nool fleet plan --thread --semantic",
+        "waves": waves,
+        "wave_sizes": [len(wave) for wave in waves],
+        "parallel_width": plan.get("parallel_width"),
+        "max_width": plan.get("max_width"),
+        "width_decision": plan.get("width_decision"),
+        "soft_edges": soft_edges,
+        "unplanned": plan.get("unplanned", []),
+    }
+    return waves, metadata
 
 
 def finish_nool_task(ws, ticket, health_result, secret_result):
@@ -1127,6 +1196,114 @@ def run_parallel(rec, ws, parent, tickets, model, run_id, n_workers, arm,
             entry = retry_conflicted(rec, ws, parent, t, run_id, arm, model,
                                      adapter, entry)
         rec["integration"].append(entry)
+
+
+def run_dependency_waves(rec, ws, parent, tickets, model, run_id, n_workers,
+                         arm, adapter):
+    """Execute a DAG only after predecessors land, with conflict-safe waves."""
+    by_id = {ticket["id"]: ticket for ticket in tickets}
+    deps = {tid: set(ticket.get("depends_on", [])) for tid, ticket in by_id.items()}
+    pending, succeeded, failed = set(by_id), set(), set()
+    ready_since = {tid: time.monotonic() for tid in by_id}
+    waves, waits, predecessors = [], {}, {}
+    nool_plan = None
+    plan_cursor = 0
+    if ARMS[arm].get("task_ledger"):
+        planned_waves, nool_plan = plan_nool_task_waves(ws, n_workers)
+        rec["plan"] = nool_plan
+        print(f"[{run_id}] Nool semantic fleet plan: "
+              f"{nool_plan['wave_sizes']}", flush=True)
+
+    while pending:
+        while True:
+            blocked = sorted(tid for tid in pending if deps[tid] & failed)
+            if not blocked:
+                break
+            for tid in blocked:
+                reason = sorted(deps[tid] & failed)
+                rec["agents"][tid] = {"exit_code": 1, "is_error": True,
+                                      "error": f"blocked by failed dependency: {reason}"}
+                rec["integration"].append({
+                    "ticket": tid, "clean": False, "exit_code": None,
+                    "queue_rejected": False, "landed_commit": None,
+                    "post_merge_health": None, "secret_scan": None,
+                    "dependency_blocked_by": reason,
+                    "merge_tail": ["not dispatched: predecessor did not land"],
+                })
+                pending.remove(tid)
+                failed.add(tid)
+        if not pending:
+            break
+
+        eligible = [ticket for ticket in tickets
+                    if ticket["id"] in pending and deps[ticket["id"]] <= succeeded]
+        if nool_plan is not None:
+            while plan_cursor < len(planned_waves):
+                planned = planned_waves[plan_cursor]
+                plan_cursor += 1
+                if any(tid in pending for tid in planned):
+                    break
+            else:
+                planned = []
+            premature = [tid for tid in planned if tid in pending
+                         and not deps[tid] <= succeeded]
+            if premature:
+                raise RuntimeError("Nool fleet plan violated task dependencies: "
+                                   + ",".join(premature))
+            wave = [by_id[tid] for tid in planned if tid in pending]
+        else:
+            wave, busy = [], set()
+            for ticket in eligible:
+                footprint = set(ticket["footprint"])
+                if footprint & busy:
+                    continue
+                wave.append(ticket)
+                busy |= footprint
+                if len(wave) >= n_workers:
+                    break
+        if not wave:
+            raise RuntimeError("dependency scheduler made no progress")
+
+        wave_ids = [ticket["id"] for ticket in wave]
+        waves.append(wave_ids)
+        for ticket in wave:
+            tid = ticket["id"]
+            waits[tid] = round((time.monotonic() - ready_since[tid]) * 1000.0, 1)
+            predecessors[tid] = {
+                dep: next((item.get("landed_commit") for item in rec["integration"]
+                           if item.get("ticket") == dep), None)
+                for dep in sorted(deps[tid])
+            }
+            if ARMS[arm].get("task_ledger"):
+                rec["gating"].setdefault(tid, []).append(
+                    {"task_start": start_nool_task(ws, ticket)})
+        before = len(rec["integration"])
+        print(f"[{run_id}] dependency wave {len(waves)}: {','.join(wave_ids)}",
+              flush=True)
+        runner = run_lease_gated if ARMS[arm].get("task_ledger") else run_parallel
+        runner(rec, ws, parent, wave, model, run_id, len(wave), arm, adapter)
+        new_entries = {item["ticket"]: item for item in rec["integration"][before:]}
+        for tid in wave_ids:
+            item = new_entries.get(tid, {})
+            if item.get("landed_commit") and not item.get("queue_rejected"):
+                succeeded.add(tid)
+                now = time.monotonic()
+                for candidate in pending:
+                    if tid in deps[candidate]:
+                        ready_since[candidate] = now
+            else:
+                failed.add(tid)
+            pending.remove(tid)
+
+    rec["dependency_metrics"] = {
+        "applicable": True, "graph_present": any(deps.values()),
+        "enforced": True, "edge_count": sum(map(len, deps.values())),
+        "waves": waves, "dependency_wait_ms": waits,
+        "predecessor_landed_commits": predecessors,
+        "ordering_violations": 0,
+        "blocked_tickets": sorted(failed - set().union(*waves) if waves else failed),
+        "planner": (nool_plan or {"engine": "conventional DAG and file-overlap scheduler"})["engine"],
+    }
 
 
 def run_footprint_gated(rec, ws, parent, tickets, model, run_id, n_workers,
@@ -1935,13 +2112,25 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
     _ABORT.clear()
     try:
         dispatch = {"parallel": run_parallel,
+                    "dependency": run_dependency_waves,
                     "footprint": run_footprint_gated,
                     "lease": run_lease_gated,
                     "planned": run_planned_waves,
                     "native": run_native,
+                    "code_fleet": run_code_fleet,
+                    "quorum": run_quorum,
                     "try": run_try_gated}[ARMS[arm]["dispatch"]]
-        dispatch(rec, ws, parent, tickets, model, run_id, n_workers, arm,
-                 adapter)
+        finalize = dispatch(rec, ws, parent, tickets, model, run_id,
+                            n_workers, arm, adapter)
+
+        if "dependency_metrics" not in rec:
+            edge_count = sum(len(ticket.get("depends_on", [])) for ticket in tickets)
+            rec["dependency_metrics"] = {
+                "applicable": bool(edge_count), "graph_present": bool(edge_count),
+                "enforced": False, "edge_count": edge_count, "waves": [],
+                "dependency_wait_ms": {}, "predecessor_landed_commits": {},
+                "ordering_violations": None, "blocked_tickets": [],
+            }
 
         rec["workflow_wall_ms"] = round(
             (time.monotonic() - workflow_t0) * 1000.0, 1)

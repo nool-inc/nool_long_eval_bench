@@ -1,0 +1,25 @@
+diff --git a/model/order.go b/model/order.go
+--- a/model/order.go
++++ b/model/order.go
+@@ -4,4 +4,5 @@ type Order struct {
+ 	ID     string
+ 	UserID string
+ 	Cents  int
++	Label  string
+ }
+diff --git a/service/orders.go b/service/orders.go
+--- a/service/orders.go
++++ b/service/orders.go
+@@ -14,7 +14,11 @@ type Orders struct {
+ }
+ 
+ func (o *Orders) Create(userID string, cents int) (*model.Order, error) {
+-	ord := &model.Order{ID: util.NewID("order"), UserID: userID, Cents: cents}
++	return o.CreateLabeled(userID, cents, "")
++}
++
++func (o *Orders) CreateLabeled(userID string, cents int, label string) (*model.Order, error) {
++	ord := &model.Order{ID: util.NewID("order"), UserID: userID, Cents: cents, Label: label}
+ 	b, err := json.Marshal(ord)
+ 	if err != nil {
+ 		return nil, err

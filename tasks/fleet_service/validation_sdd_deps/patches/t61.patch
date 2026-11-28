@@ -1,0 +1,26 @@
+diff --git a/model/user.go b/model/user.go
+--- a/model/user.go
++++ b/model/user.go
+@@ -3,5 +3,6 @@ package model
+ type User struct {
+ 	ID     string
+ 	Email  string
++	Name   string
+ 	Active bool
+ }
+diff --git a/service/users.go b/service/users.go
+--- a/service/users.go
++++ b/service/users.go
+@@ -17,7 +17,11 @@ type Users struct {
+ }
+ 
+ func (u *Users) Create(email string) (*model.User, error) {
+-	usr := &model.User{ID: util.NewID("user"), Email: email, Active: true}
++	return u.CreateNamed(email, "")
++}
++
++func (u *Users) CreateNamed(email, name string) (*model.User, error) {
++	usr := &model.User{ID: util.NewID("user"), Email: email, Name: name, Active: true}
+ 	b, err := json.Marshal(usr)
+ 	if err != nil {
+ 		return nil, err

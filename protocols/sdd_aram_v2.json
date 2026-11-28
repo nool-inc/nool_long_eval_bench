@@ -2,7 +2,7 @@
   "protocol_id": "sdd-aram-v2-task-ledger-ablation",
   "status": "frozen",
   "frozen_utc": "2026-11-28T00:00:00Z",
-  "purpose": "Measure the incremental effect of importing frozen Git/Markdown SDD artifacts into Nool tasks under active ARAM and Nool coordination.",
+  "purpose": "Compare static Git/Markdown SDD, dependency-enforced Spec Kit-shaped Git SDD, Nool coordination, and dependency-aware Nool tasks under active ARAM on a composed multi-module workload.",
   "primary_unit": "run",
   "minimum_repetitions_per_arm_cell": 10,
   "pairing": {
@@ -29,11 +29,13 @@
   },
   "primary_comparisons": [
     ["git_sdd", "nool_sdd_aram"],
-    ["nool_sdd_aram", "nool_tasks_sdd_aram"]
+    ["nool_sdd_aram", "nool_tasks_sdd_aram"],
+    ["git_speckit", "nool_tasks_sdd_aram"]
   ],
   "factorial_cells": {
     "git_prompt": {"sdd": false, "nool": false, "aram": false, "nool_tasks": false, "runner_arm": "git_competitive"},
     "git_sdd": {"sdd": true, "nool": false, "aram": false, "nool_tasks": false, "runner_arm": "git_sdd"},
+    "git_speckit": {"sdd": true, "nool": false, "aram": false, "nool_tasks": false, "structured_dependency_dag": true, "runner_arm": "git_speckit"},
     "nool_prompt": {"sdd": false, "nool": true, "aram": false, "nool_tasks": false, "runner_arm": "nool_gated"},
     "nool_sdd_aram": {"sdd": true, "nool": true, "aram": true, "nool_tasks": false, "runner_arm": "nool_sdd_aram"},
     "nool_tasks_sdd_aram": {"sdd": true, "nool": true, "aram": true, "nool_tasks": true, "runner_arm": "nool_tasks_sdd_aram"}
@@ -56,6 +58,7 @@
     "methodology",
     "governance_setup",
     "task_ledger_metrics",
+    "dependency_metrics",
     "policy_metrics",
     "pair_id",
     "ticket_order"
@@ -69,7 +72,12 @@
     "same_model_prompt_budget_and_corpus": true,
     "same_seed_and_ticket_order_within_pair": true,
     "score_final_repository_state": true,
-    "scripted_runs_are_smoke_only": true
+    "scripted_runs_are_smoke_only": true,
+    "dependency_dag": true,
+    "three_module_dependency_chain": true,
+    "conflicting_task_footprints": true,
+    "gold_empty_and_predecessor_validation": true,
+    "same_dependency_dag_within_pair": true
   },
   "analysis_rules": {
     "never_treat_tickets_as_independent_replicates": true,
@@ -93,9 +101,11 @@
     ]
   },
   "notes": [
-    "The original sdd-aram-v1 protocol remains immutable; v2 adds the Nool-task-ledger ablation.",
+    "The original sdd-aram-v1 protocol remains immutable; v2 adds a dependency corpus, a conventional structured-DAG control, and the Nool-task-ledger ablation.",
     "Every imported task records the exact Markdown source paths and SHA-256, declared code scope, SDD artifact rails, lifecycle states, and landed Knot.",
-    "The task arm uses the same frozen SDD artifacts and active ARAM pack as nool_sdd_aram so their pair isolates the task-ledger workflow.",
+    "The git_speckit label denotes a deterministic benchmark reproduction of dependency-ordered Spec Kit tasks; it is not a capability of Git core.",
+    "git_speckit and nool_tasks_sdd_aram consume the same frozen dependency DAG. git_speckit uses conventional prerequisite and exact-file-overlap scheduling; the Nool task arm uses nool fleet plan --thread --semantic, which may add auditable soft edges from semantic blast radius.",
+    "The task arm uses the same frozen SDD artifacts and active ARAM pack as nool_sdd_aram; its imported Nool tasks preserve prerequisite edges in one thread, Nool plans their parallel waves, and each task starts only when its planned wave is released.",
     "The git_sdd versus nool_sdd_aram comparison estimates the complete Nool-plus-ARAM workflow bundle and must not be presented as an ARAM-only effect.",
     "Execution wall time excludes setup; workflow wall time includes workspace, governance, SDD, and task-ledger setup through the end of execution."
   ]

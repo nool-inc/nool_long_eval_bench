@@ -1,0 +1,28 @@
+diff --git a/model/user.go b/model/user.go
+--- a/model/user.go
++++ b/model/user.go
+@@ -7,3 +7,9 @@ type User struct {
+ 	Name   string
+ 	Active bool
+ }
++
++type UserProfile struct {
++	ID    string
++	Email string
++	Name  string
++}
+diff --git a/service/users.go b/service/users.go
+--- a/service/users.go
++++ b/service/users.go
+@@ -43,3 +43,11 @@ func (u *Users) Get(id string) (*model.User, error) {
+ 	}
+ 	return &usr, nil
+ }
++
++func (u *Users) Profile(id string) (*model.UserProfile, error) {
++	usr, err := u.Get(id)
++	if err != nil {
++		return nil, err
++	}
++	return &model.UserProfile{ID: usr.ID, Email: usr.Email, Name: usr.Name}, nil
++}

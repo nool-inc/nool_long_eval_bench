@@ -370,6 +370,54 @@ def validate_record(row: dict[str, Any], line: int, protocol: dict[str, Any],
                                  "task counts and lifecycle timing must reconcile",
                                  run_id=rid, line=line))
 
+        dependency = row.get("dependency_metrics")
+        if (not isinstance(dependency, dict)
+                or not isinstance(dependency.get("applicable"), bool)):
+            out.append(issue("DEPENDENCY_METRICS_INVALID",
+                             "dependency_metrics must declare applicability",
+                             run_id=rid, line=line))
+        elif dependency["applicable"]:
+            waits = dependency.get("dependency_wait_ms")
+            predecessors = dependency.get("predecessor_landed_commits")
+            waves = dependency.get("waves")
+            flattened = ([tid for wave in waves for tid in wave]
+                         if isinstance(waves, list)
+                         and all(isinstance(wave, list) for wave in waves) else [])
+            valid = (
+                dependency.get("graph_present") is True
+                and isinstance(dependency.get("enforced"), bool)
+                and isinstance(dependency.get("edge_count"), int)
+                and dependency["edge_count"] > 0
+                and isinstance(waits, dict)
+                and all(tid in ticket_ids and finite_number(value)
+                        for tid, value in waits.items())
+                and isinstance(predecessors, dict)
+                and isinstance(dependency.get("blocked_tickets"), list)
+                and isinstance(dependency.get("ordering_violations"),
+                               (int, type(None))))
+            if dependency.get("enforced"):
+                valid = (valid and bool(waves) and len(flattened) == len(set(flattened))
+                         and set(flattened) <= ticket_ids
+                         and dependency.get("ordering_violations") == 0)
+            if row.get("arm") in ("git_speckit", "nool_tasks_sdd_aram"):
+                valid = valid and dependency.get("enforced") is True
+            if row.get("arm") == "git_speckit":
+                valid = (valid and dependency.get("planner") ==
+                         "conventional DAG and file-overlap scheduler")
+            if row.get("arm") == "nool_tasks_sdd_aram":
+                plan = row.get("plan")
+                valid = (valid and dependency.get("planner") ==
+                         "nool fleet plan --thread --semantic"
+                         and isinstance(plan, dict)
+                         and plan.get("engine") == dependency.get("planner")
+                         and plan.get("waves") == waves
+                         and isinstance(plan.get("soft_edges"), list)
+                         and plan.get("unplanned") == [])
+            if not valid:
+                out.append(issue("DEPENDENCY_METRICS_MISMATCH",
+                                 "dependency graph, waves, waits, and ordering must reconcile",
+                                 run_id=rid, line=line))
+
         policy = row.get("policy_metrics")
         if not isinstance(policy, dict) or not isinstance(policy.get("applicable"), bool):
             out.append(issue("POLICY_METRICS_INVALID",

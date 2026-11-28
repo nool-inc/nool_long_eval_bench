@@ -19,7 +19,8 @@ def write_protocol(root: Path, minimum=2):
                              "workflow_wall_ms", "throughput_owned_per_min",
                              "workflow_throughput_owned_per_min",
                              "cost_per_owned_acceptance_usd", "task_ledger_metrics",
-                             "policy_metrics", "pair_id", "ticket_order"],
+                             "policy_metrics", "dependency_metrics",
+                             "pair_id", "ticket_order"],
         "analysis_rules": {
             "exclude_scripted_adapter_from_evidence": True,
             "require_pair_id_match_for_primary_comparisons": True,
@@ -65,6 +66,7 @@ def record(arm="git", run_id="g1", protocol=None, digest=""):
         "pair_id": "pair-0", "shuffle_seed": 0, "ticket_order": ["t1"],
         "task_ledger_metrics": {"applicable": False},
         "policy_metrics": {"applicable": False},
+        "dependency_metrics": {"applicable": False},
     }
 
 
@@ -119,6 +121,36 @@ class EvidenceGateTests(unittest.TestCase):
             self.assertEqual(effect["interval_95pct"], [0.0, 0.0])
         self.assertIn("cell-level", report["claim_limit"])
         self.assertTrue(any("product-superiority" in item for item in report["limitations"]))
+
+    def test_dependency_metrics_fail_closed(self):
+        rows = self.paired_rows()
+        rows[0]["dependency_metrics"] = {
+            "applicable": True, "graph_present": True, "enforced": True,
+            "edge_count": 1, "waves": [["t1"]],
+            "dependency_wait_ms": {"t1": 0.0},
+            "predecessor_landed_commits": {"t1": {}},
+            "ordering_violations": 1, "blocked_tickets": [],
+        }
+        report = self.run_audit(rows)
+        self.assertEqual(report["status"], "invalid")
+        self.assertIn("DEPENDENCY_METRICS_MISMATCH",
+                      {item["code"] for item in report["issues"]})
+
+    def test_nool_dependency_arm_requires_semantic_plan_evidence(self):
+        rows = self.paired_rows()
+        rows[0]["arm"] = "nool_tasks_sdd_aram"
+        rows[0]["dependency_metrics"] = {
+            "applicable": True, "graph_present": True, "enforced": True,
+            "edge_count": 1, "waves": [["t1"]],
+            "dependency_wait_ms": {"t1": 0.0},
+            "predecessor_landed_commits": {"t1": {}},
+            "ordering_violations": 0, "blocked_tickets": [],
+            "planner": "nool fleet plan --thread --semantic",
+        }
+        report = self.run_audit(rows)
+        self.assertEqual(report["status"], "invalid")
+        self.assertIn("DEPENDENCY_METRICS_MISMATCH",
+                      {item["code"] for item in report["issues"]})
 
     def test_unmatched_runs_do_not_count_as_paired_replicates(self):
         rows = self.paired_rows()

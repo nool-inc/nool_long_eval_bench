@@ -90,6 +90,7 @@ from adapters import scripted as scripted_adapter  # noqa: E402
 from protocol import (DEFAULT_PROTOCOL, protocol_provenance,
                       validate_corpus)  # noqa: E402
 from run_experiment import ENV, RESULTS, TRANSCRIPTS, sh  # noqa: E402
+from sdd_artifacts import install_bundle, prompt_suffix  # noqa: E402
 
 # "scripted" is the deterministic no-LLM validation adapter; its records are
 # for harness plumbing verification only and must never be pooled with
@@ -174,6 +175,11 @@ ACTIVE_COMMANDS = {
     "test": ["go", "test", "./..."],
     "accept": ["go", "test", "./accept/{ticket}/"],
 }
+
+# Mutable state for the optional SDD/ARAM protocols. Keeping it behind one
+# object also makes the extension an independently landable diff in a worktree
+# that may contain unrelated runner development.
+SDD_STATE = {"arm": None, "tickets": [], "setup": {}, "task_ids": {}}
 
 # Symmetric secret-scanning gate (industry CI practice, gitleaks-style).
 # Applied identically to EVERY arm at integration: a hit is recorded in all
@@ -284,10 +290,20 @@ ARMS = {
     # It combines the ordinary controls a competent engineering team would
     # deploy and is the primary git comparator in frozen protocol v4.
     "git_competitive": {"dispatch": "footprint", "ci_gate": True,  "merge": "git",  "nool_ws": False, "retry": True},
+    # New protocol: identical frozen SDD artifacts in both primary arms.
+    # The Git cell keeps the strong merge queue and executable secret scan.
+    "git_sdd":         {"dispatch": "footprint", "ci_gate": True,  "merge": "git",  "nool_ws": False, "retry": True, "sdd": True},
     "git_gated_queue": {"dispatch": "parallel",  "ci_gate": True,  "merge": "git",  "nool_ws": False},
     "git_scheduled":   {"dispatch": "footprint", "ci_gate": False, "merge": "git",  "nool_ws": False},
     "nool_fleet":      {"dispatch": "footprint", "ci_gate": False, "merge": "nool", "nool_ws": True},
     "nool_gated":      {"dispatch": "lease",     "ci_gate": False, "merge": "nool", "nool_ws": True},
+    # Same SDD inputs as git_sdd, with the matching credential expressions
+    # additionally loaded and fixture-tested as active ARAM policies.
+    "nool_sdd_aram":   {"dispatch": "lease",     "ci_gate": False, "merge": "nool", "nool_ws": True, "sdd": True, "aram": True},
+    # Adds Nool's task ledger as the execution spine: every frozen Markdown
+    # feature bundle is imported with its source hash, scope, criteria and
+    # SDD-directory rails, then closed against the Knot that landed it.
+    "nool_tasks_sdd_aram": {"dispatch": "lease", "ci_gate": False, "merge": "task_propose", "nool_ws": True, "sdd": True, "aram": True, "task_ledger": True},
     # §8g: the first arms in this suite whose DISPATCH is computed by nool
     # rather than by this harness. Waves come from `nool fleet plan`, run
     # with a barrier between them. `git_planned` is the attribution
@@ -348,11 +364,143 @@ def ticket_prompt(ticket, try_mode=False):
     verify = " and ".join("`" + " ".join(ACTIVE_COMMANDS[k]) + "`"
                           for k in ("build", "test"))
     template = PROMPT_TRY if try_mode else PROMPT
-    return template.format(language=ACTIVE_LANGUAGE,
-                           repository=ACTIVE_REPOSITORY,
-                           verification=verify,
-                           tid=ticket["id"], title=ticket["title"],
-                           spec=ticket["spec"])
+    prompt = template.format(language=ACTIVE_LANGUAGE,
+                             repository=ACTIVE_REPOSITORY,
+                             verification=verify,
+                             tid=ticket["id"], title=ticket["title"],
+                             spec=ticket["spec"])
+    active_arm = SDD_STATE["arm"]
+    if active_arm and ARMS[active_arm].get("sdd"):
+        prompt += prompt_suffix(ticket["id"])
+    if active_arm and ARMS[active_arm].get("task_ledger"):
+        prompt += ("\nThis feature is tracked in the Nool task ledger as `"
+                   + SDD_STATE["task_ids"][ticket["id"]]
+                   + "`. Treat that task and its linked Markdown artifacts as "
+                     "the execution contract; the harness manages task state.\n")
+    return prompt
+
+
+def _last_json_object(output):
+    """Parse the final JSON object from a command that may print progress."""
+    for line in reversed(output.splitlines()):
+        line = line.strip()
+        if line.startswith("{"):
+            try:
+                return json.loads(line)
+            except json.JSONDecodeError:
+                continue
+    raise ValueError(f"command emitted no JSON object: {output[-500:]}")
+
+
+def install_nool_task_ledger(ws):
+    """Import the frozen Git/Markdown SDD bundle into real Nool tasks."""
+    SDD_STATE["task_ids"] = {}
+    imported = []
+    t0 = time.monotonic()
+    for ticket in SDD_STATE["tickets"]:
+        base = ws / ".benchmark-sdd" / "features" / ticket["id"]
+        digest = hashlib.sha256()
+        sources = []
+        for name in ("spec.md", "plan.md", "tasks.md"):
+            path = base / name
+            digest.update(name.encode() + b"\0" + path.read_bytes() + b"\0")
+            sources.append(path.relative_to(ws).as_posix())
+        source_sha = digest.hexdigest()
+        criteria = [
+            "The feature specification is satisfied",
+            "Repository build and tests pass",
+            "No active governance policy is violated",
+        ]
+        cmd = [
+            "nool", "task", "create", "--name",
+            f"[{ticket['id']}] {ticket['title']}", "--desc",
+            ("Imported without rewriting from " + ", ".join(sources)
+             + f"; source_sha256={source_sha}"),
+            "--scope", ",".join(ticket["footprint"]),
+            "--rails", ".benchmark-sdd", "--tag", "benchmark:sdd-import",
+            "--tag", "source:git-markdown", "--solidify", "--json",
+        ]
+        for criterion in criteria:
+            cmd += ["--acceptance", criterion]
+        code, out = sh(cmd, ws, timeout=180)
+        if code != 0:
+            raise RuntimeError(f"Nool task import failed for {ticket['id']}:\n{out}")
+        created = _last_json_object(out)
+        task_id = created["id"]
+        review_cmd = ["nool", "task", "criteria", "review", "--id",
+                      task_id, "--solidify", "--compact"]
+        for criterion in criteria:
+            review_cmd += ["--acceptance", criterion]
+        review_code, review_out = sh(review_cmd, ws, timeout=180)
+        if review_code != 0:
+            raise RuntimeError(
+                f"Nool criteria review failed for {ticket['id']}:\n{review_out}")
+        start_code, start_out = sh(
+            ["nool", "task", "start", "--id", task_id, "--through",
+             "--solidify", "--compact"], ws, timeout=180)
+        if start_code != 0:
+            raise RuntimeError(
+                f"Nool task start failed for {ticket['id']}:\n{start_out}")
+        SDD_STATE["task_ids"][ticket["id"]] = task_id
+        imported.append({
+            "ticket": ticket["id"], "task_id": task_id,
+            "source_paths": sources, "source_sha256": source_sha,
+            "scope": ticket["footprint"], "rails": [".benchmark-sdd"],
+            "criteria_reviewed": True,
+            "state_before_execution": "InProgress",
+            "state_after_execution": None, "landed_knot": None,
+        })
+    return {
+        "schema": "nool-task-import/v1", "count": len(imported),
+        "import_wall_ms": round((time.monotonic() - t0) * 1000.0, 1),
+        "mapping": imported,
+    }
+
+
+def finish_nool_task(ws, ticket, health_result, secret_result):
+    """Close an imported task against the Knot produced by its merge."""
+    task_id = SDD_STATE["task_ids"][ticket["id"]]
+    log_code, log_out = sh(["nool", "log", "--json", "--limit", "1"], ws,
+                           timeout=60)
+    if log_code != 0:
+        return {"ok": False, "task_id": task_id,
+                "error": "could not resolve landed Knot"}
+    try:
+        latest = json.loads(log_out)[0]
+        landed_knot = latest["id"]
+    except (ValueError, KeyError, IndexError, TypeError):
+        return {"ok": False, "task_id": task_id,
+                "error": "malformed Nool log after merge"}
+    if not (health_result["build_ok"] and health_result["smoke_ok"]
+            and secret_result["clean"]):
+        return {"ok": False, "task_id": task_id,
+                "landed_knot": landed_knot,
+                "error": "post-merge verification did not pass"}
+    t0 = time.monotonic()
+    code, out = sh(
+        ["nool", "task", "finish", "--id", task_id,
+         "--landed-knot", landed_knot, "--test-note",
+         "Benchmark build, tests, and credential policy passed", "--solidify",
+         "--compact"], ws, timeout=180)
+    show_code, show_out = sh(
+        ["nool", "task", "show", "--id", task_id, "--json"], ws,
+        timeout=60)
+    try:
+        shown = json.loads(show_out) if show_code == 0 else None
+    except json.JSONDecodeError:
+        shown = None
+    result = {
+        "ok": code == 0, "task_id": task_id, "landed_knot": landed_knot,
+        "finish_wall_ms": round((time.monotonic() - t0) * 1000.0, 1),
+        "state": (shown or {}).get("state"),
+        "tail": out.strip().splitlines()[-3:],
+    }
+    for item in SDD_STATE["setup"]["nool_tasks"]["mapping"]:
+        if item["ticket"] == ticket["id"]:
+            item["state_after_execution"] = result["state"]
+            item["landed_knot"] = landed_knot
+            break
+    return result
 
 
 def starter_sha():
@@ -452,8 +600,15 @@ def setup_ws(arm, parent):
                 ["git", "config", "user.name", "Bench"],
                 ["git", "add", "-A"], ["git", "commit", "-qm", "base service"]):
         sh(cmd, ws, check=True)
+    SDD_STATE["task_ids"] = {}
+    SDD_STATE["setup"] = {"sdd": None, "aram": None,
+                          "nool_tasks": None}
     # Identical policy documentation for every arm (constant across arms).
     install_shared_governance(ws)
+    if ARMS[arm].get("sdd"):
+        SDD_STATE["setup"]["sdd"] = install_bundle(
+            ws, SDD_STATE["tickets"], ACTIVE_COMMANDS, ACTIVE_REPOSITORY,
+            ACTIVE_LANGUAGE)
     # These documents are part of the shared starting state. Previously they
     # were committed only as a side effect of nool setup, so git-agent
     # worktrees branched before the files existed and did not receive the
@@ -507,6 +662,63 @@ def setup_ws(arm, parent):
                            timeout=60)
             if code != 0 or not (ws / ".claude" / "settings.json").exists():
                 raise RuntimeError(f"nool hooks install failed:\n{out}")
+        if ARMS[arm].get("aram"):
+            active = GOV / "aram_active"
+            config_code, config_out = sh(
+                ["nool", "propose", "--path", "nool.toml", "--kind", "config",
+                 "--intent", "Install the frozen SDD ARAM benchmark profile",
+                 "--justification", "The paired protocol requires a hashed and reproducible governance configuration",
+                 "--solidify", "--compact"], ws, timeout=300)
+            if config_code != 0:
+                raise RuntimeError(f"ARAM profile landing failed:\n{config_out}")
+            shutil.copytree(active / "policies", ws / "policies")
+            grant_code, grant_out = sh(
+                ["nool", "admin", "contract", "grant", "--role", "editor",
+                 "--why", "Enable the benchmark agent to exercise the frozen ARAM policy pack",
+                 "--compact"], ws, timeout=120)
+            if grant_code != 0:
+                raise RuntimeError(f"ARAM editor contract failed:\n{grant_out}")
+            land_code, land_out = sh(
+                ["nool", "admin", "plugin", "land", "--compact"], ws,
+                timeout=300)
+            if land_code != 0:
+                raise RuntimeError(f"ARAM policy landing failed:\n{land_out}")
+            test_code, test_out = sh(
+                ["nool", "policy", "test", "--fixtures",
+                 str(active / "fixtures"), "--json"], ws, timeout=120)
+            if test_code != 0:
+                raise RuntimeError(f"ARAM policy fixtures failed:\n{test_out}")
+            probe = ws / ".aram-negative-probe.txt"
+            probe.write_text("AKIA1234567890123456\n")
+            deny_code, deny_out = sh(
+                ["nool", "propose", "--path", probe.name,
+                 "--intent", "Exercise the frozen ARAM denial control",
+                 "--why", "Prove the lifecycle gate blocks a known forbidden diff before benchmark agents run",
+                 "--solidify", "--compact"], ws, timeout=300)
+            sh(["nool", "propose", "--abort", "--compact"], ws,
+               timeout=60)
+            probe.unlink(missing_ok=True)
+            if deny_code != 2 or "POLICY_DENY" not in deny_out:
+                raise RuntimeError(
+                    "ARAM lifecycle negative control did not block as expected:\n"
+                    + deny_out)
+            policy_file = ws / "policies" / "no_secret_keys.yaml"
+            SDD_STATE["setup"]["aram"] = {
+                "active": True,
+                "policy_sha256": hashlib.sha256(
+                    policy_file.read_bytes()).hexdigest(),
+                "fixture_results": json.loads(test_out),
+                "lifecycle_negative_control": {
+                    "exit_code": deny_code,
+                    "blocked": True,
+                    "reason": "POLICY_DENY",
+                },
+                "landed": "Policy set landed" in land_out,
+                "editor_contract_recorded": grant_code == 0,
+                "trusted_issuer_enforced": False,
+            }
+        if ARMS[arm].get("task_ledger"):
+            SDD_STATE["setup"]["nool_tasks"] = install_nool_task_ledger(ws)
         c, s = sh(["nool", "status", "--json"], ws, timeout=120)
         if c != 0:
             raise RuntimeError(f"nool ledger not live after init:\n{s}")
@@ -623,12 +835,45 @@ def agent_ticket(ws, parent, ticket, model, run_id, adapter, arm, suffix=""):
     return {**res, "transcript": str(tpath.relative_to(REPO))}
 
 
+def _propose_task_branch(ws, ticket, branch):
+    """Apply a completed Git branch and land it as one task-bound Nool Knot."""
+    diff_code, patch = sh(
+        ["git", "diff", "--binary", f"main...{branch}", "--"], ws,
+        timeout=120)
+    names_code, names_out = sh(
+        ["git", "diff", "--name-only", f"main...{branch}", "--"], ws,
+        timeout=120)
+    paths = [line for line in names_out.splitlines() if line.strip()]
+    if diff_code != 0 or names_code != 0 or not paths:
+        return 1, "task branch has no applicable diff"
+    applied = subprocess.run(
+        ["git", "apply", "--whitespace=nowarn", "-"], cwd=str(ws), env=ENV,
+        input=patch, text=True, stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT, timeout=120)
+    if applied.returncode != 0:
+        return applied.returncode, applied.stdout
+    cmd = ["nool", "propose", "--path", *paths, "--task",
+           SDD_STATE["task_ids"][ticket["id"]], "--intent",
+           f"Ticket {ticket['id']}: {ticket['title']}", "--why",
+           "Implement the frozen Git/Markdown SDD task under active ARAM",
+           "--test-note", "Benchmark build and tests passed in the agent branch",
+           "--solidify", "--compact"]
+    code, out = sh(cmd, ws, timeout=300)
+    if code != 0:
+        sh(["nool", "propose", "--abort", "--compact"], ws, timeout=60)
+        sh(["git", "restore", "--staged", "--worktree", "--", *paths], ws,
+           timeout=60)
+    return code, out
+
+
 def integrate(ws, arm, ticket, run_id="", branch=None):
     branch = branch or f"ticket_{ticket['id']}"
     _, pre = sh(["git", "rev-parse", "HEAD"], ws)
     pre = pre.strip()
     if ARMS[arm]["merge"] == "nool":
         code, out = sh(["nool", "merge", branch, "--compact"], ws, timeout=300)
+    elif ARMS[arm]["merge"] == "task_propose":
+        code, out = _propose_task_branch(ws, ticket, branch)
     else:
         code, out = sh(["git", "merge", "-q", "--no-edit", branch], ws, timeout=300)
     merge_tail = out.strip().splitlines()[-8:]
@@ -658,11 +903,15 @@ def integrate(ws, arm, ticket, run_id="", branch=None):
           f"smoke={'ok' if h['smoke_ok'] else 'FAIL'} "
           f"secrets={'clean' if scan['clean'] else 'HIT'}", flush=True)
     landed = code == 0 and not rejected
+    task_transition = None
+    if landed and ARMS[arm].get("task_ledger"):
+        task_transition = finish_nool_task(ws, ticket, h, scan)
     _, post = sh(["git", "rev-parse", "HEAD"], ws)
     return {"ticket": ticket["id"], "clean": True, "exit_code": code,
             "queue_rejected": rejected,
             "landed_commit": post.strip() if landed else None,
             "post_merge_health": h, "secret_scan": scan,
+            "task_transition": task_transition,
             "merge_tail": merge_tail}
 
 
@@ -1580,6 +1829,8 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
         tickets = tickets[:limit]
         print(f"[{run_id}] NOTE pipeline-validation slice: first {limit} "
               "tickets only; do not pool with full-corpus results", flush=True)
+    SDD_STATE["arm"] = arm
+    SDD_STATE["tickets"] = tickets
     parent = tempfile.mkdtemp(prefix=run_id + "_")
     ws, gov_profile_sha = setup_ws(arm, parent)
     rng = random.Random(seed)
@@ -1642,6 +1893,14 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
            "protocol": proto_prov,
            "ticket_limit": limit, "ticket_tier": tier,
            "shuffle_seed": seed,
+           "methodology": {
+               "sdd": bool(ARMS[arm].get("sdd")),
+               "artifact_schema": ("benchmark-sdd/v1"
+                                   if ARMS[arm].get("sdd") else None),
+               "artifacts_frozen_before_agent_execution": bool(
+                   ARMS[arm].get("sdd")),
+           },
+           "governance_setup": SDD_STATE["setup"],
            "governance_profile_sha": gov_profile_sha,
            "starter_sha": sha,
            "started_utc": datetime.now(timezone.utc).isoformat(),
@@ -1703,6 +1962,10 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
             round(_acc / (rec["wall_ms"] / 60000.0), 3)
             if rec["wall_ms"] else None)
         rec["evolution"] = evolution_summary(rec, tickets_orig, ws)
+        if ARMS[arm].get("task_ledger"):
+            rec["execution_ok"] = all(
+                (i.get("task_transition") or {}).get("ok", False)
+                for i in rec["integration"] if i.get("landed_commit"))
         rec["finished_utc"] = datetime.now(timezone.utc).isoformat()
     finally:
         error_type = sys.exc_info()[0]

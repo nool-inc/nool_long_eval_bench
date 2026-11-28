@@ -1,0 +1,54 @@
+{
+  "protocol_id": "sdd-aram-v2-task-ledger-ablation",
+  "status": "frozen",
+  "frozen_utc": "2026-11-28T00:00:00Z",
+  "purpose": "Measure the incremental effect of importing frozen Git/Markdown SDD artifacts into Nool tasks under active ARAM and Nool coordination.",
+  "primary_unit": "run",
+  "minimum_repetitions_per_arm_cell": 10,
+  "primary_comparisons": [
+    ["git_sdd", "nool_sdd_aram"],
+    ["nool_sdd_aram", "nool_tasks_sdd_aram"]
+  ],
+  "factorial_cells": {
+    "git_prompt": {"sdd": false, "nool": false, "aram": false, "nool_tasks": false, "runner_arm": "git_competitive"},
+    "git_sdd": {"sdd": true, "nool": false, "aram": false, "nool_tasks": false, "runner_arm": "git_sdd"},
+    "nool_prompt": {"sdd": false, "nool": true, "aram": false, "nool_tasks": false, "runner_arm": "nool_gated"},
+    "nool_sdd_aram": {"sdd": true, "nool": true, "aram": true, "nool_tasks": false, "runner_arm": "nool_sdd_aram"},
+    "nool_tasks_sdd_aram": {"sdd": true, "nool": true, "aram": true, "nool_tasks": true, "runner_arm": "nool_tasks_sdd_aram"}
+  },
+  "required_corpus_fields": ["corpus", "language", "repository", "source_kind", "footprint_source", "commands", "tickets"],
+  "required_commands": ["build", "test", "accept"],
+  "required_metrics": [
+    "acceptance",
+    "acceptance_conditional",
+    "throughput_accepted_per_min",
+    "wall_ms",
+    "cost_usd",
+    "final_health",
+    "integration",
+    "methodology",
+    "governance_setup"
+  ],
+  "required_controls": {
+    "paired_sdd_artifact_hash": true,
+    "policy_allow_and_deny_fixtures": true,
+    "markdown_to_nool_task_mapping": true,
+    "task_source_hash": true,
+    "task_landed_knot_reference": true,
+    "same_model_prompt_budget_and_corpus": true,
+    "score_final_repository_state": true,
+    "scripted_runs_are_smoke_only": true
+  },
+  "analysis_rules": {
+    "never_treat_tickets_as_independent_replicates": true,
+    "exclude_scripted_adapter_from_evidence": true,
+    "report_all_attempted_runs": true,
+    "report_task_import_time_separately_from_execution_wall_time": true,
+    "do_not_attribute_bundle_comparisons_to_aram_or_tasks_alone": true
+  },
+  "notes": [
+    "The original sdd-aram-v1 protocol remains immutable; v2 adds the Nool-task-ledger ablation.",
+    "Every imported task records the exact Markdown source paths and SHA-256, declared code scope, SDD artifact rails, lifecycle states, and landed Knot.",
+    "The task arm uses the same frozen SDD artifacts and active ARAM pack as nool_sdd_aram so their pair isolates the task-ledger workflow."
+  ]
+}

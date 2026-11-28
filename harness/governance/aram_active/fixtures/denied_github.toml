@@ -1,0 +1,9 @@
+path = "service/config.go"
+content = "package service\nconst credential = \"ghp_12345678901234567890\"\n"
+stage = "pre-solidify"
+
+[expect]
+SECRET-AWS-001 = "allow"
+SECRET-GH-001 = "deny"
+SECRET-APIKEY-001 = "allow"
+SECRET-PEM-001 = "allow"

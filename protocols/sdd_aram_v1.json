@@ -1,0 +1,49 @@
+{
+  "protocol_id": "sdd-aram-v1-paired-factorial",
+  "status": "frozen",
+  "frozen_utc": "2026-11-28T00:00:00Z",
+  "purpose": "Measure the incremental effect of Nool and active ARAM enforcement when Git-based specification-driven inputs are held constant.",
+  "primary_unit": "run",
+  "minimum_repetitions_per_arm_cell": 10,
+  "primary_comparisons": [
+    ["git_sdd", "nool_sdd_aram"]
+  ],
+  "factorial_cells": {
+    "git_prompt": {"sdd": false, "nool": false, "aram": false, "runner_arm": "git_competitive"},
+    "git_sdd": {"sdd": true, "nool": false, "aram": false, "runner_arm": "git_sdd"},
+    "nool_prompt": {"sdd": false, "nool": true, "aram": false, "runner_arm": "nool_gated"},
+    "nool_sdd_aram": {"sdd": true, "nool": true, "aram": true, "runner_arm": "nool_sdd_aram"}
+  },
+  "required_corpus_fields": ["corpus", "language", "repository", "source_kind", "footprint_source", "commands", "tickets"],
+  "required_commands": ["build", "test", "accept"],
+  "required_metrics": [
+    "acceptance",
+    "acceptance_conditional",
+    "throughput_accepted_per_min",
+    "wall_ms",
+    "cost_usd",
+    "final_health",
+    "integration",
+    "methodology",
+    "governance_setup"
+  ],
+  "required_controls": {
+    "paired_sdd_artifact_hash": true,
+    "policy_allow_and_deny_fixtures": true,
+    "same_model_prompt_budget_and_corpus": true,
+    "score_final_repository_state": true,
+    "scripted_runs_are_smoke_only": true
+  },
+  "analysis_rules": {
+    "never_treat_tickets_as_independent_replicates": true,
+    "exclude_scripted_adapter_from_evidence": true,
+    "report_all_attempted_runs": true,
+    "report_primary_pair_before_factorial_ablation": true,
+    "do_not_attribute_the_bundle_comparison_to_aram_alone": true
+  },
+  "notes": [
+    "The SDD bundle is task-authored and frozen before execution so both primary arms receive byte-identical specifications, plans, and tasks.",
+    "The Git arm uses the merge-queue secret scanner; the Nool arm uses the same expressions in ARAM and records fixture results and policy hashes.",
+    "The original fleet-v4 protocol remains a coordination benchmark and is not relabeled as SDD or ARAM evidence."
+  ]
+}

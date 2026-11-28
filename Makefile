@@ -111,6 +111,14 @@ docker-build:
 docker-digest:
 	@docker image inspect $(IMAGE) --format 'sha256:{{.Id}}'
 
+.PHONY: sdd-aram-smoke
+sdd-aram-smoke:
+	python3 -m unittest discover -s harness -p 'test_*.py' -v
+	python3 harness/fleet_run.py --harness scripted --model scripted \
+		--protocol protocols/sdd_aram_v2.json \
+		--arms git_sdd,nool_sdd_aram,nool_tasks_sdd_aram --workers 2 \
+		--tickets tickets.json --limit 2 --seed 7
+
 docker-trackB:
 	docker run --rm -it \
 		-v $$(pwd):/work -w /work \

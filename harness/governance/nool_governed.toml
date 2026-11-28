@@ -6,12 +6,11 @@
 # --all` after writing this file, failing the run if the profile does not
 # parse. The profile hash is recorded in every run record.
 #
-# Deliberately NOT included: policies/*.yaml Aram DSL rule files. Their
-# schema (DslRuleFile) is not documented in the fetched docs or CLI help,
-# and we refuse to ship policy code whose semantics we cannot verify.
-# Secret scanning is therefore implemented as a symmetric harness-level
-# gate (see fleet_run.secret_scan) applied identically to every arm —
-# mirroring the gitleaks/trufflehog CI stage used in industry practice.
+# Baseline Nool arms deliberately receive no policies/*.yaml files.  The
+# sdd-aram-v1 treatment copies the separately versioned aram_active pack,
+# lands it, and runs allow/deny fixtures before any agent starts. Secret
+# scanning remains a symmetric harness-level gate (fleet_run.secret_scan)
+# for Git controls, using the same credential expressions.
 # Posture: observe-first (invariants warn); blocking reserved for the
 # blast airlock and the shared secret gate.
 #
@@ -77,8 +76,8 @@ enabled = false
 disabled = false
 rules = []
 
-# Aram gate: loads the DSL policy packs from policies/ (secret scanning).
-# Without this section no policy directory is consulted at all.
+# Aram gate: baseline arms have an empty directory; nool_sdd_aram installs
+# and fixture-tests its frozen policy pack here during workspace setup.
 [aram]
 policies_path = "policies/"
 fuel_limit = 1000000000

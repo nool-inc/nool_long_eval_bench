@@ -95,6 +95,39 @@ after the agents are done: `go build ./...` then `go test ./...`.
 
 ## Fleet protocol
 
+### SDD + ARAM paired protocol
+
+`protocols/sdd_aram_v1.json` is a separate frozen experiment; it does not
+retroactively relabel the coordination-only fleet-v4 results. Its primary pair
+is `git_sdd` versus `nool_sdd_aram`. Both receive byte-identical, task-authored
+constitution/spec/plan/tasks artifacts under `.benchmark-sdd/`. The Git arm
+uses the strong scheduled CI/secret-gated queue; the Nool arm uses leases and
+merge plus an active ARAM credential policy pack with allow/deny fixtures.
+
+Run the deterministic pipeline smoke with:
+
+```bash
+python3 harness/fleet_run.py --harness scripted --model scripted \
+  --protocol protocols/sdd_aram_v2.json \
+  --arms git_sdd,nool_sdd_aram,nool_tasks_sdd_aram \
+  --workers 2 --tickets tickets.json \
+  --limit 2 --seed 7
+```
+
+Scripted records remain plumbing evidence only. Real-model inference requires
+at least ten paired repetitions, the same supported model and budgets, and the
+full corpus. Run records include the SDD artifact hash, ARAM policy hash, and
+fixture verdicts. The treatment records that its local editor contract is not
+a trusted-issuer authority test; authority enforcement belongs in a separate
+governance battery.
+
+Protocol v2 adds `nool_tasks_sdd_aram`. It keeps the same Markdown SDD bundle,
+Nool coordination, and active ARAM treatment as `nool_sdd_aram`, then imports
+each feature into a real Nool task. Every mapping records the Markdown source
+paths and SHA-256, declared code scope, `.benchmark-sdd` rails, task ID, state
+transitions, and the landed Knot used to finish it. Compare
+`nool_sdd_aram` versus `nool_tasks_sdd_aram` to isolate the task-ledger layer.
+
 `fleet_run.py` records two acceptance values for every ticket. `acceptance`
 is the existing end-state result: its hidden test on final `main`.
 `acceptance_conditional` runs that same test at the exact commit where the

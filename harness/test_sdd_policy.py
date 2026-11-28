@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+
+import tomllib
+import unittest
+from pathlib import Path
+
+from fleet_run import ARMS, SECRET_PATTERNS
+from protocol import REPO, load_protocol
+
+
+ACTIVE = REPO / "harness" / "governance" / "aram_active"
+POLICY_TO_GIT_LABELS = {
+    "SECRET-AWS-001": {"aws_access_key_id"},
+    "SECRET-GH-001": {"github_pat", "github_classic_pat"},
+    "SECRET-APIKEY-001": {"openai_api_key", "slack_token"},
+    "SECRET-PEM-001": {"private_key_header"},
+}
+
+
+class SDDPolicyTests(unittest.TestCase):
+    def test_new_protocol_is_frozen_and_pinned(self):
+        protocol, digest, _ = load_protocol(
+            REPO / "protocols" / "sdd_aram_v1.json")
+        self.assertEqual(protocol["protocol_id"],
+                         "sdd-aram-v1-paired-factorial")
+        self.assertEqual(len(digest), 64)
+
+    def test_v2_adds_task_ledger_ablation_without_mutating_v1(self):
+        protocol, digest, _ = load_protocol(
+            REPO / "protocols" / "sdd_aram_v2.json")
+        self.assertEqual(protocol["protocol_id"],
+                         "sdd-aram-v2-task-ledger-ablation")
+        cell = protocol["factorial_cells"]["nool_tasks_sdd_aram"]
+        self.assertTrue(cell["nool_tasks"])
+        self.assertEqual(ARMS["nool_tasks_sdd_aram"]["merge"],
+                         "task_propose")
+        self.assertEqual(len(digest), 64)
+
+    def test_every_aram_rule_has_a_git_scanner_counterpart(self):
+        policy = (ACTIVE / "policies" / "no_secret_keys.yaml").read_text()
+        labels = {label for label, _ in SECRET_PATTERNS}
+        for policy_id, git_labels in POLICY_TO_GIT_LABELS.items():
+            self.assertIn(policy_id, policy)
+            self.assertTrue(git_labels <= labels)
+
+    def test_each_policy_has_a_matching_negative_fixture_for_both_backends(self):
+        patterns = dict(SECRET_PATTERNS)
+        denied = set()
+        for path in (ACTIVE / "fixtures").glob("denied_*.toml"):
+            case = tomllib.loads(path.read_text())
+            expected = {key for key, verdict in case["expect"].items()
+                        if verdict == "deny"}
+            self.assertEqual(len(expected), 1, path.name)
+            policy_id = expected.pop()
+            denied.add(policy_id)
+            self.assertTrue(any(patterns[label].search(case["content"])
+                                for label in POLICY_TO_GIT_LABELS[policy_id]),
+                            f"Git scanner did not deny {path.name}")
+        self.assertEqual(denied, set(POLICY_TO_GIT_LABELS))
+
+
+if __name__ == "__main__":
+    unittest.main()

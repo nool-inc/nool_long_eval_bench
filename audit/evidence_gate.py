@@ -15,6 +15,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import random
 import re
 import sys
 from typing import Any
@@ -222,8 +223,10 @@ def validate_record(row: dict[str, Any], line: int, protocol: dict[str, Any],
 
     acceptance = row.get("acceptance")
     conditional = row.get("acceptance_conditional")
+    owned = row.get("owned_acceptance")
     agents = row.get("agents")
     integration = row.get("integration")
+    metric_contract = set(protocol.get("required_metrics") or [])
     if not (isinstance(acceptance, dict) and acceptance
             and all(isinstance(k, str) and isinstance(v, bool)
                     for k, v in acceptance.items())):
@@ -254,6 +257,43 @@ def validate_record(row: dict[str, Any], line: int, protocol: dict[str, Any],
                              "integration must cover each scored ticket exactly once",
                              run_id=rid, line=line))
 
+    if "owned_acceptance" in metric_contract:
+        if not (isinstance(owned, dict) and set(owned) == ticket_ids
+                and all(isinstance(value, bool) for value in owned.values())):
+            out.append(issue("OWNED_ACCEPTANCE_INVALID",
+                             "owned acceptance must cover the same tickets with booleans",
+                             run_id=rid, line=line))
+        elif isinstance(conditional, dict) and isinstance(integration, list):
+            by_ticket = {item.get("ticket"): item for item in integration
+                         if isinstance(item, dict)}
+            expected_owned = {
+                ticket: bool(conditional.get(ticket) is True
+                             and (by_ticket.get(ticket) or {}).get("landed_commit")
+                             and not (by_ticket.get(ticket) or {}).get(
+                                 "queue_rejected", False))
+                for ticket in ticket_ids
+            }
+            if owned != expected_owned:
+                out.append(issue("OWNED_ACCEPTANCE_MISMATCH",
+                                 "owned acceptance does not reconcile to landing and conditional scoring",
+                                 run_id=rid, line=line))
+
+        pair_id = row.get("pair_id")
+        if not isinstance(pair_id, str) or not pair_id.strip():
+            out.append(issue("PAIR_ID_INVALID", "pair_id must be a non-empty string",
+                             run_id=rid, line=line))
+        seed = row.get("shuffle_seed")
+        if isinstance(seed, bool) or not isinstance(seed, int):
+            out.append(issue("SHUFFLE_SEED_INVALID",
+                             "paired evidence requires an explicit integer seed",
+                             run_id=rid, line=line))
+        order = row.get("ticket_order")
+        if not (isinstance(order, list) and len(order) == len(ticket_ids)
+                and len(set(order)) == len(order) and set(order) == ticket_ids):
+            out.append(issue("TICKET_ORDER_INVALID",
+                             "ticket_order must be a permutation of scored tickets",
+                             run_id=rid, line=line))
+
     health = row.get("final_health")
     if not (isinstance(health, dict)
             and isinstance(health.get("build_ok"), bool)
@@ -271,6 +311,75 @@ def validate_record(row: dict[str, Any], line: int, protocol: dict[str, Any],
         elif not math.isclose(actual_rate, expected_rate, rel_tol=1e-6, abs_tol=0.00051):
             out.append(issue("THROUGHPUT_MISMATCH",
                              f"reported {actual_rate}, recomputed {expected_rate}",
+                             run_id=rid, line=line))
+
+    if "owned_acceptance" in metric_contract:
+        workflow_ms = row.get("workflow_wall_ms")
+        if (not finite_number(workflow_ms, allow_zero=False)
+                or (finite_number(wall_ms, allow_zero=False)
+                    and workflow_ms < wall_ms)):
+            out.append(issue("WORKFLOW_TIME_INVALID",
+                             "workflow_wall_ms must be positive and include wall_ms",
+                             run_id=rid, line=line))
+        if isinstance(owned, dict) and ticket_ids:
+            owned_count = sum(owned.values())
+            for field, elapsed in (
+                    ("throughput_owned_per_min", wall_ms),
+                    ("workflow_throughput_owned_per_min", workflow_ms)):
+                actual = row.get(field)
+                if not finite_number(elapsed, allow_zero=False):
+                    continue
+                expected = owned_count / (elapsed / 60000)
+                if (not finite_number(actual)
+                        or not math.isclose(actual, expected, rel_tol=1e-6,
+                                          abs_tol=0.00051)):
+                    out.append(issue("OWNED_THROUGHPUT_MISMATCH",
+                                     f"{field} does not reconcile to owned acceptance and time",
+                                     run_id=rid, line=line))
+            per_owned = row.get("cost_per_owned_acceptance_usd")
+            total_cost = row.get("cost_usd")
+            if owned_count and finite_number(total_cost):
+                expected_cost = total_cost / owned_count
+                if (not finite_number(per_owned)
+                        or not math.isclose(per_owned, expected_cost,
+                                          rel_tol=1e-6, abs_tol=0.000001)):
+                    out.append(issue("COST_PER_OWNED_MISMATCH",
+                                     "cost per owned acceptance does not reconcile",
+                                     run_id=rid, line=line))
+            elif per_owned is not None:
+                out.append(issue("COST_PER_OWNED_UNDEFINED",
+                                 "cost per owned acceptance must be null when cost or denominator is unavailable",
+                                 run_id=rid, line=line))
+
+        tasks = row.get("task_ledger_metrics")
+        if not isinstance(tasks, dict) or not isinstance(tasks.get("applicable"), bool):
+            out.append(issue("TASK_LEDGER_METRICS_INVALID",
+                             "task_ledger_metrics must declare applicability",
+                             run_id=rid, line=line))
+        elif tasks["applicable"]:
+            counts = [tasks.get(name) for name in
+                      ("attempted", "imported", "landed", "completed", "orphaned")]
+            if (not all(isinstance(value, int) and not isinstance(value, bool)
+                        and value >= 0 for value in counts)
+                    or not (tasks["completed"] <= tasks["landed"]
+                            <= tasks["imported"] == tasks["attempted"])
+                    or tasks["orphaned"] != tasks["imported"] - tasks["completed"]
+                    or not finite_number(tasks.get("import_wall_ms"))
+                    or not finite_number(tasks.get("finish_wall_ms"))):
+                out.append(issue("TASK_LEDGER_METRICS_MISMATCH",
+                                 "task counts and lifecycle timing must reconcile",
+                                 run_id=rid, line=line))
+
+        policy = row.get("policy_metrics")
+        if not isinstance(policy, dict) or not isinstance(policy.get("applicable"), bool):
+            out.append(issue("POLICY_METRICS_INVALID",
+                             "policy_metrics must declare applicability",
+                             run_id=rid, line=line))
+        elif policy["applicable"] and not (
+                policy.get("fixture_control_passed") is True
+                and policy.get("lifecycle_denial_passed") is True):
+            out.append(issue("POLICY_CONTROL_FAILED",
+                             "active ARAM evidence requires passing fixture and lifecycle controls",
                              run_id=rid, line=line))
 
     if isinstance(agents, dict):
@@ -325,6 +434,40 @@ def cell_key(row: dict[str, Any], fields: list[str]) -> str:
         value = normalized_noise(row) if field == "footprint_noise" else row.get(field)
         values[field] = value
     return json.dumps(values, sort_keys=True, separators=(",", ":"))
+
+
+def paired_effect(left_rows: dict[str, dict[str, Any]],
+                  right_rows: dict[str, dict[str, Any]],
+                  pair_ids: list[str], metric: str) -> dict[str, Any]:
+    """Right-minus-left paired mean with a deterministic percentile interval."""
+    def value(row: dict[str, Any]) -> float | None:
+        if metric == "owned_acceptance_rate":
+            owned = row.get("owned_acceptance")
+            return (sum(owned.values()) / len(owned)
+                    if isinstance(owned, dict) and owned else None)
+        candidate = row.get(metric)
+        return float(candidate) if finite_number(candidate) else None
+
+    differences = []
+    for pair_id in pair_ids:
+        left_value, right_value = value(left_rows[pair_id]), value(right_rows[pair_id])
+        if left_value is not None and right_value is not None:
+            differences.append(right_value - left_value)
+    result = {"estimand": metric, "direction": "right_minus_left",
+              "n_pairs": len(differences), "mean_difference": None,
+              "interval_95pct": None}
+    if not differences:
+        return result
+    result["mean_difference"] = sum(differences) / len(differences)
+    if len(differences) < 2:
+        return result
+    seed = int(hashlib.sha256(
+        (metric + "\0" + "\0".join(pair_ids)).encode()).hexdigest()[:16], 16)
+    rng = random.Random(seed)
+    means = sorted(sum(rng.choice(differences) for _ in differences)
+                   / len(differences) for _ in range(10000))
+    result["interval_95pct"] = [means[249], means[9749]]
+    return result
 
 
 def validate_attempts(path: Path | None,
@@ -416,6 +559,9 @@ def audit(results_path: Path, protocol_path: Path, profile: str = "efficacy",
     cells: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
     for row in valid_rows:
         cells[cell_key(row, fields)][row["arm"]].append(row["run_id"])
+    rows_by_id = {row["run_id"]: row for row in valid_rows}
+    require_pairs = bool((protocol.get("analysis_rules") or {}).get(
+        "require_pair_id_match_for_primary_comparisons"))
 
     comparisons = []
     complete = 0
@@ -423,14 +569,46 @@ def audit(results_path: Path, protocol_path: Path, profile: str = "efficacy",
         all_keys = sorted(key for key, arms in cells.items() if left in arms or right in arms)
         for key in all_keys:
             counts = {left: len(cells[key].get(left, [])), right: len(cells[key].get(right, []))}
+            paired_ids: list[str] = []
+            effects: list[dict[str, Any]] = []
+            if require_pairs:
+                pair_sets = {}
+                arm_pairs = {}
+                for arm in (left, right):
+                    arm_rows = [rows_by_id[rid] for rid in cells[key].get(arm, [])]
+                    values = [row.get("pair_id") for row in arm_rows]
+                    duplicates = [pair for pair, count in Counter(values).items()
+                                  if pair is not None and count > 1]
+                    if duplicates:
+                        problems.append(issue(
+                            "PAIR_ID_DUPLICATE_ARM",
+                            f"{arm} repeats pair ids {sorted(duplicates)!r}"))
+                    pair_sets[arm] = {pair for pair in values
+                                      if isinstance(pair, str) and pair}
+                    arm_pairs[arm] = {row["pair_id"]: row for row in arm_rows
+                                      if isinstance(row.get("pair_id"), str)
+                                      and row.get("pair_id")}
+                paired_ids = sorted(pair_sets[left] & pair_sets[right])
+                replicate_count = len(paired_ids)
+                effects = [paired_effect(arm_pairs[left], arm_pairs[right],
+                                         paired_ids, metric)
+                           for metric in (
+                               "owned_acceptance_rate",
+                               "workflow_throughput_owned_per_min",
+                               "cost_per_owned_acceptance_usd")]
+            else:
+                replicate_count = min(counts.values())
             status = (
                 "admissible"
-                if min(counts.values()) >= requested_min
+                if replicate_count >= requested_min
                 else "insufficient_evidence"
             )
             complete += status == "admissible"
             comparisons.append({
                 "arms": [left, right], "cell": json.loads(key), "counts": counts,
+                "paired_count": replicate_count,
+                "pair_ids": paired_ids,
+                "paired_effects": effects,
                 "minimum_repetitions": requested_min, "status": status,
                 "run_ids": {left: cells[key].get(left, []), right: cells[key].get(right, [])},
             })

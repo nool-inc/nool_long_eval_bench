@@ -34,6 +34,13 @@ class SDDPolicyTests(unittest.TestCase):
         self.assertTrue(cell["nool_tasks"])
         self.assertEqual(ARMS["nool_tasks_sdd_aram"]["merge"],
                          "task_propose")
+        self.assertIn("stratify_by", protocol["analysis_rules"])
+        self.assertTrue(protocol["pairing"]["require_explicit_shuffle_seed"])
+        for metric in ("owned_acceptance", "workflow_wall_ms",
+                       "workflow_throughput_owned_per_min",
+                       "cost_per_owned_acceptance_usd",
+                       "task_ledger_metrics", "policy_metrics"):
+            self.assertIn(metric, protocol["required_metrics"])
         self.assertEqual(len(digest), 64)
 
     def test_every_aram_rule_has_a_git_scanner_counterpart(self):

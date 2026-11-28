@@ -15,9 +15,14 @@ def write_protocol(root: Path, minimum=2):
         "primary_comparisons": [["git", "nool"]],
         "required_metrics": ["acceptance", "acceptance_conditional", "wall_ms",
                              "cost_usd", "throughput_accepted_per_min",
-                             "final_health", "integration"],
+                             "final_health", "integration", "owned_acceptance",
+                             "workflow_wall_ms", "throughput_owned_per_min",
+                             "workflow_throughput_owned_per_min",
+                             "cost_per_owned_acceptance_usd", "task_ledger_metrics",
+                             "policy_metrics", "pair_id", "ticket_order"],
         "analysis_rules": {
             "exclude_scripted_adapter_from_evidence": True,
+            "require_pair_id_match_for_primary_comparisons": True,
             "stratify_by": ["repository", "language", "corpus", "n_workers",
                             "model", "harness", "ticket_tier", "footprint_source",
                             "footprint_noise"],
@@ -48,10 +53,18 @@ def record(arm="git", run_id="g1", protocol=None, digest=""):
         "ticket_tier": "ambiguous", "footprint_source": "issue-derived",
         "corpus_sha256": "c" * 64, "task_artifacts_sha256": "a" * 64,
         "acceptance": {"t1": True}, "acceptance_conditional": {"t1": True},
+        "owned_acceptance": {"t1": True},
         "agents": {"t1": {"model_reported": "pinned-model", "cost_usd": 1.0}},
-        "integration": [{"ticket": "t1", "clean": True}],
+        "integration": [{"ticket": "t1", "clean": True,
+                         "landed_commit": "abc123", "queue_rejected": False}],
         "final_health": {"build_ok": True, "smoke_ok": True},
-        "wall_ms": 60000, "throughput_accepted_per_min": 1.0, "cost_usd": 1.0,
+        "wall_ms": 60000, "workflow_wall_ms": 65000,
+        "throughput_accepted_per_min": 1.0, "throughput_owned_per_min": 1.0,
+        "workflow_throughput_owned_per_min": 0.923,
+        "cost_usd": 1.0, "cost_per_owned_acceptance_usd": 1.0,
+        "pair_id": "pair-0", "shuffle_seed": 0, "ticket_order": ["t1"],
+        "task_ledger_metrics": {"applicable": False},
+        "policy_metrics": {"applicable": False},
     }
 
 
@@ -81,26 +94,60 @@ class EvidenceGateTests(unittest.TestCase):
         return audit(results, self.protocol_path, attempt_ledger=ledger, **kwargs)
 
     def paired_rows(self):
-        return [record("git", f"g{i}", self.protocol, self.digest) for i in range(2)] + [
+        rows = [record("git", f"g{i}", self.protocol, self.digest) for i in range(2)] + [
             record("nool", f"n{i}", self.protocol, self.digest) for i in range(2)]
+        for i, row in enumerate(rows[:2]):
+            row.update(pair_id=f"pair-{i}", shuffle_seed=i)
+        for i, row in enumerate(rows[2:]):
+            row.update(pair_id=f"pair-{i}", shuffle_seed=i)
+        return rows
 
     def test_complete_paired_cell_is_admissible(self):
         report = self.run_audit(self.paired_rows())
         self.assertEqual(report["status"], "admissible_for_cell_level_inference")
         self.assertEqual(report["summary"]["admissible_comparisons"], 1)
+        self.assertEqual(report["comparisons"][0]["paired_count"], 2)
+        self.assertEqual(report["comparisons"][0]["paired_effects"][0]["n_pairs"], 2)
         self.assertIn("cell-level", report["claim_limit"])
         self.assertTrue(any("product-superiority" in item for item in report["limitations"]))
+
+    def test_unmatched_runs_do_not_count_as_paired_replicates(self):
+        rows = self.paired_rows()
+        rows[2]["pair_id"] = "different-0"
+        rows[3]["pair_id"] = "different-1"
+        report = self.run_audit(rows)
+        self.assertEqual(report["status"], "insufficient_evidence")
+        self.assertEqual(report["comparisons"][0]["paired_count"], 0)
+
+    def test_owned_success_and_workflow_metrics_must_reconcile(self):
+        mutations = (
+            lambda row: row["owned_acceptance"].update(t1=False),
+            lambda row: row.update(workflow_wall_ms=1),
+            lambda row: row.update(workflow_throughput_owned_per_min=999),
+            lambda row: row.update(cost_per_owned_acceptance_usd=999),
+        )
+        for mutate in mutations:
+            rows = self.paired_rows()
+            mutate(rows[0])
+            with self.subTest(mutate=mutate):
+                self.assertEqual(self.run_audit(rows)["status"], "invalid")
 
     def test_tickets_are_not_mistaken_for_replicates(self):
         rows = [record("git", "g", self.protocol, self.digest),
                 record("nool", "n", self.protocol, self.digest)]
         rows[0]["acceptance"] = {f"t{i}": True for i in range(100)}
         rows[0]["acceptance_conditional"] = dict(rows[0]["acceptance"])
+        rows[0]["owned_acceptance"] = dict(rows[0]["acceptance"])
         rows[0]["agents"] = {t: {"model_reported": "pinned-model", "cost_usd": 0.01}
                              for t in rows[0]["acceptance"]}
-        rows[0]["integration"] = [{"ticket": t} for t in rows[0]["acceptance"]]
+        rows[0]["integration"] = [{"ticket": t, "landed_commit": "abc123"}
+                                  for t in rows[0]["acceptance"]]
         rows[0]["cost_usd"] = 1
+        rows[0]["cost_per_owned_acceptance_usd"] = 0.01
         rows[0]["throughput_accepted_per_min"] = 100
+        rows[0]["throughput_owned_per_min"] = 100
+        rows[0]["workflow_throughput_owned_per_min"] = 92.308
+        rows[0]["ticket_order"] = list(rows[0]["acceptance"])
         report = self.run_audit(rows)
         self.assertEqual(report["status"], "insufficient_evidence")
 
@@ -163,6 +210,7 @@ class EvidenceGateTests(unittest.TestCase):
         rows = self.paired_rows()
         for row in rows:
             row["cost_usd"] = None
+            row["cost_per_owned_acceptance_usd"] = None
             row["agents"]["t1"]["cost_usd"] = None
         report = self.run_audit(rows, profile="efficacy")
         self.assertEqual(report["status"], "admissible_for_cell_level_inference")

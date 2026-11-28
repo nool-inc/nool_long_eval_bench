@@ -1,7 +1,7 @@
 commit_policy_hash: 2e8b563ff1a0f6d478257fc6a82b13ac853a3787b40d0cc00df2893e7522a5c1
 commit_policy_version: 1
 commit_template_hash: 686bd6f6d3f60a9716f8ca85195b61c4852e2e6d8a91cf7a01fc867d6252a9af
-intent: Add auditable SDD, active ARAM, and Nool task-ledger benchmark arms
-knot_id: 49140c83c224abd2adc5535558cc42248e7cdbb29d1a4b0d27bc6e45eb31d31e
-solidified_at: 1795893675861
+intent: Correct unpublished v2 benchmark metrics and paired evidence contract
+knot_id: c9e3ab12cf6f4a527c8c3123c3a08c2a124e8a013cfd29f609ba18f308251e04
+solidified_at: 1795905682544
 thread: main

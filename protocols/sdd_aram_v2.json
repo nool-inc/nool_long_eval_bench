@@ -5,6 +5,28 @@
   "purpose": "Measure the incremental effect of importing frozen Git/Markdown SDD artifacts into Nool tasks under active ARAM and Nool coordination.",
   "primary_unit": "run",
   "minimum_repetitions_per_arm_cell": 10,
+  "pairing": {
+    "unit": "pair_id",
+    "require_explicit_shuffle_seed": true,
+    "same_within_pair": [
+      "repository",
+      "language",
+      "corpus",
+      "n_workers",
+      "model",
+      "harness",
+      "ticket_tier",
+      "footprint_source",
+      "footprint_noise",
+      "shuffle_seed",
+      "ticket_order"
+    ]
+  },
+  "primary_estimands": {
+    "owned_acceptance_rate": "Mean per-run share of tickets whose own landed commit passes its hidden acceptance test.",
+    "workflow_throughput_owned_per_min": "Owned accepted changes per minute including workspace, governance, SDD, and task-ledger setup.",
+    "cost_per_owned_acceptance_usd": "Reconciled model cost divided by owned accepted changes; undefined when cost is unknown or no change succeeds."
+  },
   "primary_comparisons": [
     ["git_sdd", "nool_sdd_aram"],
     ["nool_sdd_aram", "nool_tasks_sdd_aram"]
@@ -21,13 +43,22 @@
   "required_metrics": [
     "acceptance",
     "acceptance_conditional",
+    "owned_acceptance",
     "throughput_accepted_per_min",
+    "throughput_owned_per_min",
+    "workflow_throughput_owned_per_min",
     "wall_ms",
+    "workflow_wall_ms",
     "cost_usd",
+    "cost_per_owned_acceptance_usd",
     "final_health",
     "integration",
     "methodology",
-    "governance_setup"
+    "governance_setup",
+    "task_ledger_metrics",
+    "policy_metrics",
+    "pair_id",
+    "ticket_order"
   ],
   "required_controls": {
     "paired_sdd_artifact_hash": true,
@@ -36,6 +67,7 @@
     "task_source_hash": true,
     "task_landed_knot_reference": true,
     "same_model_prompt_budget_and_corpus": true,
+    "same_seed_and_ticket_order_within_pair": true,
     "score_final_repository_state": true,
     "scripted_runs_are_smoke_only": true
   },
@@ -44,11 +76,27 @@
     "exclude_scripted_adapter_from_evidence": true,
     "report_all_attempted_runs": true,
     "report_task_import_time_separately_from_execution_wall_time": true,
-    "do_not_attribute_bundle_comparisons_to_aram_or_tasks_alone": true
+    "require_explicit_shuffle_seed": true,
+    "require_pair_id_match_for_primary_comparisons": true,
+    "report_paired_effect_and_95pct_interval": true,
+    "do_not_attribute_git_vs_nool_bundle_to_aram_alone": true,
+    "stratify_by": [
+      "repository",
+      "language",
+      "corpus",
+      "n_workers",
+      "model",
+      "harness",
+      "ticket_tier",
+      "footprint_source",
+      "footprint_noise"
+    ]
   },
   "notes": [
     "The original sdd-aram-v1 protocol remains immutable; v2 adds the Nool-task-ledger ablation.",
     "Every imported task records the exact Markdown source paths and SHA-256, declared code scope, SDD artifact rails, lifecycle states, and landed Knot.",
-    "The task arm uses the same frozen SDD artifacts and active ARAM pack as nool_sdd_aram so their pair isolates the task-ledger workflow."
+    "The task arm uses the same frozen SDD artifacts and active ARAM pack as nool_sdd_aram so their pair isolates the task-ledger workflow.",
+    "The git_sdd versus nool_sdd_aram comparison estimates the complete Nool-plus-ARAM workflow bundle and must not be presented as an ARAM-only effect.",
+    "Execution wall time excludes setup; workflow wall time includes workspace, governance, SDD, and task-ledger setup through the end of execution."
   ]
 }

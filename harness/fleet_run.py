@@ -1812,6 +1812,10 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
     corpus = json.loads(corpus_path.read_text())
     proto_prov, protocol = protocol_provenance(protocol_path)
     validate_corpus(corpus, protocol)
+    if ((protocol.get("analysis_rules") or {}).get(
+            "require_explicit_shuffle_seed") and seed is None):
+        raise SystemExit("the frozen protocol requires an explicit --seed so "
+                         "comparison arms can be paired")
     ACTIVE_LANGUAGE = corpus["language"]
     ACTIVE_REPOSITORY = corpus["repository"]
     ACTIVE_COMMANDS = corpus["commands"]
@@ -1831,12 +1835,14 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
               "tickets only; do not pool with full-corpus results", flush=True)
     SDD_STATE["arm"] = arm
     SDD_STATE["tickets"] = tickets
+    workflow_t0 = time.monotonic()
     parent = tempfile.mkdtemp(prefix=run_id + "_")
     ws, gov_profile_sha = setup_ws(arm, parent)
     rng = random.Random(seed)
     order = list(range(len(tickets)))
     rng.shuffle(order)
     tickets = [tickets[i] for i in order]
+    ticket_order = [ticket["id"] for ticket in tickets]
     print(f"[{run_id}] ticket order shuffled with seed={seed}", flush=True)
     tickets_orig = tickets  # pre-noise footprints, for evolution/attribution
     fp_noise = None
@@ -1870,6 +1876,17 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
     from provenance import file_sha256, host_provenance, tree_sha256
     corpus_digest = file_sha256(corpus_path)
     task_digest = tree_sha256(TASK)
+    pair_material = {
+        "repository": corpus["repository"], "language": corpus["language"],
+        "corpus": corpus.get("corpus", "v1"), "n_workers": n_workers,
+        "model": model, "harness": harness, "ticket_tier": tier,
+        "footprint_source": corpus["footprint_source"],
+        "footprint_noise": fp_noise, "shuffle_seed": seed,
+        "ticket_order": ticket_order,
+    }
+    pair_id = hashlib.sha256(json.dumps(
+        pair_material, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()[:20]
     attempt_path = RESULTS / "attempts_v2.jsonl"
     attempt_started(attempt_path, {
         "run_id": run_id, "arm": arm, "harness": harness, "model": model,
@@ -1893,6 +1910,7 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
            "protocol": proto_prov,
            "ticket_limit": limit, "ticket_tier": tier,
            "shuffle_seed": seed,
+           "ticket_order": ticket_order, "pair_id": pair_id,
            "methodology": {
                "sdd": bool(ARMS[arm].get("sdd")),
                "artifact_schema": ("benchmark-sdd/v1"
@@ -1925,6 +1943,8 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
         dispatch(rec, ws, parent, tickets, model, run_id, n_workers, arm,
                  adapter)
 
+        rec["workflow_wall_ms"] = round(
+            (time.monotonic() - workflow_t0) * 1000.0, 1)
         rec["wall_ms"] = round((time.monotonic() - t0) * 1000.0, 1)
         rec["acceptance"] = score(ws, tickets)
         # Attribution-correct twin metric (§8d): scored after wall_ms so
@@ -1957,16 +1977,80 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
                                     for a in rec["agents"].values()), 4)
         # Throughput headline twin (§8d): acceptance and serialization cost
         # belong in the same table, not headline + footnote.
+        integration_by_ticket = {
+            item.get("ticket"): item for item in rec["integration"]
+            if isinstance(item, dict) and item.get("ticket")
+        }
+        rec["owned_acceptance"] = {
+            ticket["id"]: bool(
+                rec["acceptance_conditional"].get(ticket["id"]) is True
+                and (integration_by_ticket.get(ticket["id"]) or {}).get(
+                    "landed_commit")
+                and not (integration_by_ticket.get(ticket["id"]) or {}).get(
+                    "queue_rejected", False))
+            for ticket in tickets_orig
+        }
         _acc = sum(1 for v in rec["acceptance"].values() if v)
         rec["throughput_accepted_per_min"] = (
             round(_acc / (rec["wall_ms"] / 60000.0), 3)
             if rec["wall_ms"] else None)
+        _owned = sum(rec["owned_acceptance"].values())
+        rec["throughput_owned_per_min"] = (
+            round(_owned / (rec["wall_ms"] / 60000.0), 3)
+            if rec["wall_ms"] else None)
+        rec["workflow_throughput_owned_per_min"] = (
+            round(_owned / (rec["workflow_wall_ms"] / 60000.0), 3)
+            if rec["workflow_wall_ms"] else None)
+        rec["cost_per_owned_acceptance_usd"] = (
+            round(rec["cost_usd"] / _owned, 6)
+            if rec["cost_usd"] is not None and _owned else None)
         rec["evolution"] = evolution_summary(rec, tickets_orig, ws)
         if ARMS[arm].get("task_ledger"):
             rec["execution_ok"] = all(
                 (i.get("task_transition") or {}).get("ok", False)
                 for i in rec["integration"] if i.get("landed_commit"))
         rec["finished_utc"] = datetime.now(timezone.utc).isoformat()
+
+        task_setup = SDD_STATE["setup"].get("nool_tasks")
+        transitions = [i.get("task_transition") for i in rec["integration"]
+                       if i.get("task_transition") is not None]
+        task_applicable = bool(ARMS[arm].get("task_ledger"))
+        task_completed = sum(1 for item in transitions
+                             if item.get("ok") and item.get("state") == "Done")
+        task_imported = (task_setup or {}).get("count", 0)
+        rec["task_ledger_metrics"] = {
+            "applicable": task_applicable,
+            "attempted": len(tickets) if task_applicable else 0,
+            "imported": task_imported if task_applicable else 0,
+            "landed": (sum(1 for item in rec["integration"]
+                           if item.get("landed_commit")) if task_applicable else 0),
+            "completed": task_completed if task_applicable else 0,
+            "orphaned": (task_imported - task_completed
+                         if task_applicable else 0),
+            "import_wall_ms": ((task_setup or {}).get("import_wall_ms")
+                               if task_applicable else None),
+            "finish_wall_ms": (round(sum(
+                (item.get("finish_wall_ms") or 0) for item in transitions), 1)
+                               if task_applicable else None),
+        }
+        aram_setup = SDD_STATE["setup"].get("aram")
+        rec["policy_metrics"] = {
+            "applicable": bool(ARMS[arm].get("aram")),
+            "fixture_control_passed": bool(
+                aram_setup and aram_setup.get("fixture_results")),
+            "lifecycle_denial_passed": bool(
+                aram_setup and (aram_setup.get("lifecycle_negative_control")
+                                or {}).get("blocked")),
+            "runtime_secret_hits": len(rec["evolution"]["secret_hits"]),
+            "runtime_policy_rejections": sum(
+                1 for item in rec["integration"]
+                if item.get("rejection_kind") == "policy"),
+        }
+        if task_applicable:
+            rec["execution_ok"] &= (
+                rec["task_ledger_metrics"]["imported"] == len(tickets)
+                and rec["task_ledger_metrics"]["completed"]
+                == rec["task_ledger_metrics"]["landed"])
     finally:
         error_type = sys.exc_info()[0]
         attempt_finished(attempt_path, run_id, error_type is None,

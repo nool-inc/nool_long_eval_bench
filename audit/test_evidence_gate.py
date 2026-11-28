@@ -107,7 +107,16 @@ class EvidenceGateTests(unittest.TestCase):
         self.assertEqual(report["status"], "admissible_for_cell_level_inference")
         self.assertEqual(report["summary"]["admissible_comparisons"], 1)
         self.assertEqual(report["comparisons"][0]["paired_count"], 2)
-        self.assertEqual(report["comparisons"][0]["paired_effects"][0]["n_pairs"], 2)
+        effects = {item["estimand"]: item
+                   for item in report["comparisons"][0]["paired_effects"]}
+        self.assertEqual(set(effects), {
+            "owned_acceptance_rate", "workflow_throughput_owned_per_min",
+            "cost_per_owned_acceptance_usd",
+        })
+        for effect in effects.values():
+            self.assertEqual(effect["n_pairs"], 2)
+            self.assertEqual(effect["mean_difference"], 0.0)
+            self.assertEqual(effect["interval_95pct"], [0.0, 0.0])
         self.assertIn("cell-level", report["claim_limit"])
         self.assertTrue(any("product-superiority" in item for item in report["limitations"]))
 

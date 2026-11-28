@@ -51,8 +51,13 @@ def _permission_config(workdir):
 def preflight():
     v = subprocess.run(["opencode", "--version"], capture_output=True,
                        text=True, timeout=30)
-    return {"adapter": NAME,
-            "cli_version": (v.stdout or v.stderr).strip().splitlines()[0]}
+    return {
+        "adapter": NAME,
+        "cli_version": (v.stdout or v.stderr).strip().splitlines()[0],
+        "user_config_isolated": True,
+        "isolation_mechanism": "per-session temporary XDG_CONFIG_HOME",
+        "max_turns_enforced": False,
+    }
 
 
 def run(workdir, prompt_text, model, max_turns, timeout_s, transcript_path,

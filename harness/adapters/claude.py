@@ -23,7 +23,13 @@ ALLOWED_TOOLS = ",".join([
 def preflight():
     v = subprocess.run(["claude", "--version"], capture_output=True, text=True,
                        timeout=30)
-    return {"adapter": NAME, "cli_version": v.stdout.strip()}
+    return {
+        "adapter": NAME,
+        "cli_version": v.stdout.strip(),
+        "user_config_isolated": True,
+        "isolation_mechanism": "--setting-sources project,local",
+        "max_turns_enforced": True,
+    }
 
 
 def run(workdir, prompt_text, model, max_turns, timeout_s, transcript_path, env):

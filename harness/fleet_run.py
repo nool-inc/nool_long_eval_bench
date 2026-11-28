@@ -1613,11 +1613,27 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
         tickets = noisy
         print(f"[{run_id}] footprint noise: drop={fp_drop} add={fp_add} "
               f"seed={fp_seed}", flush=True)
+    # Imported locally so the evidence boundary remains an isolated harness
+    # concern rather than changing every fleet consumer's module surface.
+    from attempt_ledger import attempt_finished, attempt_started
+    from provenance import file_sha256, host_provenance, tree_sha256
+    corpus_digest = file_sha256(corpus_path)
+    task_digest = tree_sha256(TASK)
+    attempt_path = RESULTS / "attempts_v2.jsonl"
+    attempt_started(attempt_path, {
+        "run_id": run_id, "arm": arm, "harness": harness, "model": model,
+        "protocol": proto_prov, "corpus_sha256": corpus_digest,
+        "task_artifacts_sha256": task_digest,
+    })
     ver = lambda c: subprocess.run(c, capture_output=True, text=True,
                                    timeout=15).stdout.strip().splitlines()[0]
-    rec = {"run_id": run_id, "arm": arm, "arm_policy": ARMS[arm],
+    rec = {"evidence_schema": "fleet-run/v2",
+           "run_id": run_id, "arm": arm, "arm_policy": ARMS[arm],
            "harness": harness, "model": model, "n_workers": n_workers,
            "corpus": corpus.get("corpus", "v1"), "tickets_file": tickets_file,
+           "corpus_sha256": corpus_digest,
+           "task_artifacts_sha256": task_digest,
+           "environment": host_provenance(),
            "repository": corpus["repository"],
            "language": corpus["language"],
            "source_kind": corpus["source_kind"],
@@ -1689,6 +1705,9 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
         rec["evolution"] = evolution_summary(rec, tickets_orig, ws)
         rec["finished_utc"] = datetime.now(timezone.utc).isoformat()
     finally:
+        error_type = sys.exc_info()[0]
+        attempt_finished(attempt_path, run_id, error_type is None,
+                         error_type.__name__ if error_type else None)
         # Crash-safe: the throwaway workspace must never outlive the run
         # (leaked worktrees re-register with nool/git state on later runs).
         shutil.rmtree(parent, ignore_errors=True)

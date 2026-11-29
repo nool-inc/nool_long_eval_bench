@@ -1,7 +1,7 @@
 commit_policy_hash: 2e8b563ff1a0f6d478257fc6a82b13ac853a3787b40d0cc00df2893e7522a5c1
 commit_policy_version: 1
 commit_template_hash: 686bd6f6d3f60a9716f8ca85195b61c4852e2e6d8a91cf7a01fc867d6252a9af
-intent: Fix workspace study infrastructure boundaries
-knot_id: a0202eaeb1f57e1e7ec0f32da57cf3bac127cd198914f767f90b2e4007fa9870
-solidified_at: 1795919312203
+intent: Halt workspace arms on incomplete execution
+knot_id: c506d88114601ebfba3f5a3f2c33f5abddf6d3ff264bcd92180cf6645aab1507
+solidified_at: 1795920424258
 thread: main

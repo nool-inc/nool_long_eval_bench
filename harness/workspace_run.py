@@ -262,6 +262,8 @@ def main():
                       "accepted": rec["tasks_accepted"],
                       "cost_usd": rec["cost_usd"],
                       "execution_ok": rec["execution_ok"]}))
+    if not rec["execution_ok"]:
+        raise SystemExit(5)
 
 
 if __name__ == "__main__":

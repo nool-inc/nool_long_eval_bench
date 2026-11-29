@@ -1,7 +1,7 @@
 commit_policy_hash: 2e8b563ff1a0f6d478257fc6a82b13ac853a3787b40d0cc00df2893e7522a5c1
 commit_policy_version: 1
 commit_template_hash: 686bd6f6d3f60a9716f8ca85195b61c4852e2e6d8a91cf7a01fc867d6252a9af
-intent: Constrain OpenCode profile selection and Track C integration classification
-knot_id: afad5f0c92677d488ea43eba91d24cb1e5607dae08846303a69ea590feea71dd
-solidified_at: 1795991857968
+intent: Preserve recorded Track C Bedrock setup attempts
+knot_id: 0140a75b5e6d58e7b411ec2f188891e4da6ed2ff44d0846170655eeef4fbeaaa
+solidified_at: 1795992115094
 thread: main

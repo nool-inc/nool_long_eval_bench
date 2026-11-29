@@ -1,7 +1,7 @@
 commit_policy_hash: 2e8b563ff1a0f6d478257fc6a82b13ac853a3787b40d0cc00df2893e7522a5c1
 commit_policy_version: 1
 commit_template_hash: 686bd6f6d3f60a9716f8ca85195b61c4852e2e6d8a91cf7a01fc867d6252a9af
-intent: Make workspace evolution v2 executable and admission-tested
-knot_id: 06eea65d596fb8d91c332a1145b57652c1f906e93890e2699e4acfd6a4e35889
-solidified_at: 1795986577089
+intent: Refresh deterministic Track B benchmark evidence
+knot_id: 48c1a5e4b32aff628a847ccf3773c28eecd43fea4059c1be6524768f2128917f
+solidified_at: 1795989993717
 thread: main

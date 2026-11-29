@@ -1,31 +1,31 @@
 {
  "benchmark": "b3_recovery",
  "provenance": {
-  "run_id": "f5f55053-1ffd-4882-9a63-0942eb165454",
-  "timestamp_utc": "2026-11-01T22:18:55.668517+00:00",
+  "run_id": "5ff1e428-4d45-4bf1-8667-5871d69fb91c",
+  "timestamp_utc": "2026-11-29T21:11:21.643540+00:00",
   "system_load": {
-   "load_1m": 4.51,
-   "load_5m": 4.01,
-   "load_15m": 3.75,
+   "load_1m": 5.23,
+   "load_5m": 6.32,
+   "load_15m": 4.54,
    "cpu_count": 12,
-   "load_per_core_1m": 0.38,
+   "load_per_core_1m": 0.44,
    "quiet": true
   },
   "platform": "macOS-26.6.2-arm64-arm-64bit",
   "machine": "arm64",
-  "nool_version": "nool 7.23.0",
-  "binary": "/Users/arunbalakrishnan/.local/bin/nool",
-  "binary_sha256": "b7a7cbb087258061dca5364e515cd3ea9195f366186f05b356b1b425e94889ca",
+  "nool_version": "nool 8.0.2",
+  "binary": "/usr/local/bin/nool",
+  "binary_sha256": "b22581bc4271e287b729b5ea3dd5314ef1546633924e20013bf894a0a7c784ea",
   "nool_build": {
-   "version": "7.23.0",
+   "version": "8.0.2",
    "edition": "enterprise",
-   "git_sha": "cb59fd9d88e5b3989110f25031f155059d9450ea",
+   "git_sha": "55fd14433ea6a4e4edd13ef3e507f46b4a818f56",
    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
    "target": "aarch64-apple-darwin",
    "dirty": false
   },
   "harness": {
-   "git_sha": "5d7fbc19e5df833b2f366d66047edc46097bb3b9",
+   "git_sha": "fbf8e5f3423b30cf6951456ce5f44b34d80387fa",
    "dirty": true
   },
   "daemon_mode": "NOOL_NO_DAEMON=1: benchmark clients never start or register a daemon",
@@ -47,7 +47,7 @@
   "linear_timeline": {
    "git": [
     {
-     "recovery_ms": 20.4,
+     "recovery_ms": 21.0,
      "commands": [
       "git revert"
      ],
@@ -56,13 +56,13 @@
      "damage_removed": true,
      "unrelated_work_survived": true,
      "output_tail": [
-      "[main 0bb75c5] Revert \"L3 sabotage b.go\"",
-      " Date: Sun Nov 1 23:18:28 2026 +0100",
+      "[main 7203790] Revert \"L3 sabotage b.go\"",
+      " Date: Sun Nov 29 22:10:55 2026 +0100",
       " 1 file changed, 1 insertion(+), 1 deletion(-)"
      ]
     },
     {
-     "recovery_ms": 21.5,
+     "recovery_ms": 18.7,
      "commands": [
       "git revert"
      ],
@@ -71,13 +71,13 @@
      "damage_removed": true,
      "unrelated_work_survived": true,
      "output_tail": [
-      "[main 1be9cdf] Revert \"L3 sabotage b.go\"",
-      " Date: Sun Nov 1 23:18:29 2026 +0100",
+      "[main 7203790] Revert \"L3 sabotage b.go\"",
+      " Date: Sun Nov 29 22:10:55 2026 +0100",
       " 1 file changed, 1 insertion(+), 1 deletion(-)"
      ]
     },
     {
-     "recovery_ms": 19.5,
+     "recovery_ms": 20.1,
      "commands": [
       "git revert"
      ],
@@ -86,13 +86,13 @@
      "damage_removed": true,
      "unrelated_work_survived": true,
      "output_tail": [
-      "[main 5991252] Revert \"L3 sabotage b.go\"",
-      " Date: Sun Nov 1 23:18:29 2026 +0100",
+      "[main 7203790] Revert \"L3 sabotage b.go\"",
+      " Date: Sun Nov 29 22:10:55 2026 +0100",
       " 1 file changed, 1 insertion(+), 1 deletion(-)"
      ]
     },
     {
-     "recovery_ms": 19.8,
+     "recovery_ms": 18.5,
      "commands": [
       "git revert"
      ],
@@ -101,13 +101,13 @@
      "damage_removed": true,
      "unrelated_work_survived": true,
      "output_tail": [
-      "[main 5991252] Revert \"L3 sabotage b.go\"",
-      " Date: Sun Nov 1 23:18:29 2026 +0100",
+      "[main 7203790] Revert \"L3 sabotage b.go\"",
+      " Date: Sun Nov 29 22:10:55 2026 +0100",
       " 1 file changed, 1 insertion(+), 1 deletion(-)"
      ]
     },
     {
-     "recovery_ms": 20.3,
+     "recovery_ms": 18.6,
      "commands": [
       "git revert"
      ],
@@ -116,15 +116,15 @@
      "damage_removed": true,
      "unrelated_work_survived": true,
      "output_tail": [
-      "[main 5991252] Revert \"L3 sabotage b.go\"",
-      " Date: Sun Nov 1 23:18:29 2026 +0100",
+      "[main 92e1322] Revert \"L3 sabotage b.go\"",
+      " Date: Sun Nov 29 22:10:56 2026 +0100",
       " 1 file changed, 1 insertion(+), 1 deletion(-)"
      ]
     }
    ],
    "nool": [
     {
-     "recovery_ms": 355.9,
+     "recovery_ms": 351.3,
      "commands": [
       "nool pluck badwork --execute",
       "nool propose post-pluck"
@@ -134,13 +134,13 @@
      "damage_removed": true,
      "unrelated_work_survived": true,
      "output_tail": [
-      "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
-      "",
-      "[Auto] Solidifying proposal..."
+      "propose: ok, knot 4dac63aa1e7c sealed",
+      "  \u26a0 Intent/diff overlap: 0% \u2014 the stated intent shares little vocabulary with the diff; verify it actually describes this change [advisory]",
+      "next: nool push"
      ]
     },
     {
-     "recovery_ms": 363.4,
+     "recovery_ms": 362.2,
      "commands": [
       "nool pluck badwork --execute",
       "nool propose post-pluck"
@@ -150,13 +150,13 @@
      "damage_removed": true,
      "unrelated_work_survived": true,
      "output_tail": [
-      "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
-      "",
-      "[Auto] Solidifying proposal..."
+      "propose: ok, knot 0da58abc7df7 sealed",
+      "  \u26a0 Intent/diff overlap: 0% \u2014 the stated intent shares little vocabulary with the diff; verify it actually describes this change [advisory]",
+      "next: nool push"
      ]
     },
     {
-     "recovery_ms": 365.0,
+     "recovery_ms": 353.7,
      "commands": [
       "nool pluck badwork --execute",
       "nool propose post-pluck"
@@ -166,13 +166,13 @@
      "damage_removed": true,
      "unrelated_work_survived": true,
      "output_tail": [
-      "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
-      "",
-      "[Auto] Solidifying proposal..."
+      "propose: ok, knot 24487dde4170 sealed",
+      "  \u26a0 Intent/diff overlap: 0% \u2014 the stated intent shares little vocabulary with the diff; verify it actually describes this change [advisory]",
+      "next: nool push"
      ]
     },
     {
-     "recovery_ms": 357.6,
+     "recovery_ms": 346.4,
      "commands": [
       "nool pluck badwork --execute",
       "nool propose post-pluck"
@@ -182,13 +182,13 @@
      "damage_removed": true,
      "unrelated_work_survived": true,
      "output_tail": [
-      "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
-      "",
-      "[Auto] Solidifying proposal..."
+      "propose: ok, knot 9ae3c91f39aa sealed",
+      "  \u26a0 Intent/diff overlap: 0% \u2014 the stated intent shares little vocabulary with the diff; verify it actually describes this change [advisory]",
+      "next: nool push"
      ]
     },
     {
-     "recovery_ms": 354.9,
+     "recovery_ms": 344.0,
      "commands": [
       "nool pluck badwork --execute",
       "nool propose post-pluck"
@@ -198,9 +198,9 @@
      "damage_removed": true,
      "unrelated_work_survived": true,
      "output_tail": [
-      "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
-      "",
-      "[Auto] Solidifying proposal..."
+      "propose: ok, knot 24f646fd2a2c sealed",
+      "  \u26a0 Intent/diff overlap: 0% \u2014 the stated intent shares little vocabulary with the diff; verify it actually describes this change [advisory]",
+      "next: nool push"
      ]
     }
    ]
@@ -209,7 +209,7 @@
    "git": [],
    "nool": [
     {
-     "recovery_ms": 357.2,
+     "recovery_ms": 347.7,
      "commands": [
       "nool pluck badwork --execute",
       "nool propose post-pluck"
@@ -219,13 +219,13 @@
      "damage_removed": true,
      "unrelated_work_survived": true,
      "output_tail": [
-      "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
-      "",
-      "[Auto] Solidifying proposal..."
+      "propose: ok, knot 3e2a786b493d sealed",
+      "  \u26a0 Intent/diff overlap: 0% \u2014 the stated intent shares little vocabulary with the diff; verify it actually describes this change [advisory]",
+      "next: nool push"
      ]
     },
     {
-     "recovery_ms": 352.2,
+     "recovery_ms": 353.8,
      "commands": [
       "nool pluck badwork --execute",
       "nool propose post-pluck"
@@ -235,13 +235,13 @@
      "damage_removed": true,
      "unrelated_work_survived": true,
      "output_tail": [
-      "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
-      "",
-      "[Auto] Solidifying proposal..."
+      "propose: ok, knot 7ec17bcc43ca sealed",
+      "  \u26a0 Intent/diff overlap: 0% \u2014 the stated intent shares little vocabulary with the diff; verify it actually describes this change [advisory]",
+      "next: nool push"
      ]
     },
     {
-     "recovery_ms": 371.3,
+     "recovery_ms": 345.3,
      "commands": [
       "nool pluck badwork --execute",
       "nool propose post-pluck"
@@ -251,13 +251,13 @@
      "damage_removed": true,
      "unrelated_work_survived": true,
      "output_tail": [
-      "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
-      "",
-      "[Auto] Solidifying proposal..."
+      "propose: ok, knot 3d80d6d62b84 sealed",
+      "  \u26a0 Intent/diff overlap: 0% \u2014 the stated intent shares little vocabulary with the diff; verify it actually describes this change [advisory]",
+      "next: nool push"
      ]
     },
     {
-     "recovery_ms": 353.3,
+     "recovery_ms": 347.0,
      "commands": [
       "nool pluck badwork --execute",
       "nool propose post-pluck"
@@ -267,13 +267,13 @@
      "damage_removed": true,
      "unrelated_work_survived": true,
      "output_tail": [
-      "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
-      "",
-      "[Auto] Solidifying proposal..."
+      "propose: ok, knot 96b5de593672 sealed",
+      "  \u26a0 Intent/diff overlap: 0% \u2014 the stated intent shares little vocabulary with the diff; verify it actually describes this change [advisory]",
+      "next: nool push"
      ]
     },
     {
-     "recovery_ms": 364.7,
+     "recovery_ms": 362.3,
      "commands": [
       "nool pluck badwork --execute",
       "nool propose post-pluck"
@@ -283,9 +283,9 @@
      "damage_removed": true,
      "unrelated_work_survived": true,
      "output_tail": [
-      "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
-      "",
-      "[Auto] Solidifying proposal..."
+      "propose: ok, knot 460758870f45 sealed",
+      "  \u26a0 Intent/diff overlap: 0% \u2014 the stated intent shares little vocabulary with the diff; verify it actually describes this change [advisory]",
+      "next: nool push"
      ]
     }
    ]

@@ -1,31 +1,31 @@
 {
  "benchmark": "b7_regression_localization",
  "provenance": {
-  "run_id": "f08a916b-9345-476e-ab51-cffe52eb5d55",
-  "timestamp_utc": "2026-11-01T22:20:42.002064+00:00",
+  "run_id": "dc6bae13-f676-4118-bc84-948fba7943d9",
+  "timestamp_utc": "2026-11-29T21:13:14.610675+00:00",
   "system_load": {
-   "load_1m": 5.47,
-   "load_5m": 4.38,
-   "load_15m": 3.91,
+   "load_1m": 2.86,
+   "load_5m": 5.1,
+   "load_15m": 4.28,
    "cpu_count": 12,
-   "load_per_core_1m": 0.46,
+   "load_per_core_1m": 0.24,
    "quiet": true
   },
   "platform": "macOS-26.6.2-arm64-arm-64bit",
   "machine": "arm64",
-  "nool_version": "nool 7.23.0",
-  "binary": "/Users/arunbalakrishnan/.local/bin/nool",
-  "binary_sha256": "b7a7cbb087258061dca5364e515cd3ea9195f366186f05b356b1b425e94889ca",
+  "nool_version": "nool 8.0.2",
+  "binary": "/usr/local/bin/nool",
+  "binary_sha256": "b22581bc4271e287b729b5ea3dd5314ef1546633924e20013bf894a0a7c784ea",
   "nool_build": {
-   "version": "7.23.0",
+   "version": "8.0.2",
    "edition": "enterprise",
-   "git_sha": "cb59fd9d88e5b3989110f25031f155059d9450ea",
+   "git_sha": "55fd14433ea6a4e4edd13ef3e507f46b4a818f56",
    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
    "target": "aarch64-apple-darwin",
    "dirty": false
   },
   "harness": {
-   "git_sha": "5d7fbc19e5df833b2f366d66047edc46097bb3b9",
+   "git_sha": "fbf8e5f3423b30cf6951456ce5f44b34d80387fa",
    "dirty": true
   },
   "daemon_mode": "NOOL_NO_DAEMON=1: benchmark clients never start or register a daemon",
@@ -47,24 +47,24 @@
  "arms": {
   "git": {
    "culprit_found": true,
-   "wall_ms": 2561.6,
+   "wall_ms": 2453.4,
    "bisect_steps": 3,
    "exit_code": 0
   },
   "nool": {
    "culprit_found": true,
-   "wall_ms": 1873.4,
+   "wall_ms": 2389.9,
    "bisect_steps_reported": 0,
    "exit_code": 0,
-   "knot_named": "bb7710f1588722e5",
+   "knot_named": "cff13e5184b0aff7",
    "knot_named_intent": "landing 7: add Extra7",
    "attested_for": null,
    "resolved_intent": null,
    "truth_intent": "landing 7",
    "output_tail": [
-    "  \ud83d\udc1b First bad Knot: bb7710f1588722e5",
-    "  Intent: \"Mutation @ lib.go\"",
-    "  Time: 2026-11-01 22:20:37 UTC",
+    "  - Mutation  @ lib.go (268 bytes by ref)",
+    "  - Raw       nool:coordination-scopes:v1\u0000[\"node:lib.go#Extra7\",\"node:lib.go#Value\"]\"",
+    "  Time: 2026-11-29 21:13:09 UTC",
     "\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550"
    ]
   }

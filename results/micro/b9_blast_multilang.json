@@ -1,31 +1,31 @@
 {
  "benchmark": "b9_blast_multilang",
  "provenance": {
-  "run_id": "67a70bb0-986e-410f-93fd-c49b910c223c",
-  "timestamp_utc": "2026-11-01T22:25:36.734583+00:00",
+  "run_id": "0bd65ed0-0e18-4ecc-b141-55db2a7162ed",
+  "timestamp_utc": "2026-11-29T21:18:29.370352+00:00",
   "system_load": {
-   "load_1m": 5.03,
-   "load_5m": 4.49,
-   "load_15m": 4.08,
+   "load_1m": 4.71,
+   "load_5m": 4.66,
+   "load_15m": 4.27,
    "cpu_count": 12,
-   "load_per_core_1m": 0.42,
+   "load_per_core_1m": 0.39,
    "quiet": true
   },
   "platform": "macOS-26.6.2-arm64-arm-64bit",
   "machine": "arm64",
-  "nool_version": "nool 7.23.0",
-  "binary": "/Users/arunbalakrishnan/.local/bin/nool",
-  "binary_sha256": "b7a7cbb087258061dca5364e515cd3ea9195f366186f05b356b1b425e94889ca",
+  "nool_version": "nool 8.0.2",
+  "binary": "/usr/local/bin/nool",
+  "binary_sha256": "b22581bc4271e287b729b5ea3dd5314ef1546633924e20013bf894a0a7c784ea",
   "nool_build": {
-   "version": "7.23.0",
+   "version": "8.0.2",
    "edition": "enterprise",
-   "git_sha": "cb59fd9d88e5b3989110f25031f155059d9450ea",
+   "git_sha": "55fd14433ea6a4e4edd13ef3e507f46b4a818f56",
    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
    "target": "aarch64-apple-darwin",
    "dirty": false
   },
   "harness": {
-   "git_sha": "5d7fbc19e5df833b2f366d66047edc46097bb3b9",
+   "git_sha": "fbf8e5f3423b30cf6951456ce5f44b34d80387fa",
    "dirty": true
   },
   "daemon_mode": "NOOL_NO_DAEMON=1: benchmark clients never start or register a daemon",
@@ -308,12 +308,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.py,helper.py) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=2"
+        "unrelated_later": "6",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.py,helper.py) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=1, dependents=2, unrelated_later=6"
        },
        "debug_exit": 0,
-       "query_ms": 21.6,
-       "debug_ms": 19.0
+       "query_ms": 24.6,
+       "debug_ms": 21.8
       },
       {
        "target": "helper.py",
@@ -343,12 +343,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.py) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=1"
+        "unrelated_later": "4",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.py) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=4"
        },
        "debug_exit": 0,
-       "query_ms": 19.2,
-       "debug_ms": 18.5
+       "query_ms": 22.3,
+       "debug_ms": 22.4
       },
       {
        "target": "handler.py",
@@ -370,12 +370,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "3",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=3"
        },
        "debug_exit": 0,
-       "query_ms": 19.0,
-       "debug_ms": 18.8
+       "query_ms": 22.1,
+       "debug_ms": 21.5
       },
       {
        "target": "unrelated.py",
@@ -397,12 +397,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "1",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=1"
        },
        "debug_exit": 0,
-       "query_ms": 19.1,
-       "debug_ms": 18.2
+       "query_ms": 23.7,
+       "debug_ms": 21.4
       }
      ]
     },
@@ -452,12 +452,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.py,leaf_1.py,leaf_2.py) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=2"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.py,leaf_1.py,leaf_2.py) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=1, dependents=3, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 22.0,
-       "debug_ms": 18.5
+       "query_ms": 24.8,
+       "debug_ms": 21.5
       },
       {
        "target": "leaf_0.py",
@@ -479,12 +479,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 20.0,
-       "debug_ms": 20.0
+       "query_ms": 22.7,
+       "debug_ms": 21.1
       },
       {
        "target": "unrelated_star.py",
@@ -506,12 +506,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "1",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=1"
        },
        "debug_exit": 0,
-       "query_ms": 18.8,
-       "debug_ms": 18.6
+       "query_ms": 21.6,
+       "debug_ms": 21.1
       }
      ]
     },
@@ -545,18 +545,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
+        "unrelated_later": "10",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=10"
        },
        "debug_exit": 0,
-       "query_ms": 21.6,
-       "debug_ms": 18.2
+       "query_ms": 24.3,
+       "debug_ms": 23.3
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 6.8
+   "seconds": 9.9
   },
   {
    "language": "javascript",
@@ -602,12 +602,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.js,helper.js) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=5"
+        "unrelated_later": "9",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.js,helper.js) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=1, dependents=2, unrelated_later=9"
        },
        "debug_exit": 0,
-       "query_ms": 23.0,
-       "debug_ms": 20.0
+       "query_ms": 30.1,
+       "debug_ms": 24.3
       },
       {
        "target": "helper.js",
@@ -637,12 +637,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "4",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.js) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=2, dependents=1, unrelated_later=4"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.js) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 19.9,
-       "debug_ms": 19.0
+       "query_ms": 27.3,
+       "debug_ms": 23.3
       },
       {
        "target": "handler.js",
@@ -664,12 +664,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "5",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
        },
        "debug_exit": 0,
-       "query_ms": 20.1,
-       "debug_ms": 19.2
+       "query_ms": 59.8,
+       "debug_ms": 31.3
       },
       {
        "target": "unrelated.js",
@@ -691,12 +691,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 20.0,
-       "debug_ms": 19.6
+       "query_ms": 24.6,
+       "debug_ms": 25.2
       }
      ]
     },
@@ -746,12 +746,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "6",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.js,leaf_1.js,leaf_2.js) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=6"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.js,leaf_1.js,leaf_2.js) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=1, dependents=3, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 23.2,
-       "debug_ms": 18.7
+       "query_ms": 27.3,
+       "debug_ms": 23.8
       },
       {
        "target": "leaf_0.js",
@@ -773,12 +773,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "7",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=7"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 20.1,
-       "debug_ms": 20.2
+       "query_ms": 24.2,
+       "debug_ms": 23.0
       },
       {
        "target": "unrelated_star.js",
@@ -800,12 +800,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 20.2,
-       "debug_ms": 18.6
+       "query_ms": 24.7,
+       "debug_ms": 21.8
       }
      ]
     },
@@ -839,18 +839,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "9",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=9"
+        "unrelated_later": "14",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=14"
        },
        "debug_exit": 0,
-       "query_ms": 22.3,
-       "debug_ms": 19.0
+       "query_ms": 25.1,
+       "debug_ms": 24.3
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 5.9
+   "seconds": 6.8
   },
   {
    "language": "typescript",
@@ -896,12 +896,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.ts,helper.ts) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=5"
+        "unrelated_later": "9",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.ts,helper.ts) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=1, dependents=2, unrelated_later=9"
        },
        "debug_exit": 0,
-       "query_ms": 22.7,
-       "debug_ms": 19.3
+       "query_ms": 24.3,
+       "debug_ms": 22.7
       },
       {
        "target": "helper.ts",
@@ -931,12 +931,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "4",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.ts) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=4"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.ts) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 19.7,
-       "debug_ms": 17.9
+       "query_ms": 24.2,
+       "debug_ms": 23.0
       },
       {
        "target": "handler.ts",
@@ -958,12 +958,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "5",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=5"
        },
        "debug_exit": 0,
-       "query_ms": 19.7,
-       "debug_ms": 17.9
+       "query_ms": 23.8,
+       "debug_ms": 22.6
       },
       {
        "target": "unrelated.ts",
@@ -985,12 +985,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 20.0,
-       "debug_ms": 18.2
+       "query_ms": 25.0,
+       "debug_ms": 21.8
       }
      ]
     },
@@ -1040,12 +1040,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "6",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.ts,leaf_1.ts,leaf_2.ts) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=3, dependents=3, unrelated_later=6"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.ts,leaf_1.ts,leaf_2.ts) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=1, dependents=3, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 21.9,
-       "debug_ms": 19.3
+       "query_ms": 24.3,
+       "debug_ms": 22.1
       },
       {
        "target": "leaf_0.ts",
@@ -1067,12 +1067,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "7",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=7"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 19.6,
-       "debug_ms": 19.2
+       "query_ms": 23.3,
+       "debug_ms": 22.6
       },
       {
        "target": "unrelated_star.ts",
@@ -1094,12 +1094,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 19.1,
-       "debug_ms": 18.9
+       "query_ms": 22.2,
+       "debug_ms": 22.5
       }
      ]
     },
@@ -1133,18 +1133,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "9",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=9"
+        "unrelated_later": "14",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=14"
        },
        "debug_exit": 0,
-       "query_ms": 23.8,
-       "debug_ms": 18.9
+       "query_ms": 25.4,
+       "debug_ms": 24.0
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 4.8
+   "seconds": 5.5
   },
   {
    "language": "java",
@@ -1190,12 +1190,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(Handler.java,Helper.java) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=5"
+        "unrelated_later": "9",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(Handler.java,Helper.java) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=1, dependents=2, unrelated_later=9"
        },
        "debug_exit": 0,
-       "query_ms": 24.9,
-       "debug_ms": 20.2
+       "query_ms": 27.0,
+       "debug_ms": 25.3
       },
       {
        "target": "Helper.java",
@@ -1225,12 +1225,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "4",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(Handler.java) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=4"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(Handler.java) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 20.8,
-       "debug_ms": 19.1
+       "query_ms": 24.8,
+       "debug_ms": 23.3
       },
       {
        "target": "Handler.java",
@@ -1252,12 +1252,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "5",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=5"
        },
        "debug_exit": 0,
-       "query_ms": 19.4,
-       "debug_ms": 18.3
+       "query_ms": 24.2,
+       "debug_ms": 23.2
       },
       {
        "target": "Unrelated.java",
@@ -1279,12 +1279,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 21.2,
-       "debug_ms": 19.4
+       "query_ms": 23.0,
+       "debug_ms": 21.6
       }
      ]
     },
@@ -1334,12 +1334,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "6",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(Leaf_0.java,Leaf_1.java,Leaf_2.java) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=6"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(Leaf_0.java,Leaf_1.java,Leaf_2.java) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 26.0,
-       "debug_ms": 19.2
+       "query_ms": 28.9,
+       "debug_ms": 23.0
       },
       {
        "target": "Leaf_0.java",
@@ -1361,12 +1361,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "7",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=7"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 19.9,
-       "debug_ms": 19.3
+       "query_ms": 24.0,
+       "debug_ms": 25.5
       },
       {
        "target": "Unrelated_star.java",
@@ -1388,12 +1388,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=4, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 20.0,
-       "debug_ms": 18.4
+       "query_ms": 26.5,
+       "debug_ms": 24.7
       }
      ]
     },
@@ -1427,18 +1427,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "9",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=9"
+        "unrelated_later": "14",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=14"
        },
        "debug_exit": 0,
-       "query_ms": 24.7,
-       "debug_ms": 20.0
+       "query_ms": 27.5,
+       "debug_ms": 22.8
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 10.2
+   "seconds": 10.9
   },
   {
    "language": "csharp",
@@ -1484,12 +1484,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(Handler.cs,Helper.cs) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=2"
+        "unrelated_later": "9",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(Handler.cs,Helper.cs) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=1, dependents=2, unrelated_later=9"
        },
        "debug_exit": 0,
-       "query_ms": 22.7,
-       "debug_ms": 19.0
+       "query_ms": 24.5,
+       "debug_ms": 23.1
       },
       {
        "target": "Helper.cs",
@@ -1519,12 +1519,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(Handler.cs) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=1"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(Handler.cs) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 19.5,
-       "debug_ms": 17.2
+       "query_ms": 23.7,
+       "debug_ms": 22.7
       },
       {
        "target": "Handler.cs",
@@ -1546,12 +1546,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "5",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=5"
        },
        "debug_exit": 0,
-       "query_ms": 19.1,
-       "debug_ms": 18.8
+       "query_ms": 24.1,
+       "debug_ms": 22.8
       },
       {
        "target": "Unrelated.cs",
@@ -1573,12 +1573,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 19.1,
-       "debug_ms": 19.5
+       "query_ms": 23.2,
+       "debug_ms": 22.7
       }
      ]
     },
@@ -1628,12 +1628,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(Leaf_0.cs,Leaf_1.cs,Leaf_2.cs) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=2"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(Leaf_0.cs,Leaf_1.cs,Leaf_2.cs) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 22.1,
-       "debug_ms": 19.2
+       "query_ms": 26.6,
+       "debug_ms": 24.0
       },
       {
        "target": "Leaf_0.cs",
@@ -1655,12 +1655,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 19.9,
-       "debug_ms": 18.4
+       "query_ms": 24.2,
+       "debug_ms": 22.3
       },
       {
        "target": "Unrelated_star.cs",
@@ -1682,12 +1682,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 19.8,
-       "debug_ms": 19.3
+       "query_ms": 23.2,
+       "debug_ms": 23.9
       }
      ]
     },
@@ -1721,18 +1721,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
+        "unrelated_later": "14",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=14"
        },
        "debug_exit": 0,
-       "query_ms": 22.8,
-       "debug_ms": 18.7
+       "query_ms": 26.7,
+       "debug_ms": 22.5
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 4.3
+   "seconds": 5.4
   },
   {
    "language": "cpp",
@@ -1778,12 +1778,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.hpp,helper.hpp) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=5"
+        "unrelated_later": "9",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.hpp,helper.hpp) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=1, dependents=2, unrelated_later=9"
        },
        "debug_exit": 0,
-       "query_ms": 22.0,
-       "debug_ms": 18.7
+       "query_ms": 26.2,
+       "debug_ms": 23.7
       },
       {
        "target": "helper.hpp",
@@ -1813,12 +1813,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "4",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.hpp) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=4"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.hpp) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 19.4,
-       "debug_ms": 18.2
+       "query_ms": 23.9,
+       "debug_ms": 24.4
       },
       {
        "target": "handler.hpp",
@@ -1840,12 +1840,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "5",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
        },
        "debug_exit": 0,
-       "query_ms": 18.9,
-       "debug_ms": 18.0
+       "query_ms": 24.1,
+       "debug_ms": 22.0
       },
       {
        "target": "unrelated.hpp",
@@ -1867,12 +1867,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 18.3,
-       "debug_ms": 17.7
+       "query_ms": 24.6,
+       "debug_ms": 22.6
       }
      ]
     },
@@ -1922,12 +1922,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "6",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.hpp,leaf_1.hpp,leaf_2.hpp) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=6"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.hpp,leaf_1.hpp,leaf_2.hpp) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=1, dependents=3, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 22.2,
-       "debug_ms": 19.5
+       "query_ms": 24.5,
+       "debug_ms": 22.5
       },
       {
        "target": "leaf_0.hpp",
@@ -1949,12 +1949,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "7",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=7"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 34.3,
-       "debug_ms": 21.4
+       "query_ms": 22.6,
+       "debug_ms": 21.7
       },
       {
        "target": "unrelated_star.hpp",
@@ -1976,12 +1976,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 19.8,
-       "debug_ms": 18.8
+       "query_ms": 23.2,
+       "debug_ms": 21.1
       }
      ]
     },
@@ -2015,18 +2015,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "9",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=9"
+        "unrelated_later": "14",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=14"
        },
        "debug_exit": 0,
-       "query_ms": 22.8,
-       "debug_ms": 19.0
+       "query_ms": 27.1,
+       "debug_ms": 23.5
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 6.0
+   "seconds": 6.9
   },
   {
    "language": "c",
@@ -2072,12 +2072,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.h,helper.h) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=5"
+        "unrelated_later": "9",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.h,helper.h) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=1, dependents=2, unrelated_later=9"
        },
        "debug_exit": 0,
-       "query_ms": 23.0,
-       "debug_ms": 19.7
+       "query_ms": 25.3,
+       "debug_ms": 22.3
       },
       {
        "target": "helper.h",
@@ -2107,12 +2107,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "4",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.h) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=2, dependents=1, unrelated_later=4"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.h) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 20.2,
-       "debug_ms": 18.9
+       "query_ms": 23.0,
+       "debug_ms": 22.3
       },
       {
        "target": "handler.h",
@@ -2134,12 +2134,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "5",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
        },
        "debug_exit": 0,
-       "query_ms": 20.5,
-       "debug_ms": 18.6
+       "query_ms": 24.4,
+       "debug_ms": 22.5
       },
       {
        "target": "unrelated.h",
@@ -2161,12 +2161,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 20.2,
-       "debug_ms": 19.2
+       "query_ms": 23.1,
+       "debug_ms": 21.4
       }
      ]
     },
@@ -2216,12 +2216,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "6",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.h,leaf_1.h,leaf_2.h) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=6"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.h,leaf_1.h,leaf_2.h) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=1, dependents=3, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 23.0,
-       "debug_ms": 19.8
+       "query_ms": 25.3,
+       "debug_ms": 23.3
       },
       {
        "target": "leaf_0.h",
@@ -2243,12 +2243,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "7",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=7"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 20.2,
-       "debug_ms": 19.0
+       "query_ms": 23.8,
+       "debug_ms": 21.9
       },
       {
        "target": "unrelated_star.h",
@@ -2270,12 +2270,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 19.7,
-       "debug_ms": 18.3
+       "query_ms": 22.4,
+       "debug_ms": 22.2
       }
      ]
     },
@@ -2309,18 +2309,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "9",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=9"
+        "unrelated_later": "14",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=14"
        },
        "debug_exit": 0,
-       "query_ms": 23.2,
-       "debug_ms": 19.1
+       "query_ms": 26.3,
+       "debug_ms": 23.4
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 5.9
+   "seconds": 6.6
   },
   {
    "language": "php",
@@ -2366,12 +2366,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.php,helper.php) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=2"
+        "unrelated_later": "9",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.php,helper.php) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=1, dependents=2, unrelated_later=9"
        },
        "debug_exit": 0,
-       "query_ms": 22.4,
-       "debug_ms": 18.7
+       "query_ms": 26.5,
+       "debug_ms": 22.4
       },
       {
        "target": "helper.php",
@@ -2401,12 +2401,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.php) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=2, dependents=1, unrelated_later=1"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.php) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 19.2,
-       "debug_ms": 18.1
+       "query_ms": 23.3,
+       "debug_ms": 22.6
       },
       {
        "target": "handler.php",
@@ -2428,12 +2428,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "5",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
        },
        "debug_exit": 0,
-       "query_ms": 18.6,
-       "debug_ms": 18.9
+       "query_ms": 23.9,
+       "debug_ms": 22.4
       },
       {
        "target": "unrelated.php",
@@ -2455,12 +2455,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 19.7,
-       "debug_ms": 18.6
+       "query_ms": 22.6,
+       "debug_ms": 21.2
       }
      ]
     },
@@ -2510,12 +2510,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.php,leaf_1.php,leaf_2.php) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=2"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.php,leaf_1.php,leaf_2.php) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=1, dependents=3, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 27.5,
-       "debug_ms": 19.0
+       "query_ms": 24.4,
+       "debug_ms": 22.6
       },
       {
        "target": "leaf_0.php",
@@ -2537,12 +2537,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 19.8,
-       "debug_ms": 18.7
+       "query_ms": 23.4,
+       "debug_ms": 22.4
       },
       {
        "target": "unrelated_star.php",
@@ -2564,12 +2564,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=2, dependents=0, unrelated_later=0"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 20.3,
-       "debug_ms": 18.3
+       "query_ms": 23.4,
+       "debug_ms": 22.0
       }
      ]
     },
@@ -2603,18 +2603,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
+        "unrelated_later": "14",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=14"
        },
        "debug_exit": 0,
-       "query_ms": 22.2,
-       "debug_ms": 18.7
+       "query_ms": 25.3,
+       "debug_ms": 22.2
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 4.2
+   "seconds": 5.5
   },
   {
    "language": "rust",
@@ -2665,12 +2665,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "6",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(src) \u2229 Hull(main), risk=42, spectral=1.414, heat_reach=4, modularity=1.000, components=1, edge_count=6, symbol_reachable=3, symbol_query_us=6, dependents=3, unrelated_later=6"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(src) \u2229 Hull(main), risk=42, spectral=1.414, heat_reach=4, modularity=1.000, components=1, edge_count=6, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 24.1,
-       "debug_ms": 20.5
+       "query_ms": 27.4,
+       "debug_ms": 23.9
       },
       {
        "target": "src/helper.rs",
@@ -2704,12 +2704,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(src) \u2229 Hull(main), risk=37, spectral=1.732, heat_reach=4, modularity=1.000, components=1, edge_count=6, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=5"
+        "unrelated_later": "9",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(src) \u2229 Hull(main), risk=37, spectral=1.732, heat_reach=4, modularity=1.000, components=1, edge_count=6, symbol_reachable=2, symbol_query_us=1, dependents=2, unrelated_later=9"
        },
        "debug_exit": 0,
-       "query_ms": 21.7,
-       "debug_ms": 19.2
+       "query_ms": 24.3,
+       "debug_ms": 24.1
       },
       {
        "target": "src/handler.rs",
@@ -2739,12 +2739,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "4",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(src) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=4, modularity=1.000, components=1, edge_count=6, symbol_reachable=1, symbol_query_us=2, dependents=1, unrelated_later=4"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(src) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=4, modularity=1.000, components=1, edge_count=6, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 20.8,
-       "debug_ms": 20.6
+       "query_ms": 25.2,
+       "debug_ms": 23.9
       },
       {
        "target": "src/unrelated.rs",
@@ -2774,12 +2774,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(src) \u2229 Hull(main), risk=32, spectral=1.000, heat_reach=4, modularity=1.000, components=1, edge_count=6, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=2"
+        "unrelated_later": "4",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(src) \u2229 Hull(main), risk=32, spectral=1.000, heat_reach=4, modularity=1.000, components=1, edge_count=6, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=4"
        },
        "debug_exit": 0,
-       "query_ms": 19.8,
-       "debug_ms": 19.2
+       "query_ms": 23.0,
+       "debug_ms": 23.3
       }
      ]
     },
@@ -2834,12 +2834,12 @@
         "risk": "47",
         "dependents": "4",
         "symbol_reachable": "4",
-        "unrelated_later": "7",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(src) \u2229 Hull(main), risk=47, spectral=2.000, heat_reach=5, modularity=1.000, components=1, edge_count=8, symbol_reachable=4, symbol_query_us=3, dependents=4, unrelated_later=7"
+        "unrelated_later": "13",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(src) \u2229 Hull(main), risk=47, spectral=2.000, heat_reach=5, modularity=1.000, components=1, edge_count=8, symbol_reachable=4, symbol_query_us=2, dependents=4, unrelated_later=13"
        },
        "debug_exit": 0,
-       "query_ms": 23.8,
-       "debug_ms": 18.7
+       "query_ms": 27.1,
+       "debug_ms": 23.3
       },
       {
        "target": "src/leaf_0.rs",
@@ -2869,12 +2869,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "8",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(src) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=5, modularity=1.000, components=1, edge_count=8, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=8"
+        "unrelated_later": "13",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(src) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=5, modularity=1.000, components=1, edge_count=8, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=13"
        },
        "debug_exit": 0,
-       "query_ms": 19.4,
-       "debug_ms": 18.6
+       "query_ms": 23.7,
+       "debug_ms": 21.5
       },
       {
        "target": "src/unrelated_star.rs",
@@ -2904,12 +2904,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(src) \u2229 Hull(main), risk=32, spectral=1.000, heat_reach=5, modularity=1.000, components=1, edge_count=8, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=2"
+        "unrelated_later": "4",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(src) \u2229 Hull(main), risk=32, spectral=1.000, heat_reach=5, modularity=1.000, components=1, edge_count=8, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=4"
        },
        "debug_exit": 0,
-       "query_ms": 18.5,
-       "debug_ms": 18.0
+       "query_ms": 23.6,
+       "debug_ms": 22.1
       }
      ]
     },
@@ -2952,18 +2952,18 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "10",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(src) \u2229 Hull(main), risk=32, spectral=1.000, heat_reach=5, modularity=1.000, components=1, edge_count=5, symbol_reachable=1, symbol_query_us=2, dependents=1, unrelated_later=10"
+        "unrelated_later": "16",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(src) \u2229 Hull(main), risk=32, spectral=1.000, heat_reach=5, modularity=1.000, components=1, edge_count=5, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=16"
        },
        "debug_exit": 0,
-       "query_ms": 23.6,
-       "debug_ms": 18.2
+       "query_ms": 27.2,
+       "debug_ms": 24.0
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 10.0
+   "seconds": 9.1
   },
   {
    "language": "kotlin",
@@ -3009,12 +3009,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(Handler.kt,Helper.kt) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=5"
+        "unrelated_later": "9",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(Handler.kt,Helper.kt) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=1, dependents=2, unrelated_later=9"
        },
        "debug_exit": 0,
-       "query_ms": 23.2,
-       "debug_ms": 18.7
+       "query_ms": 26.4,
+       "debug_ms": 23.3
       },
       {
        "target": "Helper.kt",
@@ -3044,12 +3044,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "4",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(Handler.kt) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=4"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(Handler.kt) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 19.7,
-       "debug_ms": 19.4
+       "query_ms": 23.7,
+       "debug_ms": 21.9
       },
       {
        "target": "Handler.kt",
@@ -3071,12 +3071,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "5",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=5"
        },
        "debug_exit": 0,
-       "query_ms": 20.2,
-       "debug_ms": 18.0
+       "query_ms": 23.3,
+       "debug_ms": 22.6
       },
       {
        "target": "Unrelated.kt",
@@ -3098,12 +3098,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 19.1,
-       "debug_ms": 18.3
+       "query_ms": 23.4,
+       "debug_ms": 23.1
       }
      ]
     },
@@ -3153,12 +3153,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "6",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(Leaf_0.kt,Leaf_1.kt,Leaf_2.kt) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=6"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(Leaf_0.kt,Leaf_1.kt,Leaf_2.kt) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=1, dependents=3, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 24.3,
-       "debug_ms": 18.4
+       "query_ms": 26.3,
+       "debug_ms": 22.7
       },
       {
        "target": "Leaf_0.kt",
@@ -3180,12 +3180,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "7",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=7"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 20.5,
-       "debug_ms": 18.5
+       "query_ms": 23.1,
+       "debug_ms": 21.7
       },
       {
        "target": "Unrelated_star.kt",
@@ -3207,12 +3207,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 20.0,
-       "debug_ms": 19.1
+       "query_ms": 22.9,
+       "debug_ms": 21.2
       }
      ]
     },
@@ -3246,18 +3246,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "9",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=9"
+        "unrelated_later": "14",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=14"
        },
        "debug_exit": 0,
-       "query_ms": 25.2,
-       "debug_ms": 21.3
+       "query_ms": 26.5,
+       "debug_ms": 23.0
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 52.5
+   "seconds": 50.8
   },
   {
    "language": "swift",
@@ -3303,12 +3303,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(Handler.swift,Helper.swift) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=2"
+        "unrelated_later": "9",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(Handler.swift,Helper.swift) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=9"
        },
        "debug_exit": 0,
-       "query_ms": 23.1,
-       "debug_ms": 20.0
+       "query_ms": 25.5,
+       "debug_ms": 22.7
       },
       {
        "target": "Helper.swift",
@@ -3338,12 +3338,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(Handler.swift) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=2, dependents=1, unrelated_later=1"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(Handler.swift) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 20.8,
-       "debug_ms": 19.4
+       "query_ms": 24.0,
+       "debug_ms": 23.0
       },
       {
        "target": "Handler.swift",
@@ -3365,12 +3365,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "5",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=5"
        },
        "debug_exit": 0,
-       "query_ms": 20.9,
-       "debug_ms": 19.1
+       "query_ms": 24.0,
+       "debug_ms": 22.8
       },
       {
        "target": "Unrelated.swift",
@@ -3392,12 +3392,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 19.8,
-       "debug_ms": 19.0
+       "query_ms": 22.9,
+       "debug_ms": 21.9
       }
      ]
     },
@@ -3447,12 +3447,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(Leaf_0.swift,Leaf_1.swift,Leaf_2.swift) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=2"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(Leaf_0.swift,Leaf_1.swift,Leaf_2.swift) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 23.0,
-       "debug_ms": 18.7
+       "query_ms": 26.9,
+       "debug_ms": 22.7
       },
       {
        "target": "Leaf_0.swift",
@@ -3474,12 +3474,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 19.6,
-       "debug_ms": 18.8
+       "query_ms": 24.5,
+       "debug_ms": 23.3
       },
       {
        "target": "Unrelated_star.swift",
@@ -3501,12 +3501,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 19.6,
-       "debug_ms": 18.6
+       "query_ms": 25.0,
+       "debug_ms": 29.5
       }
      ]
     },
@@ -3540,18 +3540,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
+        "unrelated_later": "14",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=14"
        },
        "debug_exit": 0,
-       "query_ms": 22.2,
-       "debug_ms": 19.0
+       "query_ms": 27.0,
+       "debug_ms": 22.7
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 4.4
+   "seconds": 5.4
   },
   {
    "language": "ruby",
@@ -3597,12 +3597,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.rb,helper.rb) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=2"
+        "unrelated_later": "9",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.rb,helper.rb) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=9"
        },
        "debug_exit": 0,
-       "query_ms": 22.6,
-       "debug_ms": 19.2
+       "query_ms": 24.6,
+       "debug_ms": 23.6
       },
       {
        "target": "helper.rb",
@@ -3632,12 +3632,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.rb) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=1"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.rb) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 20.5,
-       "debug_ms": 18.7
+       "query_ms": 23.2,
+       "debug_ms": 22.1
       },
       {
        "target": "handler.rb",
@@ -3659,12 +3659,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "5",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
        },
        "debug_exit": 0,
-       "query_ms": 20.4,
-       "debug_ms": 18.8
+       "query_ms": 22.9,
+       "debug_ms": 22.2
       },
       {
        "target": "unrelated.rb",
@@ -3686,12 +3686,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 19.6,
-       "debug_ms": 19.2
+       "query_ms": 23.8,
+       "debug_ms": 23.4
       }
      ]
     },
@@ -3741,12 +3741,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.rb,leaf_1.rb,leaf_2.rb) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=3, dependents=3, unrelated_later=2"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.rb,leaf_1.rb,leaf_2.rb) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=1, dependents=3, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 23.2,
-       "debug_ms": 19.7
+       "query_ms": 26.5,
+       "debug_ms": 22.8
       },
       {
        "target": "leaf_0.rb",
@@ -3768,12 +3768,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 19.6,
-       "debug_ms": 18.6
+       "query_ms": 23.5,
+       "debug_ms": 22.5
       },
       {
        "target": "unrelated_star.rb",
@@ -3795,12 +3795,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 19.3,
-       "debug_ms": 19.6
+       "query_ms": 23.3,
+       "debug_ms": 21.8
       }
      ]
     },
@@ -3834,18 +3834,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
+        "unrelated_later": "14",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=14"
        },
        "debug_exit": 0,
-       "query_ms": 25.2,
-       "debug_ms": 20.0
+       "query_ms": 24.8,
+       "debug_ms": 22.4
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 5.0
+   "seconds": 7.1
   },
   {
    "language": "dart",
@@ -3891,12 +3891,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.dart,helper.dart) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=2"
+        "unrelated_later": "9",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.dart,helper.dart) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=1, dependents=2, unrelated_later=9"
        },
        "debug_exit": 0,
-       "query_ms": 22.3,
-       "debug_ms": 18.6
+       "query_ms": 25.7,
+       "debug_ms": 22.3
       },
       {
        "target": "helper.dart",
@@ -3926,12 +3926,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.dart) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=2, dependents=1, unrelated_later=1"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.dart) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 18.9,
-       "debug_ms": 18.3
+       "query_ms": 22.7,
+       "debug_ms": 21.6
       },
       {
        "target": "handler.dart",
@@ -3953,12 +3953,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "5",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=5"
        },
        "debug_exit": 0,
-       "query_ms": 19.4,
-       "debug_ms": 19.0
+       "query_ms": 23.5,
+       "debug_ms": 21.7
       },
       {
        "target": "unrelated.dart",
@@ -3980,12 +3980,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 20.3,
-       "debug_ms": 18.7
+       "query_ms": 22.6,
+       "debug_ms": 21.6
       }
      ]
     },
@@ -4035,12 +4035,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.dart,leaf_1.dart,leaf_2.dart) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=2"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.dart,leaf_1.dart,leaf_2.dart) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 21.9,
-       "debug_ms": 19.7
+       "query_ms": 25.8,
+       "debug_ms": 22.8
       },
       {
        "target": "leaf_0.dart",
@@ -4062,12 +4062,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=3, dependents=0, unrelated_later=3"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 19.7,
-       "debug_ms": 18.8
+       "query_ms": 23.7,
+       "debug_ms": 22.1
       },
       {
        "target": "unrelated_star.dart",
@@ -4089,12 +4089,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 19.2,
-       "debug_ms": 18.6
+       "query_ms": 23.0,
+       "debug_ms": 21.6
       }
      ]
     },
@@ -4128,18 +4128,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
+        "unrelated_later": "14",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=14"
        },
        "debug_exit": 0,
-       "query_ms": 22.6,
-       "debug_ms": 20.0
+       "query_ms": 26.0,
+       "debug_ms": 22.7
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 4.4
+   "seconds": 5.3
   },
   {
    "language": "scala",
@@ -4185,12 +4185,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(Handler.scala,Helper.scala) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=1"
+        "unrelated_later": "5",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(Handler.scala,Helper.scala) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=1, dependents=2, unrelated_later=5"
        },
        "debug_exit": 0,
-       "query_ms": 23.1,
-       "debug_ms": 19.0
+       "query_ms": 26.1,
+       "debug_ms": 22.2
       },
       {
        "target": "Helper.scala",
@@ -4220,12 +4220,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(Handler.scala) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=1"
+        "unrelated_later": "4",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(Handler.scala) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=4"
        },
        "debug_exit": 0,
-       "query_ms": 19.2,
-       "debug_ms": 19.1
+       "query_ms": 23.0,
+       "debug_ms": 22.9
       },
       {
        "target": "Handler.scala",
@@ -4247,12 +4247,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=8, dependents=0, unrelated_later=1"
+        "unrelated_later": "3",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=3"
        },
        "debug_exit": 0,
-       "query_ms": 19.2,
-       "debug_ms": 17.9
+       "query_ms": 23.6,
+       "debug_ms": 22.5
       },
       {
        "target": "Unrelated.scala",
@@ -4274,12 +4274,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "1",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=1"
        },
        "debug_exit": 0,
-       "query_ms": 19.0,
-       "debug_ms": 18.0
+       "query_ms": 23.0,
+       "debug_ms": 22.5
       }
      ]
     },
@@ -4329,12 +4329,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(Leaf_0.scala,Leaf_1.scala,Leaf_2.scala) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=1"
+        "unrelated_later": "6",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(Leaf_0.scala,Leaf_1.scala,Leaf_2.scala) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=1, dependents=3, unrelated_later=6"
        },
        "debug_exit": 0,
-       "query_ms": 23.2,
-       "debug_ms": 19.6
+       "query_ms": 25.7,
+       "debug_ms": 23.3
       },
       {
        "target": "Leaf_0.scala",
@@ -4356,12 +4356,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 18.5,
-       "debug_ms": 18.0
+       "query_ms": 23.4,
+       "debug_ms": 23.3
       },
       {
        "target": "Unrelated_star.scala",
@@ -4383,12 +4383,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "1",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=1"
        },
        "debug_exit": 0,
-       "query_ms": 19.5,
-       "debug_ms": 17.5
+       "query_ms": 24.9,
+       "debug_ms": 22.5
       }
      ]
     },
@@ -4422,18 +4422,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "4",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=4"
+        "unrelated_later": "9",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=9"
        },
        "debug_exit": 0,
-       "query_ms": 22.7,
-       "debug_ms": 18.5
+       "query_ms": 27.0,
+       "debug_ms": 23.3
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 4.7
+   "seconds": 5.3
   },
   {
    "language": "lua",
@@ -4479,12 +4479,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.lua,helper.lua) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=2"
+        "unrelated_later": "6",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.lua,helper.lua) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=1, dependents=2, unrelated_later=6"
        },
        "debug_exit": 0,
-       "query_ms": 21.8,
-       "debug_ms": 18.5
+       "query_ms": 24.5,
+       "debug_ms": 22.1
       },
       {
        "target": "helper.lua",
@@ -4514,12 +4514,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.lua) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=2, dependents=1, unrelated_later=1"
+        "unrelated_later": "4",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.lua) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=2, dependents=1, unrelated_later=4"
        },
        "debug_exit": 0,
-       "query_ms": 19.2,
-       "debug_ms": 18.3
+       "query_ms": 22.4,
+       "debug_ms": 22.7
       },
       {
        "target": "handler.lua",
@@ -4541,12 +4541,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "3",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=3"
        },
        "debug_exit": 0,
-       "query_ms": 19.3,
-       "debug_ms": 19.0
+       "query_ms": 22.9,
+       "debug_ms": 21.3
       },
       {
        "target": "unrelated.lua",
@@ -4568,12 +4568,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "1",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
        },
        "debug_exit": 0,
-       "query_ms": 19.1,
-       "debug_ms": 18.4
+       "query_ms": 22.5,
+       "debug_ms": 22.0
       }
      ]
     },
@@ -4623,12 +4623,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.lua,leaf_1.lua,leaf_2.lua) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=2"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.lua,leaf_1.lua,leaf_2.lua) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 22.6,
-       "debug_ms": 20.3
+       "query_ms": 25.0,
+       "debug_ms": 22.6
       },
       {
        "target": "leaf_0.lua",
@@ -4650,12 +4650,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 20.0,
-       "debug_ms": 18.4
+       "query_ms": 22.5,
+       "debug_ms": 22.2
       },
       {
        "target": "unrelated_star.lua",
@@ -4677,12 +4677,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "1",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
        },
        "debug_exit": 0,
-       "query_ms": 20.2,
-       "debug_ms": 19.2
+       "query_ms": 22.6,
+       "debug_ms": 20.9
       }
      ]
     },
@@ -4716,18 +4716,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
+        "unrelated_later": "10",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=10"
        },
        "debug_exit": 0,
-       "query_ms": 23.4,
-       "debug_ms": 19.5
+       "query_ms": 25.4,
+       "debug_ms": 23.2
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 4.3
+   "seconds": 4.5
   },
   {
    "language": "r",
@@ -4773,12 +4773,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.r,helper.r) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=2"
+        "unrelated_later": "6",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.r,helper.r) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=1, dependents=2, unrelated_later=6"
        },
        "debug_exit": 0,
-       "query_ms": 22.7,
-       "debug_ms": 19.2
+       "query_ms": 24.6,
+       "debug_ms": 21.6
       },
       {
        "target": "helper.r",
@@ -4808,12 +4808,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.r) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=2, dependents=1, unrelated_later=1"
+        "unrelated_later": "4",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.r) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=2, dependents=1, unrelated_later=4"
        },
        "debug_exit": 0,
-       "query_ms": 19.4,
-       "debug_ms": 19.9
+       "query_ms": 22.0,
+       "debug_ms": 21.6
       },
       {
        "target": "handler.r",
@@ -4835,12 +4835,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "3",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=3"
        },
        "debug_exit": 0,
-       "query_ms": 19.6,
-       "debug_ms": 17.2
+       "query_ms": 22.8,
+       "debug_ms": 21.7
       },
       {
        "target": "unrelated.r",
@@ -4862,12 +4862,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "1",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
        },
        "debug_exit": 0,
-       "query_ms": 18.3,
-       "debug_ms": 18.4
+       "query_ms": 21.9,
+       "debug_ms": 21.6
       }
      ]
     },
@@ -4917,12 +4917,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.r,leaf_1.r,leaf_2.r) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=2"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.r,leaf_1.r,leaf_2.r) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=1, dependents=3, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 22.4,
-       "debug_ms": 19.4
+       "query_ms": 25.1,
+       "debug_ms": 22.8
       },
       {
        "target": "leaf_0.r",
@@ -4944,12 +4944,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 19.3,
-       "debug_ms": 18.2
+       "query_ms": 23.2,
+       "debug_ms": 22.4
       },
       {
        "target": "unrelated_star.r",
@@ -4971,12 +4971,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "1",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
        },
        "debug_exit": 0,
-       "query_ms": 18.6,
-       "debug_ms": 17.5
+       "query_ms": 22.7,
+       "debug_ms": 22.2
       }
      ]
     },
@@ -5010,18 +5010,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
+        "unrelated_later": "10",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=10"
        },
        "debug_exit": 0,
-       "query_ms": 22.4,
-       "debug_ms": 17.6
+       "query_ms": 26.0,
+       "debug_ms": 23.1
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 4.2
+   "seconds": 4.5
   },
   {
    "language": "shell",
@@ -5067,12 +5067,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.sh,helper.sh) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=2"
+        "unrelated_later": "6",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.sh,helper.sh) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=1, dependents=2, unrelated_later=6"
        },
        "debug_exit": 0,
-       "query_ms": 21.7,
-       "debug_ms": 18.6
+       "query_ms": 26.9,
+       "debug_ms": 23.2
       },
       {
        "target": "helper.sh",
@@ -5102,12 +5102,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.sh) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=2, dependents=1, unrelated_later=1"
+        "unrelated_later": "4",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.sh) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=4"
        },
        "debug_exit": 0,
-       "query_ms": 19.0,
-       "debug_ms": 17.3
+       "query_ms": 24.2,
+       "debug_ms": 23.6
       },
       {
        "target": "handler.sh",
@@ -5129,12 +5129,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "3",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=3"
        },
        "debug_exit": 0,
-       "query_ms": 18.5,
-       "debug_ms": 17.7
+       "query_ms": 23.9,
+       "debug_ms": 39.5
       },
       {
        "target": "unrelated.sh",
@@ -5156,12 +5156,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "1",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=1"
        },
        "debug_exit": 0,
-       "query_ms": 18.8,
-       "debug_ms": 17.8
+       "query_ms": 23.3,
+       "debug_ms": 22.8
       }
      ]
     },
@@ -5211,12 +5211,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.sh,leaf_1.sh,leaf_2.sh) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=2"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.sh,leaf_1.sh,leaf_2.sh) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 22.5,
-       "debug_ms": 18.4
+       "query_ms": 26.0,
+       "debug_ms": 23.5
       },
       {
        "target": "leaf_0.sh",
@@ -5238,12 +5238,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 18.0,
-       "debug_ms": 19.8
+       "query_ms": 23.0,
+       "debug_ms": 22.9
       },
       {
        "target": "unrelated_star.sh",
@@ -5265,12 +5265,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "1",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
        },
        "debug_exit": 0,
-       "query_ms": 19.1,
-       "debug_ms": 18.7
+       "query_ms": 24.8,
+       "debug_ms": 22.1
       }
      ]
     },
@@ -5304,18 +5304,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
+        "unrelated_later": "10",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=10"
        },
        "debug_exit": 0,
-       "query_ms": 23.8,
-       "debug_ms": 18.9
+       "query_ms": 25.4,
+       "debug_ms": 21.0
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 4.2
+   "seconds": 4.6
   },
   {
    "language": "powershell",
@@ -5361,12 +5361,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.ps1,helper.ps1) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=2"
+        "unrelated_later": "6",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.ps1,helper.ps1) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=1, dependents=2, unrelated_later=6"
        },
        "debug_exit": 0,
-       "query_ms": 21.7,
-       "debug_ms": 18.9
+       "query_ms": 24.4,
+       "debug_ms": 21.8
       },
       {
        "target": "helper.ps1",
@@ -5396,12 +5396,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.ps1) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=1"
+        "unrelated_later": "4",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.ps1) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=4"
        },
        "debug_exit": 0,
-       "query_ms": 18.8,
-       "debug_ms": 19.2
+       "query_ms": 22.5,
+       "debug_ms": 21.4
       },
       {
        "target": "handler.ps1",
@@ -5423,12 +5423,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "3",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=3"
        },
        "debug_exit": 0,
-       "query_ms": 19.3,
-       "debug_ms": 18.4
+       "query_ms": 23.0,
+       "debug_ms": 22.4
       },
       {
        "target": "unrelated.ps1",
@@ -5450,12 +5450,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "1",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
        },
        "debug_exit": 0,
-       "query_ms": 20.1,
-       "debug_ms": 18.5
+       "query_ms": 22.3,
+       "debug_ms": 21.4
       }
      ]
     },
@@ -5505,12 +5505,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.ps1,leaf_1.ps1,leaf_2.ps1) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=3, dependents=3, unrelated_later=2"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.ps1,leaf_1.ps1,leaf_2.ps1) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 22.6,
-       "debug_ms": 20.4
+       "query_ms": 26.2,
+       "debug_ms": 23.0
       },
       {
        "target": "leaf_0.ps1",
@@ -5532,12 +5532,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 19.8,
-       "debug_ms": 19.8
+       "query_ms": 23.6,
+       "debug_ms": 22.4
       },
       {
        "target": "unrelated_star.ps1",
@@ -5559,12 +5559,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "1",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
        },
        "debug_exit": 0,
-       "query_ms": 19.9,
-       "debug_ms": 18.4
+       "query_ms": 24.7,
+       "debug_ms": 22.6
       }
      ]
     },
@@ -5598,12 +5598,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
+        "unrelated_later": "10",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=10"
        },
        "debug_exit": 0,
-       "query_ms": 21.9,
-       "debug_ms": 18.2
+       "query_ms": 24.8,
+       "debug_ms": 23.0
       }
      ]
     }
@@ -5655,12 +5655,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.m,helper.m) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=2"
+        "unrelated_later": "9",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.m,helper.m) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=9"
        },
        "debug_exit": 0,
-       "query_ms": 21.8,
-       "debug_ms": 18.6
+       "query_ms": 26.7,
+       "debug_ms": 22.1
       },
       {
        "target": "helper.m",
@@ -5690,12 +5690,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.m) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=1"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.m) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 18.9,
-       "debug_ms": 17.5
+       "query_ms": 22.5,
+       "debug_ms": 23.4
       },
       {
        "target": "handler.m",
@@ -5717,12 +5717,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "5",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
        },
        "debug_exit": 0,
-       "query_ms": 18.7,
-       "debug_ms": 17.8
+       "query_ms": 23.6,
+       "debug_ms": 22.1
       },
       {
        "target": "unrelated.m",
@@ -5744,12 +5744,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 19.0,
-       "debug_ms": 19.2
+       "query_ms": 22.8,
+       "debug_ms": 22.2
       }
      ]
     },
@@ -5799,12 +5799,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.m,leaf_1.m,leaf_2.m) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=2"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.m,leaf_1.m,leaf_2.m) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 21.8,
-       "debug_ms": 19.1
+       "query_ms": 26.2,
+       "debug_ms": 22.2
       },
       {
        "target": "leaf_0.m",
@@ -5826,12 +5826,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 18.7,
-       "debug_ms": 18.1
+       "query_ms": 24.0,
+       "debug_ms": 23.8
       },
       {
        "target": "unrelated_star.m",
@@ -5853,12 +5853,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 19.4,
-       "debug_ms": 17.5
+       "query_ms": 23.1,
+       "debug_ms": 21.8
       }
      ]
     },
@@ -5892,18 +5892,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
+        "unrelated_later": "14",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=14"
        },
        "debug_exit": 0,
-       "query_ms": 22.2,
-       "debug_ms": 18.6
+       "query_ms": 25.3,
+       "debug_ms": 22.3
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 4.2
+   "seconds": 6.6
   },
   {
    "language": "elixir",
@@ -5949,12 +5949,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.ex,helper.ex) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=5"
+        "unrelated_later": "9",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.ex,helper.ex) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=1, dependents=2, unrelated_later=9"
        },
        "debug_exit": 0,
-       "query_ms": 23.3,
-       "debug_ms": 19.8
+       "query_ms": 26.6,
+       "debug_ms": 22.7
       },
       {
        "target": "helper.ex",
@@ -5984,12 +5984,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "4",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.ex) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=4"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.ex) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 20.5,
-       "debug_ms": 19.3
+       "query_ms": 23.7,
+       "debug_ms": 22.9
       },
       {
        "target": "handler.ex",
@@ -6011,12 +6011,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "5",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=5"
        },
        "debug_exit": 0,
-       "query_ms": 19.5,
-       "debug_ms": 18.7
+       "query_ms": 23.8,
+       "debug_ms": 21.8
       },
       {
        "target": "unrelated.ex",
@@ -6038,12 +6038,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 19.8,
-       "debug_ms": 18.6
+       "query_ms": 22.7,
+       "debug_ms": 22.2
       }
      ]
     },
@@ -6093,12 +6093,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "6",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.ex,leaf_1.ex,leaf_2.ex) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=3, dependents=3, unrelated_later=6"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.ex,leaf_1.ex,leaf_2.ex) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=3, dependents=3, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 23.1,
-       "debug_ms": 19.0
+       "query_ms": 26.5,
+       "debug_ms": 24.5
       },
       {
        "target": "leaf_0.ex",
@@ -6120,12 +6120,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "7",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=7"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 20.2,
-       "debug_ms": 19.0
+       "query_ms": 24.7,
+       "debug_ms": 23.6
       },
       {
        "target": "unrelated_star.ex",
@@ -6147,12 +6147,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 19.6,
-       "debug_ms": 18.3
+       "query_ms": 24.0,
+       "debug_ms": 22.8
       }
      ]
     },
@@ -6186,18 +6186,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "9",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=2, dependents=0, unrelated_later=9"
+        "unrelated_later": "14",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=14"
        },
        "debug_exit": 0,
-       "query_ms": 23.0,
-       "debug_ms": 19.4
+       "query_ms": 25.3,
+       "debug_ms": 23.4
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 5.0
+   "seconds": 5.7
   },
   {
    "language": "erlang",
@@ -6243,12 +6243,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.erl,helper.erl) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=2"
+        "unrelated_later": "6",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.erl,helper.erl) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=1, dependents=2, unrelated_later=6"
        },
        "debug_exit": 0,
-       "query_ms": 22.2,
-       "debug_ms": 18.3
+       "query_ms": 24.1,
+       "debug_ms": 22.4
       },
       {
        "target": "helper.erl",
@@ -6278,12 +6278,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.erl) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=4, dependents=1, unrelated_later=1"
+        "unrelated_later": "4",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.erl) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=4"
        },
        "debug_exit": 0,
-       "query_ms": 18.4,
-       "debug_ms": 18.9
+       "query_ms": 22.9,
+       "debug_ms": 22.5
       },
       {
        "target": "handler.erl",
@@ -6305,12 +6305,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "3",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
        },
        "debug_exit": 0,
-       "query_ms": 19.1,
-       "debug_ms": 18.5
+       "query_ms": 23.8,
+       "debug_ms": 22.6
       },
       {
        "target": "unrelated.erl",
@@ -6332,12 +6332,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "1",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=1"
        },
        "debug_exit": 0,
-       "query_ms": 18.6,
-       "debug_ms": 18.0
+       "query_ms": 23.0,
+       "debug_ms": 23.0
       }
      ]
     },
@@ -6387,12 +6387,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.erl,leaf_1.erl,leaf_2.erl) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=2"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.erl,leaf_1.erl,leaf_2.erl) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=1, dependents=3, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 22.0,
-       "debug_ms": 19.7
+       "query_ms": 25.1,
+       "debug_ms": 22.4
       },
       {
        "target": "leaf_0.erl",
@@ -6414,12 +6414,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 19.2,
-       "debug_ms": 18.1
+       "query_ms": 24.4,
+       "debug_ms": 22.6
       },
       {
        "target": "unrelated_star.erl",
@@ -6441,12 +6441,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "1",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
        },
        "debug_exit": 0,
-       "query_ms": 19.6,
-       "debug_ms": 18.9
+       "query_ms": 23.1,
+       "debug_ms": 24.4
       }
      ]
     },
@@ -6480,18 +6480,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
+        "unrelated_later": "10",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=4, dependents=0, unrelated_later=10"
        },
        "debug_exit": 0,
-       "query_ms": 22.7,
-       "debug_ms": 18.5
+       "query_ms": 24.9,
+       "debug_ms": 23.1
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 4.3
+   "seconds": 4.6
   },
   {
    "language": "clojure",
@@ -6537,12 +6537,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.clj,helper.clj) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=5"
+        "unrelated_later": "9",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.clj,helper.clj) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=1, dependents=2, unrelated_later=9"
        },
        "debug_exit": 0,
-       "query_ms": 22.5,
-       "debug_ms": 19.3
+       "query_ms": 27.4,
+       "debug_ms": 24.3
       },
       {
        "target": "helper.clj",
@@ -6572,12 +6572,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "4",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.clj) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=4"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.clj) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 20.0,
-       "debug_ms": 18.4
+       "query_ms": 24.0,
+       "debug_ms": 23.3
       },
       {
        "target": "handler.clj",
@@ -6599,12 +6599,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "5",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=5"
        },
        "debug_exit": 0,
-       "query_ms": 20.0,
-       "debug_ms": 18.2
+       "query_ms": 25.9,
+       "debug_ms": 22.7
       },
       {
        "target": "unrelated.clj",
@@ -6626,12 +6626,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 20.2,
-       "debug_ms": 18.9
+       "query_ms": 23.8,
+       "debug_ms": 22.4
       }
      ]
     },
@@ -6681,12 +6681,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "6",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.clj,leaf_1.clj,leaf_2.clj) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=6"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.clj,leaf_1.clj,leaf_2.clj) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=4, dependents=3, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 23.0,
-       "debug_ms": 19.4
+       "query_ms": 25.3,
+       "debug_ms": 23.0
       },
       {
        "target": "leaf_0.clj",
@@ -6708,12 +6708,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "7",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=7"
+        "unrelated_later": "11",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=11"
        },
        "debug_exit": 0,
-       "query_ms": 20.5,
-       "debug_ms": 19.5
+       "query_ms": 24.8,
+       "debug_ms": 23.8
       },
       {
        "target": "unrelated_star.clj",
@@ -6735,12 +6735,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "2",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=2"
        },
        "debug_exit": 0,
-       "query_ms": 20.1,
-       "debug_ms": 18.1
+       "query_ms": 24.1,
+       "debug_ms": 22.1
       }
      ]
     },
@@ -6774,18 +6774,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "9",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=9"
+        "unrelated_later": "14",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=14"
        },
        "debug_exit": 0,
-       "query_ms": 23.1,
-       "debug_ms": 19.5
+       "query_ms": 26.4,
+       "debug_ms": 23.3
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 4.9
+   "seconds": 5.7
   },
   {
    "language": "svelte",
@@ -6831,12 +6831,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.svelte,helper.svelte) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=2"
+        "unrelated_later": "6",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.svelte,helper.svelte) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=1, dependents=2, unrelated_later=6"
        },
        "debug_exit": 0,
-       "query_ms": 22.5,
-       "debug_ms": 19.5
+       "query_ms": 26.7,
+       "debug_ms": 22.8
       },
       {
        "target": "helper.svelte",
@@ -6866,12 +6866,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.svelte) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=8, dependents=1, unrelated_later=1"
+        "unrelated_later": "4",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.svelte) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=4"
        },
        "debug_exit": 0,
-       "query_ms": 19.4,
-       "debug_ms": 18.0
+       "query_ms": 24.1,
+       "debug_ms": 22.5
       },
       {
        "target": "handler.svelte",
@@ -6893,12 +6893,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "3",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
        },
        "debug_exit": 0,
-       "query_ms": 18.2,
-       "debug_ms": 18.6
+       "query_ms": 23.6,
+       "debug_ms": 23.1
       },
       {
        "target": "unrelated.svelte",
@@ -6920,12 +6920,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "1",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=1"
        },
        "debug_exit": 0,
-       "query_ms": 19.6,
-       "debug_ms": 18.3
+       "query_ms": 23.9,
+       "debug_ms": 21.2
       }
      ]
     },
@@ -6975,12 +6975,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.svelte,leaf_1.svelte,leaf_2.svelte) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=2"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.svelte,leaf_1.svelte,leaf_2.svelte) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 23.6,
-       "debug_ms": 18.8
+       "query_ms": 25.0,
+       "debug_ms": 23.5
       },
       {
        "target": "leaf_0.svelte",
@@ -7002,12 +7002,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 19.6,
-       "debug_ms": 18.7
+       "query_ms": 24.1,
+       "debug_ms": 22.4
       },
       {
        "target": "unrelated_star.svelte",
@@ -7029,12 +7029,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "1",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
        },
        "debug_exit": 0,
-       "query_ms": 19.3,
-       "debug_ms": 18.8
+       "query_ms": 24.2,
+       "debug_ms": 22.0
       }
      ]
     },
@@ -7068,18 +7068,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
+        "unrelated_later": "10",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=10"
        },
        "debug_exit": 0,
-       "query_ms": 22.6,
-       "debug_ms": 20.2
+       "query_ms": 28.0,
+       "debug_ms": 23.5
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 4.3
+   "seconds": 4.5
   },
   {
    "language": "css",
@@ -7125,12 +7125,12 @@
         "risk": "37",
         "dependents": "2",
         "symbol_reachable": "2",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.css,helper.css) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=2, dependents=2, unrelated_later=2"
+        "unrelated_later": "6",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.css,helper.css) \u2229 Hull(main), risk=37, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=2, symbol_query_us=1, dependents=2, unrelated_later=6"
        },
        "debug_exit": 0,
-       "query_ms": 20.8,
-       "debug_ms": 17.0
+       "query_ms": 24.8,
+       "debug_ms": 22.3
       },
       {
        "target": "helper.css",
@@ -7160,12 +7160,12 @@
         "risk": "32",
         "dependents": "1",
         "symbol_reachable": "1",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.css) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=2, dependents=1, unrelated_later=1"
+        "unrelated_later": "4",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(handler.css) \u2229 Hull(main), risk=32, spectral=1.414, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=1, symbol_query_us=1, dependents=1, unrelated_later=4"
        },
        "debug_exit": 0,
-       "query_ms": 18.4,
-       "debug_ms": 16.7
+       "query_ms": 22.2,
+       "debug_ms": 20.9
       },
       {
        "target": "handler.css",
@@ -7187,12 +7187,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "1",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
+        "unrelated_later": "3",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=2, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=3"
        },
        "debug_exit": 0,
-       "query_ms": 17.6,
-       "debug_ms": 17.7
+       "query_ms": 22.2,
+       "debug_ms": 21.4
       },
       {
        "target": "unrelated.css",
@@ -7214,12 +7214,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "1",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=2, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=1"
        },
        "debug_exit": 0,
-       "query_ms": 17.7,
-       "debug_ms": 17.5
+       "query_ms": 22.1,
+       "debug_ms": 21.5
       }
      ]
     },
@@ -7269,12 +7269,12 @@
         "risk": "42",
         "dependents": "3",
         "symbol_reachable": "3",
-        "unrelated_later": "2",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.css,leaf_1.css,leaf_2.css) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=2"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(leaf_0.css,leaf_1.css,leaf_2.css) \u2229 Hull(main), risk=42, spectral=1.732, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=3, symbol_query_us=2, dependents=3, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 22.0,
-       "debug_ms": 19.3
+       "query_ms": 24.9,
+       "debug_ms": 22.2
       },
       {
        "target": "leaf_0.css",
@@ -7296,12 +7296,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "3",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=3"
+        "unrelated_later": "7",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=1.000, heat_reach=3, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=7"
        },
        "debug_exit": 0,
-       "query_ms": 18.1,
-       "debug_ms": 18.7
+       "query_ms": 22.6,
+       "debug_ms": 20.8
       },
       {
        "target": "unrelated_star.css",
@@ -7323,12 +7323,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "0",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=0"
+        "unrelated_later": "1",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, spectral=0.000, heat_reach=0, modularity=1.000, components=1, edge_count=3, symbol_reachable=0, symbol_query_us=0, dependents=0, unrelated_later=1"
        },
        "debug_exit": 0,
-       "query_ms": 18.6,
-       "debug_ms": 18.1
+       "query_ms": 21.8,
+       "debug_ms": 20.7
       }
      ]
     },
@@ -7362,18 +7362,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
+        "unrelated_later": "10",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=10"
        },
        "debug_exit": 0,
-       "query_ms": 21.6,
-       "debug_ms": 18.8
+       "query_ms": 24.4,
+       "debug_ms": 22.2
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 4.3
+   "seconds": 4.4
   },
   {
    "language": "html",
@@ -7408,18 +7408,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
+        "unrelated_later": "10",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=10"
        },
        "debug_exit": 0,
-       "query_ms": 21.7,
-       "debug_ms": 18.4
+       "query_ms": 26.3,
+       "debug_ms": 22.9
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 1.4
+   "seconds": 1.5
   },
   {
    "language": "json",
@@ -7454,18 +7454,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
+        "unrelated_later": "10",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=10"
        },
        "debug_exit": 0,
-       "query_ms": 22.3,
-       "debug_ms": 19.4
+       "query_ms": 24.3,
+       "debug_ms": 21.7
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 1.4
+   "seconds": 1.5
   },
   {
    "language": "markdown",
@@ -7500,12 +7500,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
+        "unrelated_later": "10",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=10"
        },
        "debug_exit": 0,
-       "query_ms": 21.2,
-       "debug_ms": 18.0
+       "query_ms": 25.1,
+       "debug_ms": 21.4
       }
      ]
     }
@@ -7546,18 +7546,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
+        "unrelated_later": "10",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=10"
        },
        "debug_exit": 0,
-       "query_ms": 20.9,
-       "debug_ms": 18.2
+       "query_ms": 25.9,
+       "debug_ms": 22.4
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 1.3
+   "seconds": 1.5
   },
   {
    "language": "yaml",
@@ -7592,18 +7592,18 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
+        "unrelated_later": "10",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=10"
        },
        "debug_exit": 0,
-       "query_ms": 20.2,
-       "debug_ms": 17.5
+       "query_ms": 23.7,
+       "debug_ms": 23.2
       }
      ]
     }
    ],
    "errors": [],
-   "seconds": 1.3
+   "seconds": 1.5
   },
   {
    "language": "xml",
@@ -7638,12 +7638,12 @@
         "risk": "12",
         "dependents": "0",
         "symbol_reachable": "0",
-        "unrelated_later": "5",
-        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=5"
+        "unrelated_later": "10",
+        "line": "BLAST_TOPOLOGY: Impact: Boundary(None) \u2229 Hull(None), risk=12, symbol_reachable=0, symbol_query_us=1, dependents=0, unrelated_later=10"
        },
        "debug_exit": 0,
-       "query_ms": 23.1,
-       "debug_ms": 19.4
+       "query_ms": 24.4,
+       "debug_ms": 22.2
       }
      ]
     }

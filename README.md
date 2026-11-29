@@ -50,10 +50,16 @@ same task + same model + same runtime
   has only two repetitions per condition.
 - Coding-agent and enterprise runs are integration pilots, not procurement
   evidence.
+- The 2026-11-29 OpenCode/Qwen Track C run is invalid for product comparison:
+  all four cells scored 0/5, the intended shell allowlist was overridden by
+  its catch-all rule, and the run transcripts were not retained. Track D
+  stopped before one complete pair, as required by its frozen stopping rule.
 
 There is no defensible single winner yet. See the
 [results overview](docs/findings/2026-11-01-benchmark-results.md) for numbers,
-sample sizes, and exclusions.
+sample sizes, and exclusions. The later Qwen run and its invalidation are
+documented in the
+[2026-11-29 Track C/D audit](docs/findings/2026-11-29-qwen-bcd-run.md).
 
 ## The workspace study
 
@@ -149,6 +155,9 @@ python3 run_experiment.py --harness claude --model <model-id> \
 
 Claude Code, OpenCode, and Codex adapters are implemented. See
 [harness/README.md](harness/README.md) for isolation and accounting details.
+Before a paid OpenCode run, verify in headless mode that every intended
+allowlisted command executes without an approval prompt. OpenCode resolves
+overlapping permission patterns using the last matching rule.
 
 ### Fleet experiment
 
@@ -201,6 +210,9 @@ Useful locations:
 Transcript contents are not committed, but their SHA-256 manifest is. Verify
 it with `make check-transcripts`.
 
+Do not treat a run as audit-ready when its referenced transcripts are absent
+from that manifest. This occurred in the invalidated 2026-11-29 Qwen run.
+
 ## Important limitations
 
 - This is a vendor-run study; the preregistration was not externally
@@ -211,6 +223,9 @@ it with `make check-transcripts`.
 - Semantic coordination assumes each agent has a distinct Nool identity.
 - Historical runs retain their original harness behavior; later fixes do not
   retroactively change those results.
+- The 2026-11-29 Qwen C/D records are retained as invalid attempts, not pooled
+  with valid evidence. Track C used a misordered OpenCode permission policy;
+  Track D produced no complete paired seed.
 - The Nool native coding agent is excluded because it is alpha; matched arms
   use the same external agent runtime and model.
 

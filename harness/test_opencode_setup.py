@@ -10,6 +10,16 @@ from fleet_run import install_opencode_nool_integration
 
 
 class OpenCodeSetupTests(unittest.TestCase):
+    @staticmethod
+    def _write_installed_integration(root):
+        opencode_root = (Path(root) / "nool_agent_home" / ".config" /
+                         "opencode")
+        skill_root = opencode_root / "skills" / "nool-commands"
+        skill_root.mkdir(parents=True)
+        (opencode_root / "opencode.json").write_text("{}")
+        (skill_root / "SKILL.md").write_text("skill")
+        (skill_root / "Commands.md").write_text("commands")
+
     def test_treatment_config_is_passed_to_opencode(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -31,11 +41,26 @@ class OpenCodeSetupTests(unittest.TestCase):
                              "/isolated/nool")
 
     def test_failed_official_installer_is_refused(self):
-        with tempfile.TemporaryDirectory() as tmp, mock.patch(
-                "fleet_run.subprocess.run",
-                return_value=subprocess.CompletedProcess([], 1, "failed", "")):
-            with self.assertRaisesRegex(RuntimeError, "official Nool"):
-                install_opencode_nool_integration(Path(tmp), Path(tmp))
+        with tempfile.TemporaryDirectory() as tmp:
+            self._write_installed_integration(tmp)
+            with mock.patch(
+                    "fleet_run.subprocess.run",
+                    return_value=subprocess.CompletedProcess(
+                        [], 1, "failed", "")):
+                with self.assertRaisesRegex(RuntimeError, "official Nool"):
+                    install_opencode_nool_integration(Path(tmp), Path(tmp))
+
+    def test_official_installer_uses_text_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._write_installed_integration(tmp)
+            with mock.patch(
+                    "fleet_run.subprocess.run",
+                    return_value=subprocess.CompletedProcess(
+                        [], 0, "installed", "")) as called:
+                result = install_opencode_nool_integration(
+                    Path(tmp), Path(tmp))
+            self.assertIs(called.call_args.kwargs["text"], True)
+            self.assertTrue(result["operator_config_isolated"])
 
 
 if __name__ == "__main__":

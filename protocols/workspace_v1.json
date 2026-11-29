@@ -1,0 +1,43 @@
+{
+  "protocol_id": "workspace-contract-v1-pre-registration",
+  "status": "draft",
+  "primary_unit": "workspace_run",
+  "minimum_repetitions_per_arm_cell": 8,
+  "arms": ["git_home_repo", "git_structured_sdd", "nool_workspace_tasks_aram"],
+  "primary_comparisons": [
+    ["git_home_repo", "nool_workspace_tasks_aram"],
+    ["git_structured_sdd", "nool_workspace_tasks_aram"]
+  ],
+  "required_metrics": [
+    "workspace_health",
+    "repository_test_health",
+    "held_out_contract_probe",
+    "tasks_attempted",
+    "tasks_accepted",
+    "workflow_wall_ms",
+    "cost_usd",
+    "notices_expected",
+    "notices_delivered",
+    "notices_processed",
+    "replies_done",
+    "unresolved_contract_drift",
+    "observed_parallel_width"
+  ],
+  "admission_gates": {
+    "all_task_scopes_exist": true,
+    "dependency_and_parallel_structure_present": true,
+    "workspace_doctor_healthy": true,
+    "contract_edges_exact": true,
+    "notices_enabled": true,
+    "aram_fixture_suite_passed": true,
+    "held_out_contract_probe_passed_on_starter": true,
+    "observed_semantic_plan_width_gt_one": true,
+    "matched_agent_runtime_and_model": true
+  },
+  "infrastructure_failure_rule": {
+    "invalidate_entire_pair": true,
+    "retain_every_attempt": true,
+    "retry_only_for_auth_rate_limit_provider_transport_or_container_failure": true,
+    "agent_timeout_is_not_automatically_infrastructure": true
+  }
+}

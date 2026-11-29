@@ -64,7 +64,11 @@ def run(workdir, prompt_text, model, max_turns, timeout_s, transcript_path,
         env):
     # Throwaway XDG_CONFIG_HOME per call; left in the system temp dir on
     # purpose (opencode may still write there after the process exits).
-    isolated_cfg = tempfile.mkdtemp(prefix="opencode_bench_cfg_")
+    # Treatment sessions may use a dedicated config populated solely by
+    # Nool's official MCP/skill installer. Controls still receive an empty
+    # per-session config, and neither path reads the operator's OpenCode home.
+    isolated_cfg = env.get("BENCH_OPENCODE_CONFIG_HOME") or tempfile.mkdtemp(
+        prefix="opencode_bench_cfg_")
     cmd = [
         "opencode", "run", prompt_text,
         "--model", model,

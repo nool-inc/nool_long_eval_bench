@@ -247,6 +247,67 @@ Java/Rust repositories must retain their upstream prompts and acceptance
 criteria and must be committed before multilingual or independent-replication
 claims are made.
 
+## SDD, semantic planning, and workspace study
+
+The unreleased workspace study separates four mechanisms instead of treating
+"Nool" as one opaque arm:
+
+```text
+Git + Markdown SDD
+Git + structured dependency-aware SDD
+Nool + SDD + active ARAM
+Nool tasks + semantic plan + active ARAM
+```
+
+All compared arms use the same external agent runtime and model. Nool's alpha
+native coding agent is excluded. A task-ledger arm must record Nool's actual
+`fleet plan --semantic --json` output; a harness-authored schedule is not
+accepted as evidence of semantic planning.
+
+The first v3 attempt exposed an important fixture error: several task scopes
+named files that did not yet exist. Nool therefore could not compute their
+blast radius, conservatively treated their reach as the whole task set, and
+returned twelve singleton waves. Those results are diagnostic only. Future
+semantic-planning corpora must satisfy all of the following before model spend:
+
+- every declared task scope resolves to a file present in the starter;
+- the authored DAG contains both dependent stages and at least one disjoint
+  parallel wave;
+- the observed Nool plan contains the expected dependency ordering and a
+  parallel wave wider than one;
+- `nool.toml` explicitly enables AST analysis and reification and pins the
+  fleet width used by the matched Git control;
+- Nool treatment agents receive the version-pinned MCP registration and
+  canonical `nool-commands` `SKILL.md`/`Commands.md` produced by
+  `nool hooks mcp --agent opencode --global`; their hashes are recorded and
+  the operator's unrelated skills remain isolated;
+- `nool playbook plan benchmark-preflight` parses the repository playbook
+  before execution, while direct fail-closed checks remain authoritative;
+- ARAM policies pass positive and negative fixtures before agents start.
+
+`tasks/workspace_service/` is the first cross-repository fixture. It contains
+three independently initialized repositories: `billing-api` publishes a
+charge contract, while `checkout-web` and `usage-reports` depend on it. Its
+top-level `workspace.toml` enables notices and declares two `contract` edges.
+After the breaking provider task, the two consumer changes form a deliberately
+disjoint parallel wave, followed by two independent test-hardening tasks.
+
+```bash
+python3 tasks/workspace_service/validate.py
+# PASS: 3 repositories, 2 contract edges, notices enabled
+```
+
+The fixture validator initializes every child repository, runs every test
+suite, validates the repository playbook, runs a held-out caller/provider
+contract probe, and requires `nool workspace doctor --json` to report a healthy
+three-project topology. `preflight.py --paid` additionally refuses a draft or
+un-pinned protocol and any observed semantic plan whose width is one. This is
+setup validation, not buyer evidence. Serious
+buyer data collection additionally requires a frozen cross-repository runner,
+held-out end-to-end contract checks, matched Git/home-repo controls, complete
+notice and reply accounting, invalid-pair rules for provider failures, and
+replication on buyer-selected real repositories.
+
 ## Current status
 
 Track B has been run on seven Nool versions, through 7.19.0. Track C has a

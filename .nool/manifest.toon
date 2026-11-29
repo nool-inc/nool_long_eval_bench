@@ -1,7 +1,7 @@
 commit_policy_hash: 2e8b563ff1a0f6d478257fc6a82b13ac853a3787b40d0cc00df2893e7522a5c1
 commit_policy_version: 1
 commit_template_hash: 686bd6f6d3f60a9716f8ca85195b61c4852e2e6d8a91cf7a01fc867d6252a9af
-intent: Configure semantic fleet benchmark governance
-knot_id: 955a69740f7b287a5c8815ec8496553e9fbf6ea951cc523d651bae650bd2c2e8
-solidified_at: 1795916934884
+intent: Add buyer-grade cross-repository benchmark admission gates
+knot_id: 69dbb4a9f2cfb6dfc69e647cf304d982657d1bcfbd6d8b8cd66a5b3204a1ba31
+solidified_at: 1795917220781
 thread: main

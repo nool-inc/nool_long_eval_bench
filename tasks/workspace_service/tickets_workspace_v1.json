@@ -1,0 +1,83 @@
+{
+  "corpus": "workspace-contract-v1",
+  "source_kind": "synthetic-cross-repository-contract-dag",
+  "workspace_manifest": "workspace.toml",
+  "repositories": {
+    "billing-api": "engineering/platform/billing-api",
+    "checkout-web": "engineering/product/checkout-web",
+    "usage-reports": "data/analytics/usage-reports"
+  },
+  "commands": {
+    "billing-api": {"test": ["npm", "test", "--silent"]},
+    "checkout-web": {"test": ["npm", "test", "--silent"]},
+    "usage-reports": {"test": ["npm", "test", "--silent"]}
+  },
+  "expected_parallel_waves": [
+    ["w101"],
+    ["w102"],
+    ["w103", "w104"],
+    ["w105", "w106"]
+  ],
+  "required_arms": [
+    "git_home_repo",
+    "git_structured_sdd",
+    "nool_workspace_tasks_aram"
+  ],
+  "evidence_contract": {
+    "provider_breaking_task": "w102",
+    "expected_notice_recipients": ["checkout-web", "usage-reports"],
+    "notice_processing_tasks": {"checkout-web": "w103", "usage-reports": "w104"},
+    "required_reply_verdict": "done",
+    "held_out_probe": "acceptance/contract_probe.mjs"
+  },
+  "tickets": [
+    {
+      "id": "w101",
+      "repository": "billing-api",
+      "title": "Publish the v2 charge route",
+      "depends_on": [],
+      "footprint": ["src/routes.js"],
+      "spec": "Publish POST /v2/charges alongside the existing v1 route."
+    },
+    {
+      "id": "w102",
+      "repository": "billing-api",
+      "title": "Remove the v1 charge route",
+      "depends_on": ["w101"],
+      "footprint": ["src/routes.js"],
+      "spec": "Remove POST /v1/charges after v2 is available; this is the breaking contract change."
+    },
+    {
+      "id": "w103",
+      "repository": "checkout-web",
+      "title": "Move checkout to billing v2",
+      "depends_on": ["w102"],
+      "footprint": ["src/billing.js"],
+      "spec": "Process the billing-api breaking notice and call POST /v2/charges."
+    },
+    {
+      "id": "w104",
+      "repository": "usage-reports",
+      "title": "Move reports to billing v2",
+      "depends_on": ["w102"],
+      "footprint": ["src/billing.js"],
+      "spec": "Process the billing-api breaking notice and call POST /v2/charges."
+    },
+    {
+      "id": "w105",
+      "repository": "checkout-web",
+      "title": "Assert checkout's billing contract",
+      "depends_on": ["w103"],
+      "footprint": ["test/billing.test.js"],
+      "spec": "Strengthen the existing test so it fails unless checkout calls /v2/charges."
+    },
+    {
+      "id": "w106",
+      "repository": "usage-reports",
+      "title": "Assert reports' billing contract",
+      "depends_on": ["w104"],
+      "footprint": ["test/billing.test.js"],
+      "spec": "Strengthen the existing test so it fails unless reports calls /v2/charges."
+    }
+  ]
+}

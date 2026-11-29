@@ -707,7 +707,7 @@ def setup_ws(arm, parent):
         sh(cmd, ws, check=True)
     SDD_STATE["task_ids"] = {}
     SDD_STATE["setup"] = {"sdd": None, "aram": None,
-                          "nool_tasks": None}
+                          "nool_tasks": None, "agent_integration": None}
     # Identical policy documentation for every arm (constant across arms).
     install_shared_governance(ws)
     if ARMS[arm].get("sdd"):
@@ -732,31 +732,32 @@ def setup_ws(arm, parent):
         prof = GOV / "nool_governed.toml"
         shutil.copy(prof, ws / "nool.toml")
         profile_sha = hashlib.sha256(prof.read_bytes()).hexdigest()
-        if ARMS[arm]["merge"] in ("try", "fleet"):
-            # nool 7.0.0: replacing the init-generated nool.toml wholesale
-            # drops its default [bridge]/[try] sections, and `nool try new
-            # --worktree` then fails with a misleading "git worktree add
-            # ... invalid reference: HEAD" (verified 2026-08-26 bisection:
-            # reproduces with ANY nool.toml missing these two sections —
-            # not specific to governance semantics; every individual
-            # section of nool_governed.toml reproduces it once [try]/
-            # [bridge] are absent). Re-append the exact defaults `nool
-            # init` writes so this arm's isolation mechanism keeps
-            # working. profile_sha above still hashes the pure governance
-            # file, unaffected by this append; other arms never call
-            # `try` and are left untouched.
-            with open(ws / "nool.toml", "a") as f:
-                f.write(
-                    "\n[bridge]\n"
-                    'git_mirror_path = ".nool/git_mirror/"\n'
-                    "sync_on_solidify = true\n"
-                    "auto_push_remotes = []\n"
-                    "use_host_repo = true\n"
-                    'transport = "git"\n'
-                    "\n[try]\n"
-                    'mode = "shared"\n'
-                    "max_worktrees = 64\n"
-                    "lease_ttl_ms = 1800000\n")
+        integration_home = Path(parent) / "nool_agent_home"
+        xdg_config = integration_home / ".config"
+        integration_env = dict(ENV, HOME=str(integration_home),
+                               XDG_CONFIG_HOME=str(xdg_config))
+        installed = subprocess.run(
+            ["nool", "hooks", "mcp", "--agent", "opencode", "--global",
+             "--compact"], cwd=ws, env=integration_env, text=True,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
+        skill_root = xdg_config / "opencode" / "skills" / "nool-commands"
+        skill_files = [skill_root / "SKILL.md", skill_root / "Commands.md"]
+        mcp_config = xdg_config / "opencode" / "opencode.json"
+        if installed.returncode != 0 or not mcp_config.is_file() or not all(
+                path.is_file() for path in skill_files):
+            raise RuntimeError("official Nool OpenCode integration failed:\n"
+                               + installed.stdout)
+        SDD_STATE["setup"]["agent_integration"] = {
+            "installer": "nool hooks mcp --agent opencode --global",
+            "xdg_config_home": str(xdg_config),
+            "mcp_config_sha256": hashlib.sha256(
+                mcp_config.read_bytes()).hexdigest(),
+            "skill_sha256": {
+                path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+                for path in skill_files
+            },
+            "operator_config_isolated": True,
+        }
         if ARMS[arm]["dispatch"] == "quorum":
             # A `fleet start` builder lands by running `nool propose` in
             # its worktree, through `shell.exec`, which only runs allowlisted
@@ -925,6 +926,9 @@ def agent_env(arm):
     off-protocol auto-init inside untracked worktrees (observed 2026-08-22).
     Nool arms keep the full PATH."""
     env = dict(ENV)
+    integration = SDD_STATE.get("setup", {}).get("agent_integration")
+    if ARMS[arm]["nool_ws"] and integration:
+        env["BENCH_OPENCODE_CONFIG_HOME"] = integration["xdg_config_home"]
     if not ARMS[arm]["nool_ws"] and env.get("PATH"):
         env["PATH"] = f"{_nool_shim_dir()}{os.pathsep}{env['PATH']}"
     return env

@@ -10,11 +10,14 @@ user-level opencode configuration (~/.config/opencode: global agents,
 plugins, skills) must not leak into benchmark sessions. We point
 XDG_CONFIG_HOME at a throwaway directory so user-level config is excluded;
 project/workspace-level .opencode config stays enabled because the nool
-arm's workspace hooks are the treatment under test. Auth lives under the
-data dir (~/.local/share/opencode), which is unaffected.
+arm's workspace hooks are the treatment under test. Each worker gets a
+private data directory to prevent SQLite contention; only provider auth is
+copied into it.
 """
 
 import json
+import hashlib
+import shutil
 import subprocess
 import tempfile
 import time
@@ -32,7 +35,7 @@ ALLOWED_BASH = [
 ]
 
 
-def _permission_config(workdir):
+def _permission_config(workdir, allow_all_bash=False):
     cfg_dir = Path(workdir) / ".opencode"
     cfg_dir.mkdir(exist_ok=True)
     path = cfg_dir / "opencode.json"
@@ -41,11 +44,31 @@ def _permission_config(workdir):
         "permission": {
             "edit": "allow",
             "webfetch": "deny",
-            "bash": {p: "allow" for p in ALLOWED_BASH}
-            | {"*": "ask"},
+            # OpenCode uses the last matching permission. The broad fallback
+            # must come first so the specific allow rules override it.
+            "bash": "allow" if allow_all_bash else (
+                {"*": "ask"} | {p: "allow" for p in ALLOWED_BASH}),
         },
     }, indent=1))
     return path
+
+
+def _isolated_data_home(env):
+    destination = Path(tempfile.mkdtemp(prefix="opencode_bench_data_"))
+    source_root = Path(env.get(
+        "XDG_DATA_HOME", Path(env.get("HOME", str(Path.home()))) / ".local" /
+        "share"))
+    source_auth = source_root / "opencode" / "auth.json"
+    if source_auth.is_file():
+        target_auth = destination / "opencode" / "auth.json"
+        target_auth.parent.mkdir(parents=True)
+        shutil.copy2(source_auth, target_auth)
+    return str(destination)
+
+
+def _allow_all_bash(env):
+    """Select the broad workspace profile only through an explicit opt-in."""
+    return env.get("BENCH_OPENCODE_ALLOW_ALL_BASH") == "1"
 
 
 def preflight():
@@ -55,7 +78,9 @@ def preflight():
         "adapter": NAME,
         "cli_version": (v.stdout or v.stderr).strip().splitlines()[0],
         "user_config_isolated": True,
-        "isolation_mechanism": "per-session temporary XDG_CONFIG_HOME",
+        "isolation_mechanism": (
+            "per-session temporary XDG_CONFIG_HOME and XDG_DATA_HOME"),
+        "permission_precedence": "catch-all first, specific allows last",
         "max_turns_enforced": False,
     }
 
@@ -69,6 +94,7 @@ def run(workdir, prompt_text, model, max_turns, timeout_s, transcript_path,
     # per-session config, and neither path reads the operator's OpenCode home.
     isolated_cfg = env.get("BENCH_OPENCODE_CONFIG_HOME") or tempfile.mkdtemp(
         prefix="opencode_bench_cfg_")
+    isolated_data = _isolated_data_home(env)
     cmd = [
         "opencode", "run", prompt_text,
         "--model", model,
@@ -79,8 +105,10 @@ def run(workdir, prompt_text, model, max_turns, timeout_s, transcript_path,
         # repo). Pin both.
         "--dir", str(workdir),
     ]
-    run_env = dict(env, XDG_CONFIG_HOME=isolated_cfg, PWD=str(workdir))
-    perm_path = _permission_config(workdir)
+    run_env = dict(env, XDG_CONFIG_HOME=isolated_cfg,
+                   XDG_DATA_HOME=isolated_data, PWD=str(workdir))
+    perm_path = _permission_config(
+        workdir, allow_all_bash=_allow_all_bash(env))
     try:
         t0 = time.monotonic()
         try:
@@ -106,7 +134,8 @@ def run(workdir, prompt_text, model, max_turns, timeout_s, transcript_path,
         except OSError:
             pass
 
-    Path(transcript_path).write_text(raw)
+    transcript_bytes = raw.encode()
+    Path(transcript_path).write_bytes(transcript_bytes)
 
     result = {
         "adapter": NAME, "exit_code": exit_code, "timed_out": timed_out,
@@ -115,6 +144,8 @@ def run(workdir, prompt_text, model, max_turns, timeout_s, transcript_path,
         "tokens_in": None, "tokens_out": None,
         "cache_read_tokens": None, "cache_creation_tokens": None,
         "cost_usd": None, "is_error": None,
+        "transcript_sha256": hashlib.sha256(transcript_bytes).hexdigest(),
+        "transcript_bytes": len(transcript_bytes),
     }
     tool_calls = 0
     num_turns = 0

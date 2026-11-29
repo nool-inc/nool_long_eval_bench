@@ -96,6 +96,20 @@ def agent_run(adapter, ws, prompt, model, task, run_id, label):
                        transcript_path=tpath, env=ENV), str(tpath.relative_to(REPO))
 
 
+def merge_is_clean(exit_code, conflicted):
+    return exit_code == 0 and not conflicted
+
+
+def classify_integration(exit_code, conflicted, output):
+    if exit_code == 0 and not conflicted:
+        return "landed"
+    if conflicted:
+        return "conflict"
+    if "nothing to commit" in output.lower() or "already up to date" in output.lower():
+        return "no_op"
+    return "integration_error"
+
+
 def integrate(ws, arm, k):
     """Merge agent branches in fixed order; conflict -> record + abort."""
     outcomes = []
@@ -109,8 +123,13 @@ def integrate(ws, arm, k):
                          for l in status.splitlines())
         if conflicted:
             sh(["git", "merge", "--abort"], ws)
-        outcomes.append({"branch": f"agent_{i}", "clean": code == 0 and not conflicted,
-                         "exit_code": code})
+        outcomes.append({
+            "branch": f"agent_{i}",
+            "clean": merge_is_clean(code, conflicted),
+            "exit_code": code,
+            "merge_tail": out.strip().splitlines()[-12:],
+            "classification": classify_integration(code, conflicted, out),
+        })
     return outcomes
 
 

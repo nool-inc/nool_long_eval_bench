@@ -1,0 +1,24 @@
+[workspace]
+owner = "benchmark@nool.dev"
+
+[workspace.notices]
+enabled = true
+
+[workspace.projects.billing-api]
+path = "engineering/platform/billing-api"
+
+[workspace.projects.checkout-web]
+path = "engineering/product/checkout-web"
+
+[workspace.projects.usage-reports]
+path = "data/analytics/usage-reports"
+
+[[workspace.depends]]
+from = "checkout-web"
+on = "billing-api"
+kind = "contract"
+
+[[workspace.depends]]
+from = "usage-reports"
+on = "billing-api"
+kind = "contract"

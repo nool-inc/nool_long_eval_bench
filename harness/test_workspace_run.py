@@ -51,6 +51,12 @@ class WorkspaceRunTests(unittest.TestCase):
         self.assertTrue(workspace_run.agents_executed_ok({"a": good}, 1))
         self.assertFalse(workspace_run.agents_executed_ok({"a": good}, 2))
 
+    def test_timeout_is_outcome_but_process_failure_is_infrastructure(self):
+        timeout = {"exit_code": None, "is_error": False, "timed_out": True}
+        failure = {"exit_code": 1, "is_error": False, "timed_out": False}
+        self.assertTrue(workspace_run.infrastructure_ok({"a": timeout}, 1))
+        self.assertFalse(workspace_run.infrastructure_ok({"a": failure}, 1))
+
 
 if __name__ == "__main__":
     unittest.main()

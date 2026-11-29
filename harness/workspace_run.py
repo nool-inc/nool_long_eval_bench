@@ -49,6 +49,14 @@ def agents_executed_ok(agents, expected):
         for agent in agents.values())
 
 
+def infrastructure_ok(agents, expected):
+    """Timeouts are agent outcomes; provider/process failures are infrastructure."""
+    return len(agents) == expected and all(
+        agent.get("timed_out") is True
+        or (agent.get("exit_code") == 0 and not agent.get("is_error"))
+        for agent in agents.values())
+
+
 def init_git(repo):
     sh(["git", "init", "-q", "-b", "main"], repo)
     sh(["git", "config", "user.name", "Workspace Benchmark"], repo)
@@ -244,7 +252,9 @@ def run_arm(arm, model, seed, rep, timeout):
                "replies_done": notices["replies_done"],
                "unresolved_contract_drift": 0 if probe["passed"] else 1,
                "observed_parallel_width": max(map(len, corpus["expected_parallel_waves"])),
-               "execution_ok": agents_executed_ok(agents, len(corpus["tickets"]))}
+               "execution_ok": agents_executed_ok(agents, len(corpus["tickets"])),
+               "infrastructure_ok": infrastructure_ok(
+                   agents, len(corpus["tickets"]))}
         RESULTS.mkdir(parents=True, exist_ok=True)
         with (RESULTS / "runs.jsonl").open("a") as out:
             out.write(json.dumps(rec, sort_keys=True) + "\n")
@@ -275,7 +285,7 @@ def main():
                       "accepted": rec["tasks_accepted"],
                       "cost_usd": rec["cost_usd"],
                       "execution_ok": rec["execution_ok"]}))
-    if not rec["execution_ok"]:
+    if not rec["infrastructure_ok"]:
         raise SystemExit(5)
 
 

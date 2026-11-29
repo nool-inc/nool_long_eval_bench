@@ -1,31 +1,31 @@
 {
  "benchmark": "b1_overhead",
  "provenance": {
-  "run_id": "6cc5811e-0798-494b-bdd0-4fdfcf4be066",
-  "timestamp_utc": "2026-10-12T18:56:43.037979+00:00",
+  "run_id": "751864d1-35cf-45d3-9bac-a7b8f1dd411c",
+  "timestamp_utc": "2026-11-01T22:18:13.062176+00:00",
   "system_load": {
-   "load_1m": 2.6,
-   "load_5m": 3.02,
-   "load_15m": 5.68,
+   "load_1m": 3.76,
+   "load_5m": 3.82,
+   "load_15m": 3.67,
    "cpu_count": 12,
-   "load_per_core_1m": 0.22,
+   "load_per_core_1m": 0.31,
    "quiet": true
   },
   "platform": "macOS-26.6.2-arm64-arm-64bit",
   "machine": "arm64",
-  "nool_version": "nool 7.19.0",
-  "binary": "/Users/arunbalakrishnan/Research/nool_benchmarks/work/bin/nool",
-  "binary_sha256": "d161c3f1e4d8b129733ddf2c5a2bfe650415f137e825f65285316c9bb835c870",
+  "nool_version": "nool 7.23.0",
+  "binary": "/Users/arunbalakrishnan/.local/bin/nool",
+  "binary_sha256": "b7a7cbb087258061dca5364e515cd3ea9195f366186f05b356b1b425e94889ca",
   "nool_build": {
-   "version": "7.19.0",
+   "version": "7.23.0",
    "edition": "enterprise",
-   "git_sha": "1fb8ed48e9e47a4b209b13bc1fe4e7cb1db28559",
+   "git_sha": "cb59fd9d88e5b3989110f25031f155059d9450ea",
    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
    "target": "aarch64-apple-darwin",
    "dirty": false
   },
   "harness": {
-   "git_sha": "e70a7047fa28cd68cf343d85ec155658c78cc494",
+   "git_sha": "5d7fbc19e5df833b2f366d66047edc46097bb3b9",
    "dirty": true
   },
   "daemon_mode": "NOOL_NO_DAEMON=1: benchmark clients never start or register a daemon",
@@ -51,55 +51,55 @@
  "hook_latency_with_payload": {
   "claude_hook": {
    "n": 20,
-   "median_ms": 20.22,
-   "p10_ms": 19.65,
-   "p90_ms": 20.69,
-   "min_ms": 18.19,
-   "max_ms": 21.29,
+   "median_ms": 17.92,
+   "p10_ms": 17.14,
+   "p90_ms": 19.77,
+   "min_ms": 16.99,
+   "max_ms": 28.99,
    "exit_codes_seen": [
     0
    ]
   },
   "codex_hook": {
    "n": 20,
-   "median_ms": 10.57,
-   "p10_ms": 10.34,
-   "p90_ms": 11.16,
-   "min_ms": 8.13,
-   "max_ms": 11.65,
+   "median_ms": 8.29,
+   "p10_ms": 7.94,
+   "p90_ms": 8.86,
+   "min_ms": 7.63,
+   "max_ms": 9.04,
    "exit_codes_seen": [
     0
    ]
   },
   "gemini_hook": {
    "n": 20,
-   "median_ms": 10.68,
-   "p10_ms": 10.08,
-   "p90_ms": 11.49,
-   "min_ms": 10.07,
-   "max_ms": 11.56,
+   "median_ms": 8.15,
+   "p10_ms": 7.59,
+   "p90_ms": 8.37,
+   "min_ms": 7.35,
+   "max_ms": 8.67,
    "exit_codes_seen": [
     0
    ]
   },
   "opencode_hook": {
    "n": 20,
-   "median_ms": 10.7,
-   "p10_ms": 10.13,
-   "p90_ms": 11.53,
-   "min_ms": 9.6,
-   "max_ms": 11.54,
+   "median_ms": 8.25,
+   "p10_ms": 7.65,
+   "p90_ms": 9.29,
+   "min_ms": 7.44,
+   "max_ms": 15.37,
    "exit_codes_seen": [
     0
    ]
   },
   "pi_hook": {
    "n": 20,
-   "median_ms": 10.55,
-   "p10_ms": 10.0,
-   "p90_ms": 11.11,
-   "min_ms": 9.89,
-   "max_ms": 11.4,
+   "median_ms": 7.93,
+   "p10_ms": 7.63,
+   "p90_ms": 8.43,
+   "min_ms": 7.45,
+   "max_ms": 8.57,
    "exit_codes_seen": [
     0
    ]
@@ -109,43 +109,43 @@
   "1_files": {
    "git_add_commit": {
     "n": 10,
-    "median_ms": 23.2,
-    "p10_ms": 21.44,
-    "p90_ms": 24.37,
-    "min_ms": 21.44,
-    "max_ms": 24.37
+    "median_ms": 23.51,
+    "p10_ms": 22.55,
+    "p90_ms": 24.2,
+    "min_ms": 22.55,
+    "max_ms": 24.2
    },
    "git_precommit_fast": {
     "n": 10,
-    "median_ms": 40.89,
-    "p10_ms": 39.65,
-    "p90_ms": 544.1,
-    "min_ms": 39.65,
-    "max_ms": 544.1
+    "median_ms": 41.73,
+    "p10_ms": 40.45,
+    "p90_ms": 326.02,
+    "min_ms": 40.45,
+    "max_ms": 326.02
    },
    "git_precommit_full": {
     "n": 10,
-    "median_ms": 33.31,
-    "p10_ms": 32.78,
-    "p90_ms": 396.93,
-    "min_ms": 32.78,
-    "max_ms": 396.93
+    "median_ms": 33.82,
+    "p10_ms": 32.96,
+    "p90_ms": 303.65,
+    "min_ms": 32.96,
+    "max_ms": 303.65
    },
    "nool_propose_fast_solidify": {
     "n": 10,
-    "median_ms": 266.44,
-    "p10_ms": 257.1,
-    "p90_ms": 542.17,
-    "min_ms": 257.1,
-    "max_ms": 542.17
+    "median_ms": 341.61,
+    "p10_ms": 322.74,
+    "p90_ms": 354.14,
+    "min_ms": 322.74,
+    "max_ms": 354.14
    },
    "nool_propose_full_solidify": {
     "n": 10,
-    "median_ms": 336.04,
-    "p10_ms": 332.28,
-    "p90_ms": 397.21,
-    "min_ms": 332.28,
-    "max_ms": 397.21
+    "median_ms": 430.5,
+    "p10_ms": 419.25,
+    "p90_ms": 457.95,
+    "min_ms": 419.25,
+    "max_ms": 457.95
    },
    "nool_auto_justify_used": true,
    "nool_nonzero_exits": 0,
@@ -154,43 +154,43 @@
   "10_files": {
    "git_add_commit": {
     "n": 10,
-    "median_ms": 23.78,
-    "p10_ms": 22.93,
-    "p90_ms": 25.26,
-    "min_ms": 22.93,
-    "max_ms": 25.26
+    "median_ms": 24.12,
+    "p10_ms": 22.19,
+    "p90_ms": 25.19,
+    "min_ms": 22.19,
+    "max_ms": 25.19
    },
    "git_precommit_fast": {
     "n": 10,
-    "median_ms": 41.85,
-    "p10_ms": 40.03,
-    "p90_ms": 241.21,
-    "min_ms": 40.03,
-    "max_ms": 241.21
+    "median_ms": 42.4,
+    "p10_ms": 39.33,
+    "p90_ms": 195.49,
+    "min_ms": 39.33,
+    "max_ms": 195.49
    },
    "git_precommit_full": {
     "n": 10,
-    "median_ms": 34.27,
-    "p10_ms": 32.77,
-    "p90_ms": 202.4,
-    "min_ms": 32.77,
-    "max_ms": 202.4
+    "median_ms": 34.53,
+    "p10_ms": 31.83,
+    "p90_ms": 165.75,
+    "min_ms": 31.83,
+    "max_ms": 165.75
    },
    "nool_propose_fast_solidify": {
     "n": 10,
-    "median_ms": 408.62,
-    "p10_ms": 392.67,
-    "p90_ms": 473.38,
-    "min_ms": 392.67,
-    "max_ms": 473.38
+    "median_ms": 374.45,
+    "p10_ms": 360.38,
+    "p90_ms": 402.28,
+    "min_ms": 360.38,
+    "max_ms": 402.28
    },
    "nool_propose_full_solidify": {
     "n": 10,
-    "median_ms": 479.73,
-    "p10_ms": 459.28,
-    "p90_ms": 513.86,
-    "min_ms": 459.28,
-    "max_ms": 513.86
+    "median_ms": 461.71,
+    "p10_ms": 445.12,
+    "p90_ms": 526.97,
+    "min_ms": 445.12,
+    "max_ms": 526.97
    },
    "nool_auto_justify_used": true,
    "nool_nonzero_exits": 0,
@@ -199,43 +199,43 @@
   "100_files": {
    "git_add_commit": {
     "n": 5,
-    "median_ms": 26.22,
-    "p10_ms": 24.87,
-    "p90_ms": 26.5,
-    "min_ms": 24.87,
-    "max_ms": 26.5
+    "median_ms": 26.34,
+    "p10_ms": 25.86,
+    "p90_ms": 27.95,
+    "min_ms": 25.86,
+    "max_ms": 27.95
    },
    "git_precommit_fast": {
     "n": 5,
-    "median_ms": 46.9,
-    "p10_ms": 44.8,
-    "p90_ms": 262.11,
-    "min_ms": 44.8,
-    "max_ms": 262.11
+    "median_ms": 47.01,
+    "p10_ms": 45.87,
+    "p90_ms": 203.56,
+    "min_ms": 45.87,
+    "max_ms": 203.56
    },
    "git_precommit_full": {
     "n": 5,
-    "median_ms": 36.87,
-    "p10_ms": 36.37,
-    "p90_ms": 299.82,
-    "min_ms": 36.37,
-    "max_ms": 299.82
+    "median_ms": 37.7,
+    "p10_ms": 35.92,
+    "p90_ms": 173.7,
+    "min_ms": 35.92,
+    "max_ms": 173.7
    },
    "nool_propose_fast_solidify": {
     "n": 5,
-    "median_ms": 1850.23,
-    "p10_ms": 1779.25,
-    "p90_ms": 1886.67,
-    "min_ms": 1779.25,
-    "max_ms": 1886.67
+    "median_ms": 715.47,
+    "p10_ms": 517.06,
+    "p90_ms": 752.11,
+    "min_ms": 517.06,
+    "max_ms": 752.11
    },
    "nool_propose_full_solidify": {
     "n": 5,
-    "median_ms": 1988.86,
-    "p10_ms": 1880.14,
-    "p90_ms": 2017.09,
-    "min_ms": 1880.14,
-    "max_ms": 2017.09
+    "median_ms": 855.65,
+    "p10_ms": 647.21,
+    "p90_ms": 877.84,
+    "min_ms": 647.21,
+    "max_ms": 877.84
    },
    "nool_auto_justify_used": true,
    "nool_nonzero_exits": 0,

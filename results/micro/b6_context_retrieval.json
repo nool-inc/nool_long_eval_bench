@@ -1,31 +1,31 @@
 {
  "benchmark": "b6_context_retrieval",
  "provenance": {
-  "run_id": "7f3fb74f-4093-4fe3-bca5-6d389c4c5eb3",
-  "timestamp_utc": "2026-10-12T18:58:38.175865+00:00",
+  "run_id": "759f9032-be20-4b47-b348-1d5fc26bb466",
+  "timestamp_utc": "2026-11-01T22:20:30.742541+00:00",
   "system_load": {
-   "load_1m": 3.94,
-   "load_5m": 3.31,
-   "load_15m": 5.45,
+   "load_1m": 4.89,
+   "load_5m": 4.21,
+   "load_15m": 3.85,
    "cpu_count": 12,
-   "load_per_core_1m": 0.33,
+   "load_per_core_1m": 0.41,
    "quiet": true
   },
   "platform": "macOS-26.6.2-arm64-arm-64bit",
   "machine": "arm64",
-  "nool_version": "nool 7.19.0",
-  "binary": "/Users/arunbalakrishnan/Research/nool_benchmarks/work/bin/nool",
-  "binary_sha256": "d161c3f1e4d8b129733ddf2c5a2bfe650415f137e825f65285316c9bb835c870",
+  "nool_version": "nool 7.23.0",
+  "binary": "/Users/arunbalakrishnan/.local/bin/nool",
+  "binary_sha256": "b7a7cbb087258061dca5364e515cd3ea9195f366186f05b356b1b425e94889ca",
   "nool_build": {
-   "version": "7.19.0",
+   "version": "7.23.0",
    "edition": "enterprise",
-   "git_sha": "1fb8ed48e9e47a4b209b13bc1fe4e7cb1db28559",
+   "git_sha": "cb59fd9d88e5b3989110f25031f155059d9450ea",
    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
    "target": "aarch64-apple-darwin",
    "dirty": false
   },
   "harness": {
-   "git_sha": "e70a7047fa28cd68cf343d85ec155658c78cc494",
+   "git_sha": "5d7fbc19e5df833b2f366d66047edc46097bb3b9",
    "dirty": true
   },
   "daemon_mode": "NOOL_NO_DAEMON=1: benchmark clients never start or register a daemon",
@@ -51,10 +51,10 @@
   "nool_query_search": {
    "bytes": 245,
    "stderr_bytes": 0,
-   "wall_ms": 16.1,
+   "wall_ms": 18.1,
    "hit": true,
    "records": 1,
-   "first_knot": "ed00cfd2",
+   "first_knot": "6dc6a2f6",
    "exit_code": 0,
    "head": [
     "Query: semantic search(\"rate limiting\")",
@@ -64,7 +64,7 @@
   "nool_query_context_file": {
    "bytes": 497,
    "stderr_bytes": 0,
-   "wall_ms": 15.2,
+   "wall_ms": 17.1,
    "hit": true,
    "records": 4,
    "heading_only": false,
@@ -78,7 +78,7 @@
   "nool_query_context_symbol": {
    "bytes": 292,
    "stderr_bytes": 0,
-   "wall_ms": 15.5,
+   "wall_ms": 17.9,
    "hit": true,
    "records": 1,
    "heading_only": false,
@@ -92,7 +92,7 @@
   "nool_query_context_nonexistent_symbol": {
    "bytes": 174,
    "stderr_bytes": 73,
-   "wall_ms": 14.9,
+   "wall_ms": 16.4,
    "hit": false,
    "records": 0,
    "heading_only": true,
@@ -104,19 +104,19 @@
   },
   "nool_search_then_materialize": {
    "bytes": 620,
-   "wall_ms": 35.0,
+   "wall_ms": 38.7,
    "hit": true,
-   "derived_from": "ed00cfd2"
+   "derived_from": "6dc6a2f6"
   },
   "baseline_grep_read": {
-   "bytes": 660,
-   "wall_ms": 15.0,
+   "bytes": 1016,
+   "wall_ms": 20.7,
    "hit": true,
-   "files_read": 2
+   "files_read": 3
   },
   "baseline_grep_bounded": {
-   "bytes": 659,
-   "wall_ms": 10.4,
+   "bytes": 1068,
+   "wall_ms": 12.4,
    "hit": true,
    "context_lines": 6
   },

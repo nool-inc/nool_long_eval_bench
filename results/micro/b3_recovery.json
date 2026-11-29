@@ -1,31 +1,31 @@
 {
  "benchmark": "b3_recovery",
  "provenance": {
-  "run_id": "3da425c9-b688-4378-a572-b4d5eb575dfc",
-  "timestamp_utc": "2026-10-12T18:57:14.011650+00:00",
+  "run_id": "f5f55053-1ffd-4882-9a63-0942eb165454",
+  "timestamp_utc": "2026-11-01T22:18:55.668517+00:00",
   "system_load": {
-   "load_1m": 3.51,
-   "load_5m": 3.19,
-   "load_15m": 5.65,
+   "load_1m": 4.51,
+   "load_5m": 4.01,
+   "load_15m": 3.75,
    "cpu_count": 12,
-   "load_per_core_1m": 0.29,
+   "load_per_core_1m": 0.38,
    "quiet": true
   },
   "platform": "macOS-26.6.2-arm64-arm-64bit",
   "machine": "arm64",
-  "nool_version": "nool 7.19.0",
-  "binary": "/Users/arunbalakrishnan/Research/nool_benchmarks/work/bin/nool",
-  "binary_sha256": "d161c3f1e4d8b129733ddf2c5a2bfe650415f137e825f65285316c9bb835c870",
+  "nool_version": "nool 7.23.0",
+  "binary": "/Users/arunbalakrishnan/.local/bin/nool",
+  "binary_sha256": "b7a7cbb087258061dca5364e515cd3ea9195f366186f05b356b1b425e94889ca",
   "nool_build": {
-   "version": "7.19.0",
+   "version": "7.23.0",
    "edition": "enterprise",
-   "git_sha": "1fb8ed48e9e47a4b209b13bc1fe4e7cb1db28559",
+   "git_sha": "cb59fd9d88e5b3989110f25031f155059d9450ea",
    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
    "target": "aarch64-apple-darwin",
    "dirty": false
   },
   "harness": {
-   "git_sha": "e70a7047fa28cd68cf343d85ec155658c78cc494",
+   "git_sha": "5d7fbc19e5df833b2f366d66047edc46097bb3b9",
    "dirty": true
   },
   "daemon_mode": "NOOL_NO_DAEMON=1: benchmark clients never start or register a daemon",
@@ -47,7 +47,7 @@
   "linear_timeline": {
    "git": [
     {
-     "recovery_ms": 20.2,
+     "recovery_ms": 20.4,
      "commands": [
       "git revert"
      ],
@@ -56,13 +56,13 @@
      "damage_removed": true,
      "unrelated_work_survived": true,
      "output_tail": [
-      "[main 698ff2e] Revert \"L3 sabotage b.go\"",
-      " Date: Mon Oct 12 20:56:55 2026 +0200",
+      "[main 0bb75c5] Revert \"L3 sabotage b.go\"",
+      " Date: Sun Nov 1 23:18:28 2026 +0100",
       " 1 file changed, 1 insertion(+), 1 deletion(-)"
      ]
     },
     {
-     "recovery_ms": 18.6,
+     "recovery_ms": 21.5,
      "commands": [
       "git revert"
      ],
@@ -71,13 +71,13 @@
      "damage_removed": true,
      "unrelated_work_survived": true,
      "output_tail": [
-      "[main 226e37e] Revert \"L3 sabotage b.go\"",
-      " Date: Mon Oct 12 20:56:55 2026 +0200",
+      "[main 1be9cdf] Revert \"L3 sabotage b.go\"",
+      " Date: Sun Nov 1 23:18:29 2026 +0100",
       " 1 file changed, 1 insertion(+), 1 deletion(-)"
      ]
     },
     {
-     "recovery_ms": 18.8,
+     "recovery_ms": 19.5,
      "commands": [
       "git revert"
      ],
@@ -86,13 +86,13 @@
      "damage_removed": true,
      "unrelated_work_survived": true,
      "output_tail": [
-      "[main 226e37e] Revert \"L3 sabotage b.go\"",
-      " Date: Mon Oct 12 20:56:55 2026 +0200",
+      "[main 5991252] Revert \"L3 sabotage b.go\"",
+      " Date: Sun Nov 1 23:18:29 2026 +0100",
       " 1 file changed, 1 insertion(+), 1 deletion(-)"
      ]
     },
     {
-     "recovery_ms": 19.2,
+     "recovery_ms": 19.8,
      "commands": [
       "git revert"
      ],
@@ -101,13 +101,13 @@
      "damage_removed": true,
      "unrelated_work_survived": true,
      "output_tail": [
-      "[main 226e37e] Revert \"L3 sabotage b.go\"",
-      " Date: Mon Oct 12 20:56:55 2026 +0200",
+      "[main 5991252] Revert \"L3 sabotage b.go\"",
+      " Date: Sun Nov 1 23:18:29 2026 +0100",
       " 1 file changed, 1 insertion(+), 1 deletion(-)"
      ]
     },
     {
-     "recovery_ms": 18.7,
+     "recovery_ms": 20.3,
      "commands": [
       "git revert"
      ],
@@ -116,15 +116,15 @@
      "damage_removed": true,
      "unrelated_work_survived": true,
      "output_tail": [
-      "[main 226e37e] Revert \"L3 sabotage b.go\"",
-      " Date: Mon Oct 12 20:56:55 2026 +0200",
+      "[main 5991252] Revert \"L3 sabotage b.go\"",
+      " Date: Sun Nov 1 23:18:29 2026 +0100",
       " 1 file changed, 1 insertion(+), 1 deletion(-)"
      ]
     }
    ],
    "nool": [
     {
-     "recovery_ms": 276.3,
+     "recovery_ms": 355.9,
      "commands": [
       "nool pluck badwork --execute",
       "nool propose post-pluck"
@@ -140,7 +140,7 @@
      ]
     },
     {
-     "recovery_ms": 275.1,
+     "recovery_ms": 363.4,
      "commands": [
       "nool pluck badwork --execute",
       "nool propose post-pluck"
@@ -156,7 +156,7 @@
      ]
     },
     {
-     "recovery_ms": 280.7,
+     "recovery_ms": 365.0,
      "commands": [
       "nool pluck badwork --execute",
       "nool propose post-pluck"
@@ -172,7 +172,7 @@
      ]
     },
     {
-     "recovery_ms": 274.1,
+     "recovery_ms": 357.6,
      "commands": [
       "nool pluck badwork --execute",
       "nool propose post-pluck"
@@ -188,7 +188,7 @@
      ]
     },
     {
-     "recovery_ms": 266.8,
+     "recovery_ms": 354.9,
      "commands": [
       "nool pluck badwork --execute",
       "nool propose post-pluck"
@@ -209,7 +209,7 @@
    "git": [],
    "nool": [
     {
-     "recovery_ms": 284.7,
+     "recovery_ms": 357.2,
      "commands": [
       "nool pluck badwork --execute",
       "nool propose post-pluck"
@@ -225,7 +225,7 @@
      ]
     },
     {
-     "recovery_ms": 272.2,
+     "recovery_ms": 352.2,
      "commands": [
       "nool pluck badwork --execute",
       "nool propose post-pluck"
@@ -241,7 +241,7 @@
      ]
     },
     {
-     "recovery_ms": 280.2,
+     "recovery_ms": 371.3,
      "commands": [
       "nool pluck badwork --execute",
       "nool propose post-pluck"
@@ -257,7 +257,7 @@
      ]
     },
     {
-     "recovery_ms": 280.0,
+     "recovery_ms": 353.3,
      "commands": [
       "nool pluck badwork --execute",
       "nool propose post-pluck"
@@ -273,7 +273,7 @@
      ]
     },
     {
-     "recovery_ms": 288.2,
+     "recovery_ms": 364.7,
      "commands": [
       "nool pluck badwork --execute",
       "nool propose post-pluck"

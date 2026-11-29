@@ -38,6 +38,9 @@ class WorkspaceRunTests(unittest.TestCase):
         self.assertIn("Nool-governed", nool)
         self.assertIn("--task abc123", nool)
 
+    def test_node_permission_allows_exact_npm_test(self):
+        self.assertIn("npm test", workspace_run.adapter.ALLOWED_BASH)
+
 
 if __name__ == "__main__":
     unittest.main()

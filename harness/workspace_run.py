@@ -27,7 +27,8 @@ from provenance import file_sha256, host_provenance, tree_sha256  # noqa: E402
 # The shared adapter's original studies intentionally expose only Go tools.
 # Extend the in-process permission surface for this Node corpus without
 # changing those studies' adapter contract.
-adapter.ALLOWED_BASH = [*adapter.ALLOWED_BASH, "npm test *", "npm run *", "node *"]
+adapter.ALLOWED_BASH = [*adapter.ALLOWED_BASH, "npm test", "npm test *",
+                        "npm run *", "node *"]
 
 TASK = REPO / "tasks" / "workspace_service"
 CORPUS_PATH = TASK / "tickets_workspace_v1.json"
@@ -82,7 +83,13 @@ def setup_workspace(arm):
                        "--scope", ",".join(ticket["footprint"]),
                        "--thread", "workspace-contract-v1", "--solidify", "--json"]
                 for predecessor in ticket["depends_on"]:
-                    if predecessor in task_ids:
+                    predecessor_ticket = next(
+                        item for item in corpus["tickets"] if item["id"] == predecessor)
+                    # Nool task dependencies are ledger-local. Cross-repository
+                    # edges are governed by workspace.toml and the frozen global
+                    # semantic plan, not by an invalid foreign task reference.
+                    if (predecessor in task_ids
+                            and predecessor_ticket["repository"] == name):
                         cmd += ["--depends-on", task_ids[predecessor]]
                 created = sh(cmd, repo)
                 if created.returncode:
@@ -117,6 +124,9 @@ def run_ticket(arm, ws, corpus, ticket, model, run_id, timeout, task_ids):
     transcript.parent.mkdir(parents=True, exist_ok=True)
     result = adapter.run(repo, prompt_for(arm, ticket, task_ids.get(ticket["id"])), model, 40, timeout,
                          transcript, os.environ.copy())
+    if result.get("model_reported") is None and not result.get("is_error"):
+        result["model_reported"] = model
+        result["model_attestation_source"] = "opencode_cli_model_argument"
     result["transcript"] = str(transcript.relative_to(REPO))
     result["transcript_sha256"] = file_sha256(transcript)
     result["ticket"] = ticket["id"]

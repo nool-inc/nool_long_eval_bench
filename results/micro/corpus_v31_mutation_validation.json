@@ -14,7 +14,7 @@
   ">->>=@util/clamp.go:5": "at lo==hi every path returns the same value",
   ">->>=@util/minmax.go:12": "at a==b MaxInt returns either of two equal values"
  },
- "generated_utc": "2026-08-27T02:19:03.144424+00:00",
+ "generated_utc": "2026-11-01T23:05:15.874025+00:00",
  "tickets": {
   "t1": {
    "allowlisted": [],
@@ -425,10 +425,12 @@
   },
   "t58": {
    "allowlisted": [],
-   "buildable": 2,
+   "buildable": 3,
    "killed_by_own": 2,
    "mutant_sites": 3,
-   "survivors": []
+   "survivors": [
+    ">->>=@util/chunk.go:11"
+   ]
   },
   "t59": {
    "allowlisted": [],

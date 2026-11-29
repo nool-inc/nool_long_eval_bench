@@ -84,6 +84,26 @@ trackC:
 	cd harness && python3 run_experiment.py --harness $(HARNESS) $(MODEL_FLAG) \
 		--tasks redux_go --cells all --reps $(N)
 
+# Codex pilot: four grid cells plus the three primary-comparison fleet arms.
+# One repetition checks integration; protocol v4 requires ten for inference.
+# Supply MODEL explicitly: model availability depends on the active CLI login.
+.PHONY: codex-smoke codex-brownfield test-harness
+test-harness:
+	python3 -m unittest discover -s harness -p 'test_*.py' -v
+
+codex-smoke: test-harness
+	@test -n "$(MODEL)" || (echo 'Set MODEL to a supported Codex CLI model'; exit 1)
+	python3 harness/run_experiment.py --harness codex --model $(MODEL) \
+		--tasks redux_go --cells all --reps 1
+	python3 harness/fleet_run.py --harness codex --model $(MODEL) \
+		--arms git_competitive,nool_gated,nool_try --workers 4 \
+		--tickets tickets_v3.json --tier ambiguous --seed 7 --reps 1
+
+codex-brownfield: test-harness
+	@test -n "$(MODEL)" || (echo 'Set MODEL to a supported Codex CLI model'; exit 1)
+	NOOL_NO_DAEMON=1 python3 harness/brownfield_run.py --harness codex \
+		--model $(MODEL) --cells git_thin,nool_thin --timeout 600
+
 check-transcripts:
 	python3 analysis/transcript_manifest.py check
 
@@ -102,7 +122,7 @@ validate-study:
 # excluded from evidence by protocol rule.
 validate-harness:
 	python3 harness/fleet_run.py --harness scripted --model scripted \
-		--arms git_fleet,git_retry,git_competitive,git_gated_queue,git_scheduled,nool_fleet,nool_gated,nool_try,nool_planned,git_planned,nool_native \
+		--arms git_fleet,git_retry,git_competitive,git_gated_queue,git_scheduled,nool_fleet,nool_gated,nool_try,nool_planned,git_planned,nool_native,nool_code_fleet,nool_quorum \
 		--workers 8 --seed 7 --tickets tickets.json
 
 docker-build:

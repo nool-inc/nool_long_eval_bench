@@ -23,6 +23,8 @@ sys.path.insert(0, str(HERE))
 from adapters import opencode as adapter  # noqa: E402
 from attempt_ledger import attempt_finished, attempt_started  # noqa: E402
 from provenance import file_sha256, host_provenance, tree_sha256  # noqa: E402
+from workspace_metrics import (notice_lifecycle_metrics, outcome_metrics,
+                               plan_quality)  # noqa: E402
 
 # The shared adapter's original studies intentionally expose only Go tools.
 # Extend the in-process permission surface for this Node corpus without
@@ -234,6 +236,9 @@ def prepare_notice_tasks(ws, corpus, task_ids):
         if result.returncode:
             raise RuntimeError(f"notice process failed: {result.stdout}\n{result.stderr}")
         items = json.loads(result.stdout)
+        processed_epoch_ms = round(time.time() * 1000)
+        for item in items:
+            item["processed_epoch_ms"] = processed_epoch_ms
         processed.extend(items)
         breaking = [item for item in items if item.get("severity") == "breaking"]
         if len(breaking) != 1:
@@ -304,6 +309,17 @@ def run_arm(arm, model, seed, rep, timeout):
         accepted, tests, probe = score(ws, corpus)
         notices = notice_metrics(ws, corpus, arm, processed_notices)
         costs = [a.get("cost_usd") for a in agents.values()]
+        workflow_wall_ms = round((time.monotonic() - started) * 1000, 1)
+        total_cost = (round(sum(costs), 6)
+                      if costs and all(x is not None for x in costs) else None)
+        derived = outcome_metrics(corpus["tickets"],
+                                  corpus["expected_parallel_waves"], accepted,
+                                  agents, workflow_wall_ms, total_cost)
+        plan = plan_quality(corpus["tickets"],
+                            corpus["expected_parallel_waves"])
+        notice_lifecycle = (notice_lifecycle_metrics(
+            notices["all"] or [], processed_notices)
+            if notices["applicable"] else None)
         rec = {"evidence_schema": "workspace-run/v1", "run_id": run_id,
                "rep": rep, "seed": seed, "arm": arm, "harness": "opencode",
                "model": model, "protocol": proto,
@@ -311,9 +327,8 @@ def run_arm(arm, model, seed, rep, timeout):
                "task_artifacts_sha256": tree_sha256(TASK),
                "environment": host_provenance(),
                "started_utc": datetime.now(timezone.utc).isoformat(),
-               "workflow_wall_ms": round((time.monotonic() - started) * 1000, 1),
-               "agents": agents, "cost_usd": (round(sum(costs), 6)
-                    if costs and all(x is not None for x in costs) else None),
+               "workflow_wall_ms": workflow_wall_ms,
+               "agents": agents, "cost_usd": total_cost,
                "tasks_attempted": len(agents), "acceptance": accepted,
                "nool_task_ids": task_ids if arm == "nool_workspace_tasks_aram" else None,
                "observed_plan": (json.loads((TASK / "observed_plan_v1.json").read_text())
@@ -326,6 +341,9 @@ def run_arm(arm, model, seed, rep, timeout):
                "notices_processed": notices["processed"],
                "replies_done": notices["replies_done"],
                "notice_inventory": notices["all"],
+               "notice_lifecycle": notice_lifecycle,
+               "plan_quality": plan,
+               "derived_metrics": derived,
                "unresolved_contract_drift": 0 if probe["passed"] else 1,
                "observed_parallel_width": max(map(len, corpus["expected_parallel_waves"])),
                "execution_ok": agents_executed_ok(agents, len(corpus["tickets"])),

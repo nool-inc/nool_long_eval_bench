@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import workspace_run
 
@@ -83,6 +84,47 @@ class WorkspaceRunTests(unittest.TestCase):
             items, [{"severity": "contract"}, {"severity": "breaking"}], 1)
         self.assertEqual((result["delivered"], result["processed"],
                           result["replies_done"]), (1, 1, 1))
+
+    def test_create_task_only_binds_same_repo_dependency(self):
+        corpus = {"tickets": [
+            {"id": "a", "repository": "one"},
+            {"id": "b", "repository": "one"},
+            {"id": "x", "repository": "two"},
+        ]}
+        ticket = {"id": "b", "repository": "one", "title": "B",
+                  "spec": "do B", "footprint": ["src/b.js"],
+                  "depends_on": ["a", "x"]}
+        result = type("Result", (), {"returncode": 0,
+                      "stdout": '{"id":"made"}', "stderr": ""})()
+        with patch("workspace_run.sh", return_value=result) as mocked:
+            task_ids = {"a": "task-a", "x": "task-x"}
+            workspace_run.create_task("repo", ticket, task_ids, corpus)
+        command = mocked.call_args.args[0]
+        self.assertIn("task-a", command)
+        self.assertNotIn("task-x", command)
+        self.assertEqual(task_ids["b"], "made")
+
+    def test_prepare_notice_tasks_returns_notice_and_processed_evidence(self):
+        corpus = {"repositories": {"checkout-web": "checkout",
+                                   "usage-reports": "reports"},
+                  "tickets": [
+                      {"id": "w103"}, {"id": "w104"},
+                      {"id": "w105"}, {"id": "w106"}]}
+        outputs = [
+            type("Result", (), {"returncode": 0, "stderr": "",
+                  "stdout": '[{"id":"n1","severity":"breaking",'
+                            '"task_id":"t1"}]'})(),
+            type("Result", (), {"returncode": 0, "stderr": "",
+                  "stdout": '[{"id":"n2","severity":"breaking",'
+                            '"task_id":"t2"}]'})(),
+        ]
+        with patch("workspace_run.sh", side_effect=outputs), \
+             patch("workspace_run.create_task"):
+            notice_ids, processed = workspace_run.prepare_notice_tasks(
+                Path("/tmp/ws"), corpus, {})
+        self.assertEqual(notice_ids, {"w103": "n1", "w104": "n2"})
+        self.assertEqual([item["id"] for item in processed], ["n1", "n2"])
+        self.assertTrue(all("processed_epoch_ms" in item for item in processed))
 
 
 if __name__ == "__main__":

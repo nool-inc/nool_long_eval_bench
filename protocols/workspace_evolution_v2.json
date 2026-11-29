@@ -1,0 +1,82 @@
+{
+  "protocol_id": "workspace-evolution-v2",
+  "status": "implementation-pending",
+  "created_at": "2026-11-29T18:00:00+01:00",
+  "primary_unit": "three-episode-workspace-trajectory",
+  "corpus": "tasks/workspace_evolution/corpus_v2.json",
+  "minimum_repetitions_per_arm": 8,
+  "arms": [
+    "git_home_repo",
+    "git_structured_sdd",
+    "nool_workspace_tasks_aram"
+  ],
+  "fairness": {
+    "same_model_runtime_timeout_and_initial_workspace": true,
+    "same_prose_requirements_all_arms": true,
+    "structured_sdd_and_nool_receive_same_authored_task_fields": true,
+    "git_home_repo_receives_no_dependency_or_footprint_metadata": true,
+    "nool_may_add_only_runtime_semantic_plan_notice_and_policy_evidence": true,
+    "episode_state_is_carried_forward_within_each_arm": true
+  },
+  "primary_endpoints": [
+    "weighted_partial_credit",
+    "trajectory_completion_rate",
+    "held_out_behavior_pass_rate",
+    "downstream_poisoned_tasks",
+    "unresolved_contract_drift"
+  ],
+  "secondary_endpoints": [
+    "isolated_failed_tasks",
+    "apparent_agent_success_but_rejected",
+    "regressions_introduced",
+    "regressions_repaired_later",
+    "rework_task_count",
+    "rework_cost_usd",
+    "time_to_first_valid_plan_ms",
+    "dependency_ordering_violations",
+    "parallel_opportunity_recall",
+    "concurrency_speedup",
+    "orchestration_overhead_ratio",
+    "cost_per_accepted_task_usd",
+    "cost_per_weighted_point_usd",
+    "notice_delivery_recall",
+    "notice_process_rate",
+    "notice_done_reply_rate",
+    "notice_delivery_to_process_ms_median",
+    "notice_delivery_to_done_ms_median",
+    "policy_blocks_true_positive",
+    "policy_blocks_false_positive",
+    "human_interventions",
+    "tokens_input",
+    "tokens_output",
+    "cache_read_tokens",
+    "workflow_wall_ms"
+  ],
+  "scoring_rules": {
+    "weighted_partial_credit": "Sum preregistered weights of held-out accepted tasks divided by total task weight.",
+    "downstream_poisoned_task": "A rejected task with at least one rejected transitive prerequisite.",
+    "isolated_failed_task": "A rejected task with no rejected transitive prerequisite.",
+    "apparent_agent_success_but_rejected": "Agent exits successfully but the task-specific held-out oracle rejects its workspace state.",
+    "regression": "An oracle that passed at the end of an earlier episode fails after a later landed task.",
+    "rework": "Any additional agent attempt assigned to repair a previously attempted requirement; infrastructure retries are excluded.",
+    "notice_latency": "Receiver notice emitted HLC to process timestamp or done-reply HLC, measured only for breaking notices.",
+    "parallel_opportunity_recall": "Independent task pairs co-scheduled in the same wave divided by all independent pairs; reported with the configured worker cap."
+  },
+  "admission_gates": {
+    "corpus_structure_valid": true,
+    "executable_repository_fixtures_present": false,
+    "held_out_oracles_present": false,
+    "held_out_oracles_mutation_tested": false,
+    "observed_nool_plan_frozen": false,
+    "protocol_hash_pinned": true,
+    "paid_execution_allowed": false
+  },
+  "stopping_rule": "Do not run paid confirmatory repetitions until every admission gate is true. Infrastructure failures invalidate the complete matched three-arm block; task timeouts remain outcomes.",
+  "analysis": {
+    "report_every_attempt": true,
+    "report_per_episode_and_whole_trajectory": true,
+    "paired_arm_comparisons": true,
+    "bootstrap_confidence_intervals": true,
+    "no_primary_endpoint_changes_after_first_paid_outcome": true
+  }
+}

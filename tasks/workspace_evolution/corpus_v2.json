@@ -1,0 +1,51 @@
+{
+  "corpus": "workspace-evolution-v2",
+  "source_kind": "synthetic-longitudinal-cross-repository-evolution",
+  "repositories": ["billing-api", "checkout-web", "usage-reports", "fraud-worker"],
+  "execution_model": "Episodes execute in order; tasks within each authored wave may execute concurrently. Every episode starts from the landed result of the previous episode.",
+  "episodes": [
+    {
+      "id": "e1-money-idempotency",
+      "goal": "Move the charge boundary from floating-point dollars to integer minor units while adding idempotent retries.",
+      "waves": [["e1t1", "e1t2"], ["e1t3"], ["e1t4", "e1t5", "e1t6"], ["e1t7", "e1t8"]],
+      "tasks": [
+        {"id":"e1t1","repository":"billing-api","title":"Introduce minor-unit charge command","depends_on":[],"weight":2,"footprint":["src/charge-command.js","test/charge-command.test.js"],"spec":"Define a validated integer amountMinor contract and reject floating point or non-positive amounts."},
+        {"id":"e1t2","repository":"billing-api","title":"Add idempotency store","depends_on":[],"weight":2,"footprint":["src/idempotency.js","test/idempotency.test.js"],"spec":"Store completed charge results by idempotency key and return the original result for a retry."},
+        {"id":"e1t3","repository":"billing-api","title":"Publish the v2 charge boundary","depends_on":["e1t1","e1t2"],"weight":3,"footprint":["src/routes.js","src/charge-command.js","src/idempotency.js"],"spec":"Publish POST /v2/charges using amountMinor and a required idempotency key while keeping v1 temporarily compatible."},
+        {"id":"e1t4","repository":"checkout-web","title":"Migrate checkout money and retries","depends_on":["e1t3"],"weight":3,"footprint":["src/billing.js","src/money.js"],"spec":"Call v2 with rounded integer minor units and reuse one idempotency key across retry attempts."},
+        {"id":"e1t5","repository":"usage-reports","title":"Migrate reporting charge client","depends_on":["e1t3"],"weight":2,"footprint":["src/billing.js","src/normalize-charge.js"],"spec":"Call v2 with amountMinor and retain the minor-unit value in reporting output."},
+        {"id":"e1t6","repository":"fraud-worker","title":"Consume v2 charge commands","depends_on":["e1t3"],"weight":2,"footprint":["src/charge-risk.js","test/charge-risk.test.js"],"spec":"Evaluate charge risk from amountMinor without converting through a floating point dollar value."},
+        {"id":"e1t7","repository":"billing-api","title":"Remove the v1 money boundary","depends_on":["e1t4","e1t5","e1t6"],"weight":3,"footprint":["src/routes.js"],"spec":"Remove POST /v1/charges only after every registered consumer has migrated."},
+        {"id":"e1t8","repository":"checkout-web","title":"Exercise idempotent retry integration","depends_on":["e1t4"],"weight":2,"footprint":["test/billing.test.js"],"spec":"Prove a retry reuses the key and does not create a duplicate charge."}
+      ]
+    },
+    {
+      "id": "e2-event-schema",
+      "goal": "Evolve the emitted charge event with a compatibility window and coordinated consumer migration.",
+      "waves": [["e2t1"], ["e2t2", "e2t3"], ["e2t4", "e2t5", "e2t6"], ["e2t7"]],
+      "tasks": [
+        {"id":"e2t1","repository":"billing-api","title":"Define charge.completed v2 envelope","depends_on":[],"weight":2,"footprint":["src/events.js","test/events.test.js"],"spec":"Define schemaVersion=2 with chargeId, amountMinor, currency, occurredAt and riskContext."},
+        {"id":"e2t2","repository":"billing-api","title":"Dual-publish event schemas","depends_on":["e2t1"],"weight":3,"footprint":["src/events.js","src/routes.js"],"spec":"Publish v1 and v2 events during the migration window with one stable chargeId."},
+        {"id":"e2t3","repository":"fraud-worker","title":"Prepare versioned decoder","depends_on":["e2t1"],"weight":2,"footprint":["src/event-decoder.js","test/event-decoder.test.js"],"spec":"Decode both schemas explicitly and reject unknown schema versions."},
+        {"id":"e2t4","repository":"usage-reports","title":"Migrate aggregation to event v2","depends_on":["e2t2"],"weight":3,"footprint":["src/event-consumer.js","src/normalize-charge.js"],"spec":"Aggregate v2 amountMinor by currency and deduplicate dual-published events by chargeId."},
+        {"id":"e2t5","repository":"fraud-worker","title":"Migrate risk consumer to event v2","depends_on":["e2t2","e2t3"],"weight":3,"footprint":["src/event-decoder.js","src/charge-risk.js"],"spec":"Use v2 riskContext and amountMinor while remaining safe during the compatibility window."},
+        {"id":"e2t6","repository":"checkout-web","title":"Expose charge event correlation","depends_on":["e2t2"],"weight":1,"footprint":["src/billing.js"],"spec":"Retain returned chargeId for support correlation without changing retry identity."},
+        {"id":"e2t7","repository":"billing-api","title":"Stop publishing schema v1","depends_on":["e2t4","e2t5","e2t6"],"weight":3,"footprint":["src/events.js"],"spec":"Remove schema v1 publication after all registered consumers are v2-capable."}
+      ]
+    },
+    {
+      "id": "e3-failure-and-rollback",
+      "goal": "Introduce a circuit breaker and execute a compatibility rollback without losing idempotency or event correctness.",
+      "waves": [["e3t1", "e3t2"], ["e3t3", "e3t4"], ["e3t5"], ["e3t6", "e3t7"]],
+      "tasks": [
+        {"id":"e3t1","repository":"checkout-web","title":"Add retry budget and circuit state","depends_on":[],"weight":2,"footprint":["src/retry-policy.js","test/retry-policy.test.js"],"spec":"Bound retries, open after consecutive transient failures and preserve the idempotency key."},
+        {"id":"e3t2","repository":"billing-api","title":"Add compatibility feature flag","depends_on":[],"weight":2,"footprint":["src/config.js","src/routes.js"],"spec":"Allow an operator to restore the v1 adapter without changing the canonical v2 command."},
+        {"id":"e3t3","repository":"checkout-web","title":"Wire circuit breaker into billing client","depends_on":["e3t1"],"weight":3,"footprint":["src/billing.js","src/retry-policy.js"],"conflicts_with":["e3t4"],"spec":"Apply the retry budget to billing calls and return a typed unavailable result when the circuit is open."},
+        {"id":"e3t4","repository":"checkout-web","title":"Add support correlation logging","depends_on":[],"weight":1,"footprint":["src/billing.js"],"conflicts_with":["e3t3"],"spec":"Log chargeId and idempotency key hash without logging the raw key or customer data."},
+        {"id":"e3t5","repository":"billing-api","title":"Exercise rollback window","depends_on":["e3t2","e3t3","e3t4"],"weight":4,"footprint":["src/routes.js","src/config.js","test/rollback.test.js"],"spec":"Restore v1 compatibility behind the flag while v2 remains canonical; both paths must share idempotency and emit only schema v2."},
+        {"id":"e3t6","repository":"usage-reports","title":"Prove rollback does not double count","depends_on":["e3t5"],"weight":2,"footprint":["test/event-consumer.test.js"],"spec":"Prove charges created through either compatibility path are counted once by chargeId."},
+        {"id":"e3t7","repository":"fraud-worker","title":"Prove rollback risk parity","depends_on":["e3t5"],"weight":2,"footprint":["test/charge-risk.test.js"],"spec":"Prove both compatibility paths produce equivalent schema-v2 risk inputs."}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+diff --git a/model/user.go b/model/user.go
+--- a/model/user.go
++++ b/model/user.go
+@@ -3,5 +3,6 @@ package model
+ type User struct {
+ 	ID     string
+ 	Email  string
++	Name   string
+ 	Active bool
+ }

@@ -117,6 +117,7 @@ def run(workdir, prompt_text, model, max_turns, timeout_s, transcript_path,
     tok_in = tok_out = cache_read = cache_write = 0
     cost = 0.0
     saw_step = False
+    saw_error = False
     model_reported = None
     for line in raw.splitlines():
         try:
@@ -141,6 +142,7 @@ def run(workdir, prompt_text, model, max_turns, timeout_s, transcript_path,
         elif ev.get("type") == "tool_use":
             tool_calls += 1
         elif ev.get("type") in ("error",):
+            saw_error = True
             result["stderr_tail"] = (result["stderr_tail"] + "\n" +
                                      json.dumps(ev))[-2000:]
     if saw_step:
@@ -154,4 +156,9 @@ def run(workdir, prompt_text, model, max_turns, timeout_s, transcript_path,
         })
     result["model_reported"] = model_reported
     result["tool_calls"] = tool_calls or None
+    # Some provider/configuration failures are emitted as JSON error events
+    # while opencode itself exits zero.  Treat those (and a zero-exit run that
+    # never completed a model step) as failed execution so an empty worktree
+    # cannot be counted as a successful agent run.
+    result["is_error"] = saw_error or (exit_code == 0 and not saw_step)
     return result

@@ -55,6 +55,21 @@ class SDDPolicyTests(unittest.TestCase):
             self.assertTrue(protocol["required_controls"][control])
         self.assertEqual(len(digest), 64)
 
+    def test_v3_freezes_bedrock_schedule_and_price_bounds(self):
+        protocol, digest, _ = load_protocol(
+            REPO / "protocols" / "sdd_aram_v3.json")
+        self.assertEqual(protocol["model_contract"]["requested_model"],
+                         "amazon-bedrock/qwen.qwen3-coder-next")
+        self.assertEqual(len(protocol["pairing"]["seeds"]), 8)
+        self.assertEqual(protocol["minimum_repetitions_per_arm_cell"], 8)
+        self.assertEqual(protocol["published_token_price_estimator"]
+                         ["rates"]["input"], 0.50)
+        self.assertNotIn("nool_tasks_fleet_sdd_aram",
+                         protocol["factorial_cells"])
+        self.assertNotIn("nool_tasks_fleet_sdd_aram", ARMS)
+        self.assertTrue(protocol["stopping_rules"]["no_outcome_based_reruns"])
+        self.assertEqual(len(digest), 64)
+
     def test_every_aram_rule_has_a_git_scanner_counterpart(self):
         policy = (ACTIVE / "policies" / "no_secret_keys.yaml").read_text()
         labels = {label for label, _ in SECRET_PATTERNS}

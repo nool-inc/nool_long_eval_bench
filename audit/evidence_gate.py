@@ -418,6 +418,7 @@ def validate_record(row: dict[str, Any], line: int, protocol: dict[str, Any],
                                  "dependency graph, waves, waits, and ordering must reconcile",
                                  run_id=rid, line=line))
 
+
         policy = row.get("policy_metrics")
         if not isinstance(policy, dict) or not isinstance(policy.get("applicable"), bool):
             out.append(issue("POLICY_METRICS_INVALID",

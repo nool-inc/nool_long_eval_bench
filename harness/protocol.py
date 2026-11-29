@@ -99,6 +99,22 @@ def validate_corpus(corpus, protocol):
                     overlaps.append((left["id"], right["id"]))
         if controls.get("conflicting_task_footprints") and not overlaps:
             raise ValueError("protocol requires overlapping task footprints")
+        if controls.get("disjoint_dependency_scopes"):
+            touching = [(left, right) for left, right in edges
+                        if set(by_id[left]["footprint"]) &
+                        set(by_id[right]["footprint"])]
+            if touching:
+                raise ValueError(f"dependency edges must be scope-disjoint: {touching}")
+            if not any(len(t["depends_on"]) > 1 for t in corpus["tickets"]):
+                raise ValueError("scope-disjoint corpus requires a multi-parent join")
+        if controls.get("exact_conflict_oracle"):
+            oracle = corpus.get("conflict_oracle") or {}
+            expected = {tuple(pair) for pair in oracle.get("exact_file_pairs", [])}
+            actual = set(overlaps)
+            if expected != actual:
+                raise ValueError(f"conflict oracle {sorted(expected)} != overlaps {sorted(actual)}")
+            if oracle.get("authored_dependency_edges") != len(edges):
+                raise ValueError("conflict oracle dependency edge count mismatch")
         if controls.get("three_module_dependency_chain"):
             memo = {}
             def chains(tid):

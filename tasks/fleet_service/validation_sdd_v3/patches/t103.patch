@@ -1,0 +1,16 @@
+diff --git a/model/profile.go b/model/profile.go
+new file mode 100644
+--- /dev/null
++++ b/model/profile.go
+@@ -0,0 +1,11 @@
++package model
++
++type UserProfile struct {
++	ID    string
++	Email string
++	Name  string
++}
++
++func ProfileFromUser(user User) UserProfile {
++	return UserProfile{ID: user.ID, Email: user.Email, Name: user.Name}
++}

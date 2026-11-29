@@ -1,0 +1,32 @@
+{
+  "service": "fleet_service",
+  "corpus": "sdd-fleet-v3",
+  "language": "go",
+  "repository": "synthetic/fleet_service",
+  "source_kind": "synthetic-disjoint-dependency-dag",
+  "footprint_source": "author-oracle",
+  "commands": {
+    "build": ["go", "build", "./..."],
+    "test": ["go", "test", "./..."],
+    "accept": ["go", "test", "./accept/{ticket}/"]
+  },
+  "conflict_oracle": {
+    "exact_file_pairs": [["t106", "t112"]],
+    "authored_dependency_edges": 12,
+    "description": "Adjacent dependency stages have disjoint declared scopes; terminal route tasks intentionally collide on api/router.go."
+  },
+  "tickets": [
+    {"id":"t101","title":"User name model","depends_on":[],"footprint":["model/user.go"],"spec":"Add Name string to model.User without changing existing fields."},
+    {"id":"t102","title":"Named user creation","depends_on":["t101"],"footprint":["service/users.go"],"spec":"Using model.User.Name from t101, add Users.CreateNamed(email, name), persist the name, and keep Create backward-compatible by delegating with an empty name."},
+    {"id":"t103","title":"User profile projection","depends_on":["t101"],"footprint":["model/profile.go"],"spec":"Add model.UserProfile with ID, Email, and Name and ProfileFromUser(User) that copies those fields, including Name from t101."},
+    {"id":"t104","title":"User profile service","depends_on":["t102","t103"],"footprint":["service/profile.go"],"spec":"Add Users.Profile(id) returning model.ProfileFromUser for an existing user or ErrNotFound. It must compose t102 named creation and t103 projection."},
+    {"id":"t105","title":"User profile handler","depends_on":["t104"],"footprint":["api/user_profile.go"],"spec":"Add exported App.UserProfileHandler serving ?id= through Users.Profile, returning JSON 200 or the existing JSON error envelope with 404."},
+    {"id":"t106","title":"User profile route","depends_on":["t105"],"footprint":["api/router.go"],"spec":"Register GET /users/profile to App.UserProfileHandler without changing existing routes."},
+    {"id":"t107","title":"Order label model","depends_on":[],"footprint":["model/order.go"],"spec":"Add Label string to model.Order without changing existing fields."},
+    {"id":"t108","title":"Labeled order creation","depends_on":["t107"],"footprint":["service/orders.go"],"spec":"Using model.Order.Label from t107, add Orders.CreateLabeled(userID, cents, label), persist the label, and keep Create backward-compatible by delegating with an empty label."},
+    {"id":"t109","title":"Order receipt projection","depends_on":["t107"],"footprint":["model/receipt.go"],"spec":"Add model.OrderReceipt with ID, Label, and Amount and ReceiptFromOrder(Order) copying ID, Label, and Cents into Amount."},
+    {"id":"t110","title":"Order receipt service","depends_on":["t108","t109"],"footprint":["service/receipt.go"],"spec":"Add Orders.Receipt(id) returning model.ReceiptFromOrder for an existing order or ErrNotFound. It must compose t108 labeled creation and t109 projection."},
+    {"id":"t111","title":"Order receipt handler","depends_on":["t110"],"footprint":["api/order_receipt.go"],"spec":"Add exported App.OrderReceiptHandler serving ?id= through Orders.Receipt, returning JSON 200 or the existing JSON error envelope with 404."},
+    {"id":"t112","title":"Order receipt route","depends_on":["t111"],"footprint":["api/router.go"],"spec":"Register GET /orders/receipt to App.OrderReceiptHandler without changing existing routes."}
+  ]
+}

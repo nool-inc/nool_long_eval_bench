@@ -58,6 +58,28 @@ decompose dispatch policy, integration policy, and coordination source:
                     to different agents), unlike `announce intent
                     --target-nodes`, which correctly catches both
                     reordered and partial-overlap scopes.
+  nool_code_fleet : the first arm in which NOOL is the orchestrator. The
+                    whole backlog goes to one `nool code --fleet` run, one
+                    `--fleet-task id=footprint: <ticket>` per ticket: nool
+                    schedules the waves, runs every child session (its own
+                    agent loop, not the harness adapter) in its own
+                    worktree, verifies, reviews and lands them in order,
+                    then runs one integrated check. The harness only scores.
+  nool_quorum     : one `nool fleet start --isolation worktree --nodes
+                    <footprint>` per ticket, up to N at once: nool files
+                    the lease (exit 3 = held elsewhere, re-queued), runs
+                    the builder in its own worktree, asks a reviewer
+                    quorum, and promotes on approval. The builder lands its
+                    own work with `nool propose` (the documented fleet
+                    landing step).
+
+The two nool-orchestrated arms drive the model through nool's own agent
+loop, so for them --harness picks only claude (real model, through
+`--nool-model`/`--nool-executor`) or scripted (a local OpenAI-compatible
+stub, adapters/nool_model_stub.py, $0). Their nool processes run under an
+isolated HOME holding only nool's config, licence and credentials, so the
+operator's personal instruction files (~/.claude, ~/.codex, ~/.gemini,
+which `nool code` folds into every prompt) never reach a benchmark agent.
 
 Identical prompts, model, worker count, and worktree isolation in every arm.
 Main-branch health (build + smoke tests) is recorded after every merge;
@@ -87,6 +109,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from adapters import claude as claude_adapter  # noqa: E402
 from adapters import opencode as opencode_adapter  # noqa: E402
 from adapters import scripted as scripted_adapter  # noqa: E402
+from adapters import codex as codex_adapter  # noqa: E402
 from protocol import (DEFAULT_PROTOCOL, protocol_provenance,
                       validate_corpus)  # noqa: E402
 from run_experiment import ENV, RESULTS, TRANSCRIPTS, sh  # noqa: E402
@@ -96,7 +119,7 @@ from sdd_artifacts import install_bundle, prompt_suffix  # noqa: E402
 # for harness plumbing verification only and must never be pooled with
 # real-model results (provenance carries harness="scripted").
 ADAPTERS = {"claude": claude_adapter, "opencode": opencode_adapter,
-            "scripted": scripted_adapter}
+            "scripted": scripted_adapter, "codex": codex_adapter}
 
 # Fail-fast guard against provider-limit contamination (incidents of
 # 2026-08-21, 2026-08-22, 2026-08-23): a batch that keeps running after the
@@ -170,6 +193,16 @@ STARTER_PIN = TASK / "STARTER_SHA256"
 GOV = REPO / "harness" / "governance"
 ACTIVE_LANGUAGE = "go"
 ACTIVE_REPOSITORY = "synthetic/fleet_service"
+# The nool-orchestrated arms (nool_code_fleet, nool_quorum) run the model
+# through nool itself, so the adapter does not apply to them: these say
+# which model nool drives and through which executor. Set by run_fleet.
+ACTIVE_HARNESS = "claude"
+NOOL_MODEL = None
+NOOL_EXECUTOR = "openrouter"
+# Per-ticket USD allowance for nool_code_fleet children. `nool code --fleet`
+# splits one --budget (default [code].budget_usd) across every task after a
+# 20% reserve, so without this a 60-ticket backlog gives each child ~$0.03.
+NOOL_TASK_BUDGET = None
 ACTIVE_COMMANDS = {
     "build": ["go", "build", "./..."],
     "test": ["go", "test", "./..."],
@@ -267,8 +300,7 @@ def evolution_summary(rec, tickets, ws):
         "secret_hits": sorted({h for i in rec["integration"]
                                if i.get("secret_scan")
                                for h in i["secret_scan"]["hits"]}),
-        "wasted_cost_usd": round(sum((a.get("cost_usd") or 0)
-                                     for a in wasted.values()), 4),
+        "wasted_cost_usd": total_native_cost(wasted) if wasted else 0.0,
         "wasted_wall_ms": round(sum((a.get("wall_ms") or 0)
                                     for a in wasted.values()), 1),
         "attribution_purity": purity,
@@ -322,6 +354,10 @@ ARMS = {
     # and falls back to nool_try's landing when the agent did not land.
     "nool_native":     {"dispatch": "native",    "ci_gate": False, "merge": "try",  "nool_ws": True, "hooks": True},
     "nool_try":        {"dispatch": "try",       "ci_gate": False, "merge": "try",  "nool_ws": True},
+    # Nool as the orchestrator (see the module docstring): dispatch,
+    # isolation, review and landing all happen inside one nool command.
+    "nool_code_fleet": {"dispatch": "code_fleet", "ci_gate": False, "merge": "fleet", "nool_ws": True},
+    "nool_quorum":     {"dispatch": "quorum",     "ci_gate": False, "merge": "fleet", "nool_ws": True},
 }
 
 # Covers the agent timeout (600 s) plus integration; a leaked lease expires
@@ -696,7 +732,7 @@ def setup_ws(arm, parent):
         prof = GOV / "nool_governed.toml"
         shutil.copy(prof, ws / "nool.toml")
         profile_sha = hashlib.sha256(prof.read_bytes()).hexdigest()
-        if ARMS[arm]["merge"] == "try":
+        if ARMS[arm]["merge"] in ("try", "fleet"):
             # nool 7.0.0: replacing the init-generated nool.toml wholesale
             # drops its default [bridge]/[try] sections, and `nool try new
             # --worktree` then fails with a misleading "git worktree add
@@ -721,6 +757,29 @@ def setup_ws(arm, parent):
                     'mode = "shared"\n'
                     "max_worktrees = 64\n"
                     "lease_ttl_ms = 1800000\n")
+        if ARMS[arm]["dispatch"] == "quorum":
+            # A `fleet start` builder lands by running `nool propose` in
+            # its worktree, through `shell.exec`, which only runs allowlisted
+            # programs inside a jail whose write whitelist is the worktree.
+            # nool 7.20.0's jail leaves out the ledger, the git directory
+            # and /dev, so that propose fails ("unable to open database
+            # file", then "could not open '/dev/null'") and every ticket
+            # ends "nothing-to-land" while the run reports success.
+            # Verified 2026-10-15 and reported as a product finding; these
+            # write paths are the minimum that lets the documented landing
+            # step run at all (resolved: the jail compares real paths, and
+            # macOS temp dirs are /var -> /private/var symlinks). python3 is
+            # allowed only for the scripted stub, which applies its canned
+            # solution through it.
+            shell = ["go", "gofmt", "nool"] + (
+                ["python3"] if ACTIVE_HARNESS == "scripted" else [])
+            with open(ws / "nool.toml", "a") as f:
+                f.write("\n[tools.shell]\nallowed_commands = "
+                        + json.dumps(shell) + "\n"
+                        "\n[harness.sandbox]\nwrite_paths = "
+                        + json.dumps([".", str(ws.resolve() / ".nool"),
+                                      str(ws.resolve() / ".git"), "/dev"])
+                        + "\n")
         if ARMS[arm].get("hooks"):
             # 8k: install nool's Claude Code guard + session context BEFORE
             # the substrate commit, so .claude/settings.json rides into every
@@ -1958,15 +2017,379 @@ def run_native(rec, ws, parent, tickets, model, run_id, n_workers, arm,
                           integrate_fn)
 
 
+# ------------------------------------------------ nool-orchestrated arms
+
+# Credential reference for each agent-spec executor nool_quorum can use.
+_EXECUTOR_AUTH = {"openrouter": "env:OPENROUTER_API_KEY",
+                  "claude-sdk": "env:ANTHROPIC_API_KEY"}
+# The model label the scripted stub answers to (any id the backend accepts).
+_STUB_MODEL = "anthropic/claude-haiku-4.5"
+
+PROMPT_QUORUM = """You are working in a {language} repository ({repository}).
+Implement the following ticket. Modify only what the ticket requires.
+
+Ticket {tid} — {title}
+
+{spec}
+
+Verify with {verification} (the existing tests must stay green). Do not run
+git. When the change is complete, run
+`nool propose --all --intent "Ticket {tid}: {title}" --fast` in your working
+directory so your branch can be promoted, then stop.
+"""
+
+
+def _quorum_prompt(ticket):
+    verify = " and ".join("`" + " ".join(ACTIVE_COMMANDS[k]) + "`"
+                          for k in ("build", "test"))
+    return PROMPT_QUORUM.format(language=ACTIVE_LANGUAGE,
+                                repository=ACTIVE_REPOSITORY,
+                                verification=verify, tid=ticket["id"],
+                                title=ticket["title"], spec=ticket["spec"])
+
+
+def _nool_agent_env(parent, tickets):
+    """Environment for a nool process that runs agents itself.
+
+    HOME is a fresh directory holding only nool's own config, licence and
+    credentials: `nool code` folds ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md,
+    ~/.gemini/GEMINI.md and Claude Code's memory index into every prompt
+    (verified 2026-10-15: an operator's GEMINI.md reached a benchmark
+    child), the same leak the claude adapter closes with
+    --setting-sources. Toolchain caches keep their real locations so the
+    build is not re-downloaded per run. Under the scripted harness a local
+    stub stands in for the model. Returns (env, model, stub_server)."""
+    home = Path(parent) / "home"
+    (home / ".nool").mkdir(parents=True, exist_ok=True)
+    for name in ("config.toml", "credentials.toml", "identity.key",
+                 "device_id"):
+        src = Path.home() / ".nool" / name
+        if src.exists():
+            shutil.copy(src, home / ".nool" / name)
+    env = dict(ENV, HOME=str(home))
+    # HOME isolation must not hide the read-only AWS profile mounted by the
+    # Bedrock container.
+    if Path("/root/.aws/credentials").is_file():
+        env["AWS_SHARED_CREDENTIALS_FILE"] = "/root/.aws/credentials"
+    if Path("/root/.aws/config").is_file():
+        env["AWS_CONFIG_FILE"] = "/root/.aws/config"
+    env.pop("NOOL_OUTCOME_JSON", None)
+    if shutil.which("go"):
+        for var in ("GOPATH", "GOCACHE", "GOMODCACHE"):
+            out = subprocess.run(["go", "env", var], capture_output=True,
+                                 text=True).stdout.strip()
+            if out:
+                env[var] = out
+    for var, sub in (("CARGO_HOME", ".cargo"), ("RUSTUP_HOME", ".rustup")):
+        if var not in env and (Path.home() / sub).is_dir():
+            env[var] = str(Path.home() / sub)
+    if ACTIVE_HARNESS != "scripted":
+        return env, NOOL_MODEL, None
+    from adapters import nool_model_stub
+    check = " && ".join(shlex.join(ACTIVE_COMMANDS[k])
+                        for k in ("build", "test"))
+    url, server = nool_model_stub.serve(
+        {t["id"]: t["footprint"] for t in tickets},
+        Path(parent) / "stub_requests.jsonl", check)
+    env.update(OPENROUTER_BASE_URL=url, OPENROUTER_API_KEY="stub")
+    return env, _STUB_MODEL, server
+
+
+def _events(path):
+    """The JSON objects in a stream-json transcript, in order."""
+    out = []
+    try:
+        lines = Path(path).read_text(errors="replace").splitlines()
+    except OSError:
+        return out
+    for line in lines:
+        try:
+            ev = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(ev, dict):
+            out.append(ev)
+    return out
+
+
+def _landed_commits(ws, tickets):
+    """ticket id -> the main commit that landed it, matched by subject.
+
+    Nool lands these arms itself, so the harness never sees a merge
+    happen; the commit is found afterwards. Both arms put `Ticket <id>`
+    into the landing intent, which becomes the commit subject."""
+    _, log = sh(["git", "log", "--format=%H%x09%s", "main"], ws)
+    found = {}
+    for line in log.splitlines():
+        sha, _, subject = line.partition("\t")
+        for t in tickets:
+            if t["id"] not in found and re.search(
+                    rf"\bTicket {re.escape(t['id'])}\b", subject):
+                found[t["id"]] = sha
+    return found
+
+
+def _fleet_integration(ws, tickets, outcomes):
+    """Integration entries for an arm that nool landed on its own.
+
+    `outcomes[tid]` is nool's verdict for the ticket ({"landed": bool,
+    "kind": str, "detail": [...]}). Each landed ticket is located on main
+    and its post-merge health and secret scan are measured at THAT commit,
+    in a detached worktree, so the entries mean what they mean for every
+    other arm. Runs after wall_ms is taken (measurement, never
+    treatment)."""
+    commits = _landed_commits(ws, tickets)
+    entries = []
+    for t in tickets:
+        tid = t["id"]
+        o = outcomes.get(tid) or {"landed": False, "kind": "not-run",
+                                  "detail": []}
+        commit = commits.get(tid) if o["landed"] else None
+        if not commit:
+            kind = o["kind"] if not o["landed"] else "landed-commit-not-found"
+            entries.append({
+                "ticket": tid, "clean": kind != "conflict",
+                "exit_code": o.get("exit_code"), "queue_rejected": True,
+                "rejection_stage": "fleet", "rejection_kind": kind,
+                "landing_source": "nool", "post_merge_health": None,
+                "secret_scan": None, "merge_tail": o.get("detail", [])[-8:]})
+            continue
+        wt = ws / f"fleetscore_{tid}"
+        sh(["git", "worktree", "add", "-q", "--detach", str(wt), commit], ws,
+           check=True)
+        try:
+            scan = secret_scan(wt, f"{commit}^")
+            h = health(wt)
+        finally:
+            sh(["git", "worktree", "remove", "--force", str(wt)], ws)
+        entries.append({
+            "ticket": tid, "clean": True, "exit_code": 0,
+            "queue_rejected": False, "landing_source": "nool",
+            "landed_commit": commit, "post_merge_health": h,
+            "secret_scan": scan, "merge_tail": o.get("detail", [])[-8:]})
+    return entries
+
+
+def run_code_fleet(rec, ws, parent, tickets, model, run_id, n_workers, arm,
+                   adapter):
+    """nool_code_fleet: the whole backlog is one `nool code --fleet` run.
+
+    Every ticket is a `--fleet-task id=<footprint>: <ticket>`; its
+    description is the child's instruction, so the child gets the same
+    ticket text as every other arm (the try-mode wording: nool, not the
+    agent, lands it). `--width` is the worker count. Reviewers, rounds and
+    budget are nool's defaults, recorded in rec["fleet"]. Returns the
+    post-wall_ms finalizer that builds rec["integration"]."""
+    env, nool_model, stub = _nool_agent_env(parent, tickets)
+    args = ["nool", "code", "--fleet", "--json", "--model", nool_model,
+            "--width", str(n_workers)]
+    fleet_budget = None
+    if NOOL_TASK_BUDGET and ACTIVE_HARNESS != "scripted":
+        # nool keeps 20% of --budget in reserve and splits the rest evenly.
+        fleet_budget = round(NOOL_TASK_BUDGET * len(tickets) / 0.8, 2)
+        args += ["--budget", str(fleet_budget)]
+    for t in tickets:
+        args += ["--fleet-task",
+                 f"{t['id']}={','.join(t['footprint'])}: Ticket {t['id']} "
+                 f"— {t['title']}\n\n{ticket_prompt(t, try_mode=True)}"]
+    args.append(f"Implement this ticket backlog in {ACTIVE_REPOSITORY}.")
+    TRANSCRIPTS.mkdir(parents=True, exist_ok=True)
+    tpath = TRANSCRIPTS / f"{run_id}_fleet.jsonl"
+    waves = -(-len(tickets) // max(1, n_workers))
+    timeout_s = 900 * waves + 900
+    t0 = time.monotonic()
+    with open(tpath, "w") as out:
+        try:
+            p = subprocess.run(args, cwd=str(ws), env=env, stdout=out,
+                               stderr=subprocess.PIPE, text=True,
+                               timeout=timeout_s)
+            code, err, timed_out = p.returncode, p.stderr[-2000:], False
+        except subprocess.TimeoutExpired:
+            code, err, timed_out = None, "", True
+    wall = round((time.monotonic() - t0) * 1000.0, 1)
+    if stub:
+        stub.shutdown()
+    if transcript_rate_limited(tpath):
+        _ABORT.set()
+        raise RateLimitAbort("nool code --fleet: rate-limit signature in "
+                             "transcript; no fleet_runs.jsonl record written")
+    events = _events(tpath)
+    started, finished, landed = {}, {}, {}
+    for ev in events:
+        kind, tid = ev.get("type"), ev.get("task")
+        if kind == "task_started":
+            started.setdefault(tid, ev.get("at_ms"))
+        elif kind == "task_finished":
+            finished[tid] = ev
+        elif kind == "task_landed":
+            landed[tid] = ev
+    ended = next((e for e in reversed(events)
+                  if e.get("type") == "fleet_ended"), {})
+    outcomes = {}
+    for t in tickets:
+        tid = t["id"]
+        fin = finished.get(tid) or {}
+        out = fin.get("outcome") or {}
+        reason = out.get("reason") or out.get("outcome") or "not-finished"
+        rec["agents"][tid] = {
+            "adapter": "nool-code-fleet", "cost_usd": fin.get("cost_usd"),
+            "steps": fin.get("steps"), "outcome": out,
+            "wall_ms": (fin.get("at_ms") - started[tid]
+                        if fin.get("at_ms") and started.get(tid) else None),
+            "transcript": str(tpath.relative_to(REPO))}
+        outcomes[tid] = {
+            "landed": tid in landed, "exit_code": code,
+            "kind": ("conflict" if "conflict" in reason.lower() else reason),
+            "detail": [json.dumps(out)]}
+    rec["fleet"] = {"exit_code": code, "timed_out": timed_out,
+                    "wall_ms": wall, "outcome": ended.get("outcome"),
+                    "cost_usd": ended.get("cost_usd"), "stderr_tail": err,
+                    "model": nool_model, "width": n_workers,
+                    "budget_usd": fleet_budget,
+                    "task_budget_usd": NOOL_TASK_BUDGET if fleet_budget else None,
+                    "reviewers": "nool default", "transcript":
+                    str(tpath.relative_to(REPO))}
+    print(f"[{run_id}] nool code --fleet exit={code} landed={len(landed)}/"
+          f"{len(tickets)} outcome={(ended.get('outcome') or {}).get('outcome')}",
+          flush=True)
+
+    def finalize():
+        rec["integration"] = _fleet_integration(ws, tickets, outcomes)
+    return finalize
+
+
+def _agent_spec(path, name, model, tools):
+    executor = NOOL_EXECUTOR if ACTIVE_HARNESS != "scripted" else "openrouter"
+    Path(path).write_text(
+        f'name: "{name}"\n'
+        f'description: "fleet benchmark {name}"\n'
+        "executor:\n"
+        f"  harness: {executor}\n"
+        f"  model: {json.dumps(model)}\n"
+        f"  auth: {_EXECUTOR_AUTH[executor]}\n"
+        f"tools: {json.dumps(tools)}\n"
+        "budget:\n  per_run_usd: 5.0\n  max_turns: 30\n")
+
+
+def run_quorum(rec, ws, parent, tickets, model, run_id, n_workers, arm,
+               adapter):
+    """nool_quorum: one `nool fleet start` per ticket, up to N at once.
+
+    nool owns admission (the builder's `--nodes` lease; exit 3 when a
+    foreign lease holds the footprint, re-queued until one is released),
+    isolation (`--isolation worktree`), review (one reviewer on the same
+    model, nool's default base quorum) and landing (promote on approval).
+    Returns the post-wall_ms finalizer that builds rec["integration"]."""
+    env, nool_model, stub = _nool_agent_env(parent, tickets)
+    builder, reviewer = Path(parent) / "builder.yaml", Path(parent) / "reviewer.yaml"
+    _agent_spec(builder, "bench-builder", nool_model,
+                ["fs.read", "fs.write", "fs.edit", "fs.list", "shell.exec"])
+    _agent_spec(reviewer, "bench-reviewer", nool_model, [])
+    TRANSCRIPTS.mkdir(parents=True, exist_ok=True)
+    lock = threading.Lock()
+    pending = list(tickets)
+    outcomes, inflight = {}, [0]
+    deadline = time.monotonic() + LEASE_DURATION_MS / 1000.0 * max(
+        1, -(-len(tickets) // max(1, n_workers)))
+
+    def one(t):
+        tid = t["id"]
+        tpath = TRANSCRIPTS / f"{run_id}_{tid}.json"
+        args = ["nool", "fleet", "start", "--builder", str(builder),
+                "--reviewer", str(reviewer), "--intent", _quorum_prompt(t),
+                "--isolation", "worktree", "--nodes", ",".join(t["footprint"]),
+                "--run-id", f"{run_id[-8:]}-{tid}", "--json"]
+        t0 = time.monotonic()
+        try:
+            p = subprocess.run(args, cwd=str(ws), env=env, timeout=1800,
+                               capture_output=True, text=True)
+            code, out, err = p.returncode, p.stdout, p.stderr
+        except subprocess.TimeoutExpired:
+            code, out, err = None, "", "timeout"
+        wall = round((time.monotonic() - t0) * 1000.0, 1)
+        tpath.write_text(out)
+        try:
+            result = json.loads(out[out.index("{"):])
+        except (ValueError, json.JSONDecodeError):
+            result = {}
+        return code, result, err, wall, tpath
+
+    def worker():
+        while True:
+            with lock:
+                if not pending or _ABORT.is_set():
+                    return
+                t = pending.pop(0)
+                inflight[0] += 1
+            code, result, err, wall, tpath = one(t)
+            with lock:
+                inflight[0] -= 1
+                tid = t["id"]
+                if code == 3 and time.monotonic() < deadline:
+                    # The footprint is leased to another builder: nool's
+                    # own admission refusal. Back of the queue.
+                    rec["gating"].setdefault(tid, []).append(
+                        {"exit": 3, "tail": err.strip().splitlines()[-1:]})
+                    pending.append(t)
+                    retry = True
+                else:
+                    retry = False
+                    branch = result.get("branch") or {}
+                    landed = branch.get("outcome") == "landed"
+                    kind = ("landed" if landed else
+                            "lease-starved" if code == 3 else
+                            "quorum-denied" if result and not result.get("passed")
+                            else branch.get("outcome") or f"exit-{code}")
+                    rec["agents"][tid] = {
+                        "adapter": "nool-fleet-start", "exit_code": code,
+                        "cost_usd": result.get("cost_usd"), "wall_ms": wall,
+                        "passed": result.get("passed"),
+                        "approvals": result.get("approvals"),
+                        "required": result.get("required"),
+                        "branch_outcome": branch.get("outcome"),
+                        "stderr_tail": err[-2000:],
+                        "transcript": str(tpath.relative_to(REPO))}
+                    outcomes[tid] = {"landed": landed, "exit_code": code,
+                                     "kind": kind,
+                                     "detail": [branch.get("detail") or ""]}
+                    print(f"[{run_id}] {tid} fleet start exit={code} "
+                          f"passed={result.get('passed')} "
+                          f"branch={branch.get('outcome')}", flush=True)
+            if retry:
+                time.sleep(5)
+
+    threads = [threading.Thread(target=worker) for _ in range(n_workers)]
+    for th in threads:
+        th.start()
+    for th in threads:
+        th.join()
+    if stub:
+        stub.shutdown()
+    rec["fleet"] = {"model": nool_model, "builder_tools": [
+        "fs.read", "fs.write", "fs.edit", "fs.list", "shell.exec"],
+        "reviewers": 1, "base_quorum": "nool default",
+        "executor": NOOL_EXECUTOR if ACTIVE_HARNESS != "scripted"
+        else "openrouter (stub)"}
+
+    def finalize():
+        rec["integration"] = _fleet_integration(ws, tickets, outcomes)
+    return finalize
+
+
 def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
               allow_unpinned=False, harness="claude", limit=None,
               seed=None, fp_drop=0.0, fp_add=0.0, fp_seed=None,
               tier="all", task_root="tasks/fleet_service",
-              protocol_path=DEFAULT_PROTOCOL):
+              protocol_path=DEFAULT_PROTOCOL, nool_model=None,
+              nool_executor="openrouter", nool_task_budget=None):
     global TASK, STARTER_PIN, ACTIVE_LANGUAGE, ACTIVE_REPOSITORY
-    global ACTIVE_COMMANDS
+    global ACTIVE_COMMANDS, ACTIVE_HARNESS, NOOL_MODEL, NOOL_EXECUTOR
+    global NOOL_TASK_BUDGET
     if arm not in ARMS:
         raise SystemExit(f"unknown arm {arm!r}; valid: {', '.join(ARMS)}")
+    if harness == "codex" and ARMS[arm].get("hooks"):
+        raise SystemExit(f"{arm} requires Claude tool-blocking hooks; "
+                         "Codex cannot exercise that treatment")
     if not (0.0 <= fp_drop <= 1.0 and 0.0 <= fp_add <= 1.0):
         raise SystemExit("footprint-noise probabilities must lie in [0, 1]")
     if (fp_drop or fp_add) and ARMS[arm]["dispatch"] == "parallel":
@@ -1997,6 +2420,16 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
     ACTIVE_REPOSITORY = corpus["repository"]
     ACTIVE_COMMANDS = corpus["commands"]
     adapter = ADAPTERS[harness]
+    ACTIVE_HARNESS = harness
+    NOOL_MODEL = nool_model or model
+    NOOL_EXECUTOR = nool_executor
+    NOOL_TASK_BUDGET = nool_task_budget
+    if ARMS[arm]["merge"] == "fleet" and harness not in ("claude", "scripted"):
+        raise SystemExit(f"{arm} drives the model through nool; use "
+                         "--harness claude (with --nool-model) or scripted")
+    if nool_executor not in _EXECUTOR_AUTH:
+        raise SystemExit(f"--nool-executor must be one of "
+                         f"{', '.join(_EXECUTOR_AUTH)}")
     sha = check_starter_pin(allow_unpinned)
     run_id = f"fleet_{arm}_{uuid.uuid4().hex[:8]}"
     print(f"[{run_id}] starting arm={arm} harness={harness} model={model} "
@@ -2100,6 +2533,9 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
            "starter_sha": sha,
            "started_utc": datetime.now(timezone.utc).isoformat(),
            "preflight": adapter.preflight(),
+           "nool_model": (None if ARMS[arm]["merge"] != "fleet" else
+                          f"{_STUB_MODEL} (stub)" if harness == "scripted"
+                          else NOOL_MODEL),
            "isolation": preflight_isolation(workspace_roots=[parent]),
            "nool_version": ver(["nool", "--version"]),
            "git_version": ver(["git", "--version"]),
@@ -2135,6 +2571,10 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
         rec["workflow_wall_ms"] = round(
             (time.monotonic() - workflow_t0) * 1000.0, 1)
         rec["wall_ms"] = round((time.monotonic() - t0) * 1000.0, 1)
+        # Arms that nool lands on its own locate and measure their landed
+        # commits only now, outside the measured wall time.
+        if finalize:
+            finalize()
         rec["acceptance"] = score(ws, tickets)
         # Attribution-correct twin metric (§8d): scored after wall_ms so
         # the extra worktree/test passes never inflate the treatment's
@@ -2162,8 +2602,13 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
                 rec["nool_knots"] = len(json.loads(nlog))
             except Exception:
                 rec["nool_knots"] = None
-        rec["cost_usd"] = round(sum((a.get("cost_usd") or 0)
-                                    for a in rec["agents"].values()), 4)
+        rec["cost_usd"] = total_native_cost(rec["agents"])
+        rec["execution_ok"] = bool(rec["agents"]) and all(
+            a.get("exit_code", 0) == 0 and not a.get("is_error") and not a.get("timed_out")
+            for a in rec["agents"].values())
+        if rec.get("fleet"):
+            rec["execution_ok"] &= (rec["fleet"].get("exit_code") == 0
+                                     and not rec["fleet"].get("timed_out"))
         # Throughput headline twin (§8d): acceptance and serialization cost
         # belong in the same table, not headline + footnote.
         integration_by_ticket = {
@@ -2256,8 +2701,9 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
     with open(RESULTS / out_name, "a") as f:
         f.write(json.dumps(rec) + "\n")
     passed = sum(1 for v in rec["acceptance"].values() if v)
+    cost_label = (f"${rec['cost_usd']}" if rec["cost_usd"] is not None else "unknown")
     print(f"[{run_id}] accepted {passed}/{len(tickets)} "
-          f"wall={rec['wall_ms']/1000:.0f}s cost=${rec['cost_usd']}", flush=True)
+          f"wall={rec['wall_ms']/1000:.0f}s cost={cost_label}", flush=True)
     # A steering halt suppresses acceptance for a reason that has nothing to
     # do with the arm's coordination behaviour, so it must never pass by
     # unremarked in a run log that is read as an arm outcome.
@@ -2269,6 +2715,12 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
               f"[steer] in the governance profile) or exclude the run.",
               flush=True)
     return rec
+
+
+def total_native_cost(agents):
+    """Unknown session costs must not become a free fleet run."""
+    costs = [agent.get("cost_usd") for agent in agents.values()]
+    return round(sum(costs), 4) if costs and all(c is not None for c in costs) else None
 
 
 def main():
@@ -2286,6 +2738,17 @@ def main():
     ap.add_argument("--tier", default="all",
                     choices=("all", "prescriptive", "ambiguous"),
                     help="run all tickets or one declared specification tier")
+    ap.add_argument("--nool-model", default=None,
+                    help="model id nool drives in nool_code_fleet/"
+                         "nool_quorum (default: --model); e.g. "
+                         "anthropic/claude-sonnet-5")
+    ap.add_argument("--nool-executor", default="openrouter",
+                    help="agent-spec executor for nool_quorum: openrouter "
+                         "or claude-sdk")
+    ap.add_argument("--nool-task-budget", type=float, default=None,
+                    help="USD per ticket for nool_code_fleet children; the "
+                         "fleet --budget is sized from it (default: nool's "
+                         "[code].budget_usd split across all tickets)")
     ap.add_argument("--reps", type=int, default=1)
     ap.add_argument("--limit", type=int, default=None,
                     help="use only the first K tickets (pipeline validation "
@@ -2314,13 +2777,18 @@ def main():
         args.fp_noise_seed = random.randrange(2**31)
     for _ in range(args.reps):
         for arm in args.arms.split(","):
-            run_fleet(arm, args.model, args.workers, args.tickets,
+            record = run_fleet(arm, args.model, args.workers, args.tickets,
                       allow_unpinned=args.allow_unpinned_starter,
                       harness=args.harness, limit=args.limit,
                       seed=args.seed, fp_drop=args.fp_noise_drop,
                       fp_add=args.fp_noise_add, fp_seed=args.fp_noise_seed,
                       tier=args.tier, task_root=args.task_root,
-                      protocol_path=args.protocol)
+                      protocol_path=args.protocol,
+                      nool_model=args.nool_model,
+                      nool_executor=args.nool_executor,
+                      nool_task_budget=args.nool_task_budget)
+            if not record.get("execution_ok", False):
+                raise SystemExit("Agent execution failed; inspect the recorded attempt before rerunning")
 
 
 if __name__ == "__main__":

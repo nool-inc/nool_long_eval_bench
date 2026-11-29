@@ -1,0 +1,15 @@
+diff --git a/service/profile.go b/service/profile.go
+new file mode 100644
+--- /dev/null
++++ b/service/profile.go
+@@ -0,0 +1,10 @@
++package service
++
++import "bench/fleetsvc/model"
++
++func (u *Users) Profile(id string) (*model.UserProfile, error) {
++	usr, err := u.Get(id)
++	if err != nil { return nil, err }
++	profile := model.ProfileFromUser(*usr)
++	return &profile, nil
++}

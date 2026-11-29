@@ -1,0 +1,7 @@
+diff --git a/api/router.go b/api/router.go
+--- a/api/router.go
++++ b/api/router.go
+@@ -19,2 +19,3 @@ func (a *App) Router() *http.ServeMux {
+ 	mux.HandleFunc("/orders/create", a.handleOrderCreate)
++	mux.HandleFunc("/orders/receipt", a.OrderReceiptHandler)
+ 	return mux

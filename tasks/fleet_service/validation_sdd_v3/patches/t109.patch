@@ -1,0 +1,16 @@
+diff --git a/model/receipt.go b/model/receipt.go
+new file mode 100644
+--- /dev/null
++++ b/model/receipt.go
+@@ -0,0 +1,11 @@
++package model
++
++type OrderReceipt struct {
++	ID     string
++	Label  string
++	Amount int
++}
++
++func ReceiptFromOrder(order Order) OrderReceipt {
++	return OrderReceipt{ID: order.ID, Label: order.Label, Amount: order.Cents}
++}

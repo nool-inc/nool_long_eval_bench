@@ -1,0 +1,1312 @@
+{
+  "categories": [
+    {
+      "conflicts": [
+        {
+          "shared": [
+            "fraud-worker/test/charge-risk.test.js"
+          ],
+          "with": "11375563"
+        },
+        {
+          "shared": [
+            "fraud-worker/src/charge-risk.js"
+          ],
+          "with": "d1d9a760"
+        }
+      ],
+      "id": "03df571e",
+      "kind": "serial"
+    },
+    {
+      "conflicts": [
+        {
+          "shared": [
+            "billing-api/src/routes.js"
+          ],
+          "with": "2e8a7411"
+        },
+        {
+          "shared": [
+            "billing-api/src/events.js"
+          ],
+          "with": "3f1c15ef"
+        },
+        {
+          "shared": [
+            "billing-api/src/routes.js"
+          ],
+          "with": "51cae8d3"
+        },
+        {
+          "shared": [
+            "billing-api/src/routes.js"
+          ],
+          "with": "86a84199"
+        },
+        {
+          "shared": [
+            "billing-api/src/events.js"
+          ],
+          "with": "e04858d8"
+        },
+        {
+          "shared": [
+            "billing-api/src/routes.js"
+          ],
+          "with": "f25e9d1f"
+        }
+      ],
+      "id": "047d33fe",
+      "kind": "serial"
+    },
+    {
+      "conflicts": [
+        {
+          "shared": [
+            "fraud-worker/test/charge-risk.test.js"
+          ],
+          "with": "03df571e"
+        }
+      ],
+      "id": "11375563",
+      "kind": "serial"
+    },
+    {
+      "conflicts": [
+        {
+          "shared": [
+            "checkout-web/src/billing.js"
+          ],
+          "with": "51275a14"
+        },
+        {
+          "shared": [
+            "checkout-web/src/billing.js"
+          ],
+          "with": "69c2c7ff"
+        },
+        {
+          "shared": [
+            "checkout-web/src/billing.js"
+          ],
+          "with": "e5874061"
+        }
+      ],
+      "id": "280ce8e0",
+      "kind": "serial"
+    },
+    {
+      "conflicts": [
+        {
+          "shared": [
+            "billing-api/src/charge-command.js"
+          ],
+          "with": "2e8a7411"
+        }
+      ],
+      "id": "2a0e437c",
+      "kind": "serial"
+    },
+    {
+      "conflicts": [
+        {
+          "shared": [
+            "billing-api/src/routes.js"
+          ],
+          "with": "047d33fe"
+        },
+        {
+          "shared": [
+            "billing-api/src/charge-command.js"
+          ],
+          "with": "2a0e437c"
+        },
+        {
+          "shared": [
+            "billing-api/src/routes.js"
+          ],
+          "with": "51cae8d3"
+        },
+        {
+          "shared": [
+            "billing-api/src/routes.js"
+          ],
+          "with": "86a84199"
+        },
+        {
+          "shared": [
+            "billing-api/src/idempotency.js"
+          ],
+          "with": "ab55f6f3"
+        },
+        {
+          "shared": [
+            "billing-api/src/routes.js"
+          ],
+          "with": "f25e9d1f"
+        }
+      ],
+      "id": "2e8a7411",
+      "kind": "serial"
+    },
+    {
+      "conflicts": [
+        {
+          "shared": [
+            "billing-api/src/events.js"
+          ],
+          "with": "047d33fe"
+        },
+        {
+          "shared": [
+            "billing-api/src/events.js"
+          ],
+          "with": "e04858d8"
+        }
+      ],
+      "id": "3f1c15ef",
+      "kind": "serial"
+    },
+    {
+      "conflicts": [],
+      "id": "425134c9",
+      "kind": "parallel"
+    },
+    {
+      "conflicts": [
+        {
+          "shared": [
+            "checkout-web/src/retry-policy.js"
+          ],
+          "with": "e5874061"
+        }
+      ],
+      "id": "4671db92",
+      "kind": "serial"
+    },
+    {
+      "conflicts": [
+        {
+          "shared": [
+            "checkout-web/src/billing.js"
+          ],
+          "with": "280ce8e0"
+        },
+        {
+          "shared": [
+            "checkout-web/src/billing.js"
+          ],
+          "with": "69c2c7ff"
+        },
+        {
+          "shared": [
+            "checkout-web/src/billing.js"
+          ],
+          "with": "e5874061"
+        }
+      ],
+      "id": "51275a14",
+      "kind": "serial"
+    },
+    {
+      "conflicts": [
+        {
+          "shared": [
+            "billing-api/src/routes.js"
+          ],
+          "with": "047d33fe"
+        },
+        {
+          "shared": [
+            "billing-api/src/routes.js"
+          ],
+          "with": "2e8a7411"
+        },
+        {
+          "shared": [
+            "billing-api/src/routes.js"
+          ],
+          "with": "86a84199"
+        },
+        {
+          "shared": [
+            "billing-api/src/routes.js"
+          ],
+          "with": "f25e9d1f"
+        }
+      ],
+      "id": "51cae8d3",
+      "kind": "serial"
+    },
+    {
+      "conflicts": [
+        {
+          "shared": [
+            "checkout-web/src/billing.js"
+          ],
+          "with": "280ce8e0"
+        },
+        {
+          "shared": [
+            "checkout-web/src/billing.js"
+          ],
+          "with": "51275a14"
+        },
+        {
+          "shared": [
+            "checkout-web/src/billing.js"
+          ],
+          "with": "e5874061"
+        }
+      ],
+      "id": "69c2c7ff",
+      "kind": "serial"
+    },
+    {
+      "conflicts": [
+        {
+          "shared": [
+            "billing-api/src/routes.js"
+          ],
+          "with": "047d33fe"
+        },
+        {
+          "shared": [
+            "billing-api/src/routes.js"
+          ],
+          "with": "2e8a7411"
+        },
+        {
+          "shared": [
+            "billing-api/src/routes.js"
+          ],
+          "with": "51cae8d3"
+        },
+        {
+          "shared": [
+            "billing-api/src/config.js",
+            "billing-api/src/routes.js"
+          ],
+          "with": "f25e9d1f"
+        }
+      ],
+      "id": "86a84199",
+      "kind": "serial"
+    },
+    {
+      "conflicts": [
+        {
+          "shared": [
+            "fraud-worker/src/event-decoder.js"
+          ],
+          "with": "d1d9a760"
+        }
+      ],
+      "id": "9551a924",
+      "kind": "serial"
+    },
+    {
+      "conflicts": [
+        {
+          "shared": [
+            "usage-reports/src/normalize-charge.js"
+          ],
+          "with": "cab350c6"
+        }
+      ],
+      "id": "9df020a5",
+      "kind": "serial"
+    },
+    {
+      "conflicts": [
+        {
+          "shared": [
+            "billing-api/src/idempotency.js"
+          ],
+          "with": "2e8a7411"
+        }
+      ],
+      "id": "ab55f6f3",
+      "kind": "serial"
+    },
+    {
+      "conflicts": [],
+      "id": "b65e1f25",
+      "kind": "parallel"
+    },
+    {
+      "conflicts": [
+        {
+          "shared": [
+            "usage-reports/src/normalize-charge.js"
+          ],
+          "with": "9df020a5"
+        }
+      ],
+      "id": "cab350c6",
+      "kind": "serial"
+    },
+    {
+      "conflicts": [
+        {
+          "shared": [
+            "fraud-worker/src/charge-risk.js"
+          ],
+          "with": "03df571e"
+        },
+        {
+          "shared": [
+            "fraud-worker/src/event-decoder.js"
+          ],
+          "with": "9551a924"
+        }
+      ],
+      "id": "d1d9a760",
+      "kind": "serial"
+    },
+    {
+      "conflicts": [
+        {
+          "shared": [
+            "billing-api/src/events.js"
+          ],
+          "with": "047d33fe"
+        },
+        {
+          "shared": [
+            "billing-api/src/events.js"
+          ],
+          "with": "3f1c15ef"
+        }
+      ],
+      "id": "e04858d8",
+      "kind": "serial"
+    },
+    {
+      "conflicts": [
+        {
+          "shared": [
+            "checkout-web/src/billing.js"
+          ],
+          "with": "280ce8e0"
+        },
+        {
+          "shared": [
+            "checkout-web/src/retry-policy.js"
+          ],
+          "with": "4671db92"
+        },
+        {
+          "shared": [
+            "checkout-web/src/billing.js"
+          ],
+          "with": "51275a14"
+        },
+        {
+          "shared": [
+            "checkout-web/src/billing.js"
+          ],
+          "with": "69c2c7ff"
+        }
+      ],
+      "id": "e5874061",
+      "kind": "serial"
+    },
+    {
+      "conflicts": [
+        {
+          "shared": [
+            "billing-api/src/routes.js"
+          ],
+          "with": "047d33fe"
+        },
+        {
+          "shared": [
+            "billing-api/src/routes.js"
+          ],
+          "with": "2e8a7411"
+        },
+        {
+          "shared": [
+            "billing-api/src/routes.js"
+          ],
+          "with": "51cae8d3"
+        },
+        {
+          "shared": [
+            "billing-api/src/config.js",
+            "billing-api/src/routes.js"
+          ],
+          "with": "86a84199"
+        }
+      ],
+      "id": "f25e9d1f",
+      "kind": "serial"
+    }
+  ],
+  "corpus": "workspace-evolution-v2",
+  "max_width": 4,
+  "parallel_width": 4,
+  "reach_everything": [
+    {
+      "task": "03df571e",
+      "why": "its blast radius could not be computed"
+    },
+    {
+      "task": "11375563",
+      "why": "its blast radius could not be computed"
+    },
+    {
+      "task": "2a0e437c",
+      "why": "its blast radius could not be computed"
+    },
+    {
+      "task": "425134c9",
+      "why": "its blast radius could not be computed"
+    },
+    {
+      "task": "4671db92",
+      "why": "its blast radius could not be computed"
+    },
+    {
+      "task": "86a84199",
+      "why": "its blast radius could not be computed"
+    },
+    {
+      "task": "9551a924",
+      "why": "its blast radius could not be computed"
+    },
+    {
+      "task": "ab55f6f3",
+      "why": "its blast radius could not be computed"
+    },
+    {
+      "task": "b65e1f25",
+      "why": "its blast radius could not be computed"
+    },
+    {
+      "task": "e04858d8",
+      "why": "its blast radius could not be computed"
+    }
+  ],
+  "soft_edges": [
+    {
+      "cause": "03df571e's reach is every task (its blast radius could not be computed)",
+      "first": "03df571e",
+      "ordered": true,
+      "then": "047d33fe"
+    },
+    {
+      "cause": "03df571e's reach is every task (its blast radius could not be computed)",
+      "first": "03df571e",
+      "ordered": true,
+      "then": "280ce8e0"
+    },
+    {
+      "cause": "03df571e's reach is every task (its blast radius could not be computed)",
+      "first": "03df571e",
+      "ordered": true,
+      "then": "3f1c15ef"
+    },
+    {
+      "cause": "03df571e's reach is every task (its blast radius could not be computed)",
+      "first": "03df571e",
+      "ordered": true,
+      "then": "425134c9"
+    },
+    {
+      "cause": "03df571e's reach is every task (its blast radius could not be computed)",
+      "first": "03df571e",
+      "ordered": true,
+      "then": "4671db92"
+    },
+    {
+      "cause": "03df571e's reach is every task (its blast radius could not be computed)",
+      "first": "03df571e",
+      "ordered": true,
+      "then": "51275a14"
+    },
+    {
+      "cause": "03df571e's reach is every task (its blast radius could not be computed)",
+      "first": "03df571e",
+      "ordered": true,
+      "then": "69c2c7ff"
+    },
+    {
+      "cause": "03df571e's reach is every task (its blast radius could not be computed)",
+      "first": "03df571e",
+      "ordered": true,
+      "then": "86a84199"
+    },
+    {
+      "cause": "03df571e's reach is every task (its blast radius could not be computed)",
+      "first": "03df571e",
+      "ordered": true,
+      "then": "9551a924"
+    },
+    {
+      "cause": "03df571e's reach is every task (its blast radius could not be computed)",
+      "first": "03df571e",
+      "ordered": true,
+      "then": "9df020a5"
+    },
+    {
+      "cause": "03df571e's reach is every task (its blast radius could not be computed)",
+      "first": "03df571e",
+      "ordered": true,
+      "then": "b65e1f25"
+    },
+    {
+      "cause": "03df571e's reach is every task (its blast radius could not be computed)",
+      "first": "03df571e",
+      "ordered": true,
+      "then": "cab350c6"
+    },
+    {
+      "cause": "03df571e's reach is every task (its blast radius could not be computed)",
+      "first": "03df571e",
+      "ordered": true,
+      "then": "e04858d8"
+    },
+    {
+      "cause": "03df571e's reach is every task (its blast radius could not be computed)",
+      "first": "03df571e",
+      "ordered": true,
+      "then": "e5874061"
+    },
+    {
+      "cause": "03df571e's reach is every task (its blast radius could not be computed)",
+      "first": "03df571e",
+      "ordered": true,
+      "then": "f25e9d1f"
+    },
+    {
+      "cause": "11375563's reach is every task (its blast radius could not be computed)",
+      "first": "11375563",
+      "ordered": true,
+      "then": "047d33fe"
+    },
+    {
+      "cause": "2a0e437c's reach is every task (its blast radius could not be computed)",
+      "first": "2a0e437c",
+      "ordered": true,
+      "then": "047d33fe"
+    },
+    {
+      "cause": "425134c9's reach is every task (its blast radius could not be computed)",
+      "first": "425134c9",
+      "ordered": true,
+      "then": "047d33fe"
+    },
+    {
+      "cause": "4671db92's reach is every task (its blast radius could not be computed)",
+      "first": "4671db92",
+      "ordered": true,
+      "then": "047d33fe"
+    },
+    {
+      "cause": "9551a924's reach is every task (its blast radius could not be computed)",
+      "first": "9551a924",
+      "ordered": true,
+      "then": "047d33fe"
+    },
+    {
+      "cause": "ab55f6f3's reach is every task (its blast radius could not be computed)",
+      "first": "ab55f6f3",
+      "ordered": true,
+      "then": "047d33fe"
+    },
+    {
+      "cause": "b65e1f25's reach is every task (its blast radius could not be computed)",
+      "first": "b65e1f25",
+      "ordered": true,
+      "then": "047d33fe"
+    },
+    {
+      "cause": "11375563's reach is every task (its blast radius could not be computed)",
+      "first": "11375563",
+      "ordered": false,
+      "then": "2a0e437c"
+    },
+    {
+      "cause": "11375563's reach is every task (its blast radius could not be computed)",
+      "first": "11375563",
+      "ordered": false,
+      "then": "2e8a7411"
+    },
+    {
+      "cause": "11375563's reach is every task (its blast radius could not be computed)",
+      "first": "11375563",
+      "ordered": true,
+      "then": "3f1c15ef"
+    },
+    {
+      "cause": "11375563's reach is every task (its blast radius could not be computed)",
+      "first": "11375563",
+      "ordered": true,
+      "then": "425134c9"
+    },
+    {
+      "cause": "11375563's reach is every task (its blast radius could not be computed)",
+      "first": "11375563",
+      "ordered": true,
+      "then": "51275a14"
+    },
+    {
+      "cause": "11375563's reach is every task (its blast radius could not be computed)",
+      "first": "11375563",
+      "ordered": true,
+      "then": "51cae8d3"
+    },
+    {
+      "cause": "11375563's reach is every task (its blast radius could not be computed)",
+      "first": "11375563",
+      "ordered": true,
+      "then": "69c2c7ff"
+    },
+    {
+      "cause": "11375563's reach is every task (its blast radius could not be computed)",
+      "first": "11375563",
+      "ordered": true,
+      "then": "9551a924"
+    },
+    {
+      "cause": "11375563's reach is every task (its blast radius could not be computed)",
+      "first": "11375563",
+      "ordered": true,
+      "then": "9df020a5"
+    },
+    {
+      "cause": "11375563's reach is every task (its blast radius could not be computed)",
+      "first": "11375563",
+      "ordered": false,
+      "then": "ab55f6f3"
+    },
+    {
+      "cause": "11375563's reach is every task (its blast radius could not be computed)",
+      "first": "11375563",
+      "ordered": true,
+      "then": "b65e1f25"
+    },
+    {
+      "cause": "11375563's reach is every task (its blast radius could not be computed)",
+      "first": "11375563",
+      "ordered": true,
+      "then": "cab350c6"
+    },
+    {
+      "cause": "11375563's reach is every task (its blast radius could not be computed)",
+      "first": "11375563",
+      "ordered": true,
+      "then": "d1d9a760"
+    },
+    {
+      "cause": "11375563's reach is every task (its blast radius could not be computed)",
+      "first": "11375563",
+      "ordered": true,
+      "then": "e04858d8"
+    },
+    {
+      "cause": "2a0e437c's reach is every task (its blast radius could not be computed)",
+      "first": "2a0e437c",
+      "ordered": true,
+      "then": "280ce8e0"
+    },
+    {
+      "cause": "4671db92's reach is every task (its blast radius could not be computed)",
+      "first": "4671db92",
+      "ordered": true,
+      "then": "280ce8e0"
+    },
+    {
+      "cause": "9551a924's reach is every task (its blast radius could not be computed)",
+      "first": "9551a924",
+      "ordered": false,
+      "then": "280ce8e0"
+    },
+    {
+      "cause": "ab55f6f3's reach is every task (its blast radius could not be computed)",
+      "first": "ab55f6f3",
+      "ordered": true,
+      "then": "280ce8e0"
+    },
+    {
+      "cause": "b65e1f25's reach is every task (its blast radius could not be computed)",
+      "first": "b65e1f25",
+      "ordered": false,
+      "then": "280ce8e0"
+    },
+    {
+      "cause": "e04858d8's reach is every task (its blast radius could not be computed)",
+      "first": "e04858d8",
+      "ordered": false,
+      "then": "280ce8e0"
+    },
+    {
+      "cause": "2a0e437c's reach is every task (its blast radius could not be computed)",
+      "first": "2a0e437c",
+      "ordered": true,
+      "then": "3f1c15ef"
+    },
+    {
+      "cause": "2a0e437c's reach is every task (its blast radius could not be computed)",
+      "first": "2a0e437c",
+      "ordered": true,
+      "then": "425134c9"
+    },
+    {
+      "cause": "2a0e437c's reach is every task (its blast radius could not be computed)",
+      "first": "2a0e437c",
+      "ordered": true,
+      "then": "4671db92"
+    },
+    {
+      "cause": "2a0e437c's reach is every task (its blast radius could not be computed)",
+      "first": "2a0e437c",
+      "ordered": true,
+      "then": "51275a14"
+    },
+    {
+      "cause": "2a0e437c's reach is every task (its blast radius could not be computed)",
+      "first": "2a0e437c",
+      "ordered": true,
+      "then": "86a84199"
+    },
+    {
+      "cause": "2a0e437c's reach is every task (its blast radius could not be computed)",
+      "first": "2a0e437c",
+      "ordered": true,
+      "then": "9551a924"
+    },
+    {
+      "cause": "2a0e437c's reach is every task (its blast radius could not be computed)",
+      "first": "2a0e437c",
+      "ordered": true,
+      "then": "9df020a5"
+    },
+    {
+      "cause": "2a0e437c's reach is every task (its blast radius could not be computed)",
+      "first": "2a0e437c",
+      "ordered": true,
+      "then": "ab55f6f3"
+    },
+    {
+      "cause": "2a0e437c's reach is every task (its blast radius could not be computed)",
+      "first": "2a0e437c",
+      "ordered": true,
+      "then": "d1d9a760"
+    },
+    {
+      "cause": "2a0e437c's reach is every task (its blast radius could not be computed)",
+      "first": "2a0e437c",
+      "ordered": true,
+      "then": "e04858d8"
+    },
+    {
+      "cause": "2a0e437c's reach is every task (its blast radius could not be computed)",
+      "first": "2a0e437c",
+      "ordered": true,
+      "then": "e5874061"
+    },
+    {
+      "cause": "2a0e437c's reach is every task (its blast radius could not be computed)",
+      "first": "2a0e437c",
+      "ordered": true,
+      "then": "f25e9d1f"
+    },
+    {
+      "cause": "425134c9's reach is every task (its blast radius could not be computed)",
+      "first": "425134c9",
+      "ordered": false,
+      "then": "2e8a7411"
+    },
+    {
+      "cause": "4671db92's reach is every task (its blast radius could not be computed)",
+      "first": "4671db92",
+      "ordered": false,
+      "then": "2e8a7411"
+    },
+    {
+      "cause": "9551a924's reach is every task (its blast radius could not be computed)",
+      "first": "9551a924",
+      "ordered": false,
+      "then": "2e8a7411"
+    },
+    {
+      "cause": "e04858d8's reach is every task (its blast radius could not be computed)",
+      "first": "e04858d8",
+      "ordered": false,
+      "then": "2e8a7411"
+    },
+    {
+      "cause": "425134c9's reach is every task (its blast radius could not be computed)",
+      "first": "425134c9",
+      "ordered": true,
+      "then": "3f1c15ef"
+    },
+    {
+      "cause": "4671db92's reach is every task (its blast radius could not be computed)",
+      "first": "4671db92",
+      "ordered": true,
+      "then": "3f1c15ef"
+    },
+    {
+      "cause": "86a84199's reach is every task (its blast radius could not be computed)",
+      "first": "86a84199",
+      "ordered": true,
+      "then": "3f1c15ef"
+    },
+    {
+      "cause": "ab55f6f3's reach is every task (its blast radius could not be computed)",
+      "first": "ab55f6f3",
+      "ordered": true,
+      "then": "3f1c15ef"
+    },
+    {
+      "cause": "b65e1f25's reach is every task (its blast radius could not be computed)",
+      "first": "b65e1f25",
+      "ordered": true,
+      "then": "3f1c15ef"
+    },
+    {
+      "cause": "425134c9's reach is every task (its blast radius could not be computed)",
+      "first": "425134c9",
+      "ordered": true,
+      "then": "51275a14"
+    },
+    {
+      "cause": "425134c9's reach is every task (its blast radius could not be computed)",
+      "first": "425134c9",
+      "ordered": true,
+      "then": "51cae8d3"
+    },
+    {
+      "cause": "425134c9's reach is every task (its blast radius could not be computed)",
+      "first": "425134c9",
+      "ordered": true,
+      "then": "69c2c7ff"
+    },
+    {
+      "cause": "425134c9's reach is every task (its blast radius could not be computed)",
+      "first": "425134c9",
+      "ordered": true,
+      "then": "9551a924"
+    },
+    {
+      "cause": "425134c9's reach is every task (its blast radius could not be computed)",
+      "first": "425134c9",
+      "ordered": true,
+      "then": "9df020a5"
+    },
+    {
+      "cause": "425134c9's reach is every task (its blast radius could not be computed)",
+      "first": "425134c9",
+      "ordered": false,
+      "then": "ab55f6f3"
+    },
+    {
+      "cause": "425134c9's reach is every task (its blast radius could not be computed)",
+      "first": "425134c9",
+      "ordered": true,
+      "then": "b65e1f25"
+    },
+    {
+      "cause": "425134c9's reach is every task (its blast radius could not be computed)",
+      "first": "425134c9",
+      "ordered": true,
+      "then": "cab350c6"
+    },
+    {
+      "cause": "425134c9's reach is every task (its blast radius could not be computed)",
+      "first": "425134c9",
+      "ordered": true,
+      "then": "d1d9a760"
+    },
+    {
+      "cause": "425134c9's reach is every task (its blast radius could not be computed)",
+      "first": "425134c9",
+      "ordered": true,
+      "then": "e04858d8"
+    },
+    {
+      "cause": "4671db92's reach is every task (its blast radius could not be computed)",
+      "first": "4671db92",
+      "ordered": true,
+      "then": "51275a14"
+    },
+    {
+      "cause": "4671db92's reach is every task (its blast radius could not be computed)",
+      "first": "4671db92",
+      "ordered": true,
+      "then": "51cae8d3"
+    },
+    {
+      "cause": "4671db92's reach is every task (its blast radius could not be computed)",
+      "first": "4671db92",
+      "ordered": true,
+      "then": "69c2c7ff"
+    },
+    {
+      "cause": "4671db92's reach is every task (its blast radius could not be computed)",
+      "first": "4671db92",
+      "ordered": true,
+      "then": "9551a924"
+    },
+    {
+      "cause": "4671db92's reach is every task (its blast radius could not be computed)",
+      "first": "4671db92",
+      "ordered": true,
+      "then": "9df020a5"
+    },
+    {
+      "cause": "4671db92's reach is every task (its blast radius could not be computed)",
+      "first": "4671db92",
+      "ordered": false,
+      "then": "ab55f6f3"
+    },
+    {
+      "cause": "4671db92's reach is every task (its blast radius could not be computed)",
+      "first": "4671db92",
+      "ordered": true,
+      "then": "b65e1f25"
+    },
+    {
+      "cause": "4671db92's reach is every task (its blast radius could not be computed)",
+      "first": "4671db92",
+      "ordered": true,
+      "then": "cab350c6"
+    },
+    {
+      "cause": "4671db92's reach is every task (its blast radius could not be computed)",
+      "first": "4671db92",
+      "ordered": true,
+      "then": "d1d9a760"
+    },
+    {
+      "cause": "4671db92's reach is every task (its blast radius could not be computed)",
+      "first": "4671db92",
+      "ordered": true,
+      "then": "e04858d8"
+    },
+    {
+      "cause": "4671db92's reach is every task (its blast radius could not be computed)",
+      "first": "4671db92",
+      "ordered": true,
+      "then": "f25e9d1f"
+    },
+    {
+      "cause": "86a84199's reach is every task (its blast radius could not be computed)",
+      "first": "86a84199",
+      "ordered": true,
+      "then": "51275a14"
+    },
+    {
+      "cause": "9551a924's reach is every task (its blast radius could not be computed)",
+      "first": "9551a924",
+      "ordered": true,
+      "then": "51275a14"
+    },
+    {
+      "cause": "ab55f6f3's reach is every task (its blast radius could not be computed)",
+      "first": "ab55f6f3",
+      "ordered": true,
+      "then": "51275a14"
+    },
+    {
+      "cause": "b65e1f25's reach is every task (its blast radius could not be computed)",
+      "first": "b65e1f25",
+      "ordered": true,
+      "then": "51275a14"
+    },
+    {
+      "cause": "9551a924's reach is every task (its blast radius could not be computed)",
+      "first": "9551a924",
+      "ordered": true,
+      "then": "51cae8d3"
+    },
+    {
+      "cause": "b65e1f25's reach is every task (its blast radius could not be computed)",
+      "first": "b65e1f25",
+      "ordered": true,
+      "then": "51cae8d3"
+    },
+    {
+      "cause": "e04858d8's reach is every task (its blast radius could not be computed)",
+      "first": "e04858d8",
+      "ordered": true,
+      "then": "51cae8d3"
+    },
+    {
+      "cause": "86a84199's reach is every task (its blast radius could not be computed)",
+      "first": "86a84199",
+      "ordered": true,
+      "then": "69c2c7ff"
+    },
+    {
+      "cause": "9551a924's reach is every task (its blast radius could not be computed)",
+      "first": "9551a924",
+      "ordered": true,
+      "then": "69c2c7ff"
+    },
+    {
+      "cause": "e04858d8's reach is every task (its blast radius could not be computed)",
+      "first": "e04858d8",
+      "ordered": true,
+      "then": "69c2c7ff"
+    },
+    {
+      "cause": "86a84199's reach is every task (its blast radius could not be computed)",
+      "first": "86a84199",
+      "ordered": true,
+      "then": "9551a924"
+    },
+    {
+      "cause": "86a84199's reach is every task (its blast radius could not be computed)",
+      "first": "86a84199",
+      "ordered": true,
+      "then": "9df020a5"
+    },
+    {
+      "cause": "86a84199's reach is every task (its blast radius could not be computed)",
+      "first": "86a84199",
+      "ordered": false,
+      "then": "ab55f6f3"
+    },
+    {
+      "cause": "86a84199's reach is every task (its blast radius could not be computed)",
+      "first": "86a84199",
+      "ordered": true,
+      "then": "b65e1f25"
+    },
+    {
+      "cause": "86a84199's reach is every task (its blast radius could not be computed)",
+      "first": "86a84199",
+      "ordered": true,
+      "then": "cab350c6"
+    },
+    {
+      "cause": "86a84199's reach is every task (its blast radius could not be computed)",
+      "first": "86a84199",
+      "ordered": true,
+      "then": "d1d9a760"
+    },
+    {
+      "cause": "86a84199's reach is every task (its blast radius could not be computed)",
+      "first": "86a84199",
+      "ordered": true,
+      "then": "e04858d8"
+    },
+    {
+      "cause": "9551a924's reach is every task (its blast radius could not be computed)",
+      "first": "9551a924",
+      "ordered": true,
+      "then": "9df020a5"
+    },
+    {
+      "cause": "9551a924's reach is every task (its blast radius could not be computed)",
+      "first": "9551a924",
+      "ordered": false,
+      "then": "ab55f6f3"
+    },
+    {
+      "cause": "9551a924's reach is every task (its blast radius could not be computed)",
+      "first": "9551a924",
+      "ordered": true,
+      "then": "b65e1f25"
+    },
+    {
+      "cause": "9551a924's reach is every task (its blast radius could not be computed)",
+      "first": "9551a924",
+      "ordered": true,
+      "then": "cab350c6"
+    },
+    {
+      "cause": "9551a924's reach is every task (its blast radius could not be computed)",
+      "first": "9551a924",
+      "ordered": false,
+      "then": "e5874061"
+    },
+    {
+      "cause": "9551a924's reach is every task (its blast radius could not be computed)",
+      "first": "9551a924",
+      "ordered": false,
+      "then": "f25e9d1f"
+    },
+    {
+      "cause": "ab55f6f3's reach is every task (its blast radius could not be computed)",
+      "first": "ab55f6f3",
+      "ordered": true,
+      "then": "9df020a5"
+    },
+    {
+      "cause": "b65e1f25's reach is every task (its blast radius could not be computed)",
+      "first": "b65e1f25",
+      "ordered": true,
+      "then": "9df020a5"
+    },
+    {
+      "cause": "ab55f6f3's reach is every task (its blast radius could not be computed)",
+      "first": "ab55f6f3",
+      "ordered": true,
+      "then": "d1d9a760"
+    },
+    {
+      "cause": "ab55f6f3's reach is every task (its blast radius could not be computed)",
+      "first": "ab55f6f3",
+      "ordered": true,
+      "then": "e04858d8"
+    },
+    {
+      "cause": "ab55f6f3's reach is every task (its blast radius could not be computed)",
+      "first": "ab55f6f3",
+      "ordered": true,
+      "then": "e5874061"
+    },
+    {
+      "cause": "ab55f6f3's reach is every task (its blast radius could not be computed)",
+      "first": "ab55f6f3",
+      "ordered": true,
+      "then": "f25e9d1f"
+    },
+    {
+      "cause": "b65e1f25's reach is every task (its blast radius could not be computed)",
+      "first": "b65e1f25",
+      "ordered": true,
+      "then": "cab350c6"
+    },
+    {
+      "cause": "b65e1f25's reach is every task (its blast radius could not be computed)",
+      "first": "b65e1f25",
+      "ordered": true,
+      "then": "d1d9a760"
+    },
+    {
+      "cause": "b65e1f25's reach is every task (its blast radius could not be computed)",
+      "first": "b65e1f25",
+      "ordered": false,
+      "then": "e04858d8"
+    },
+    {
+      "cause": "b65e1f25's reach is every task (its blast radius could not be computed)",
+      "first": "b65e1f25",
+      "ordered": false,
+      "then": "e5874061"
+    },
+    {
+      "cause": "b65e1f25's reach is every task (its blast radius could not be computed)",
+      "first": "b65e1f25",
+      "ordered": false,
+      "then": "f25e9d1f"
+    },
+    {
+      "cause": "e04858d8's reach is every task (its blast radius could not be computed)",
+      "first": "e04858d8",
+      "ordered": true,
+      "then": "cab350c6"
+    },
+    {
+      "cause": "e04858d8's reach is every task (its blast radius could not be computed)",
+      "first": "e04858d8",
+      "ordered": false,
+      "then": "e5874061"
+    },
+    {
+      "cause": "e04858d8's reach is every task (its blast radius could not be computed)",
+      "first": "e04858d8",
+      "ordered": false,
+      "then": "f25e9d1f"
+    }
+  ],
+  "task_id_map": {
+    "e1t1": "2a0e437c0b053161a525c958f92e4579eae70b8492060010435ee8cf67b97278",
+    "e1t2": "ab55f6f38010818f9bff0abb84763d3506675b2b392ae04139a7c9b3e8afa3e3",
+    "e1t3": "2e8a7411ebed5628b5bd996d344343fed8de2141ee76392e4cbbbf9d374e9542",
+    "e1t4": "69c2c7ff5208c6b3b819ec378305bcf2700b6ec29ab4f4006a826c3a964dfdfa",
+    "e1t5": "cab350c682b6389cbe2feb3a3d8b58b9c45ceab996d757676f497161cf324e0f",
+    "e1t6": "03df571e37c1eed958d6af37d8a631da0c17787bfb826abd62776ef276b5c839",
+    "e1t7": "51cae8d3df2bbba9ecf0e64803d0da21586a983a34134bf8abb75491f379ba8a",
+    "e1t8": "b65e1f25c5f1357f9a8cdb07be6147142f63fb9a259cd61d8c7552176876ac18",
+    "e2t1": "e04858d831002272a5f1a4cdf69ba87296c971078ffa8896a702d668be72b4d4",
+    "e2t2": "047d33fef36e31e6aee5af04d039a7ef56175e022de29cabb5395dad88b255cd",
+    "e2t3": "9551a9246e96fff5cc43227ae72122282fe3fc2992ea47e382bc2478e066634e",
+    "e2t4": "9df020a5541e2373f87a68bbd00335f3d79ce8f037a520595ceeadcab1364df6",
+    "e2t5": "d1d9a76013d6d9da90ea6dc1720598fa4f3a42a26dd7dcec6cf341422805b470",
+    "e2t6": "51275a147b1c7a28b68a93862b06e4ae551ae6ca0b43b37aee2088e143ee0e86",
+    "e2t7": "3f1c15efc53455742595abbe9b87fa9ba6f8c1b8866b13414f9537e0711cf0c1",
+    "e3t1": "4671db923e86f46c0b457dd49eeb0fbc6b9b09e0859a0aeafe79125dbd25231e",
+    "e3t2": "f25e9d1fd4feea9d00487dd0021970be3ada76c2fcf0405fdad31cc40bacf417",
+    "e3t3": "e58740613a1d960bebb91ca77d932b7f41ada743707c8c67c57dbe75eeaf29b9",
+    "e3t4": "280ce8e06fb7a279c8cefe94cb5dcba7013a1ad6c347f0d12724c83524983319",
+    "e3t5": "86a84199d4438b3cac52b9f94d190e38c063448e09a865793aa7547acf9d2ce4",
+    "e3t6": "425134c9cd422c607da4f9032e79bbb3a095911476568f519de964046c5c9b1e",
+    "e3t7": "113755630bfe10b4a962591a6b4f9baf58951fb1c39fa193aeab93420aa90db6"
+  },
+  "waves": [
+    [
+      "2a0e437c"
+    ],
+    [
+      "ab55f6f3"
+    ],
+    [
+      "2e8a7411"
+    ],
+    [
+      "03df571e"
+    ],
+    [
+      "4671db92"
+    ],
+    [
+      "280ce8e0",
+      "f25e9d1f"
+    ],
+    [
+      "e5874061"
+    ],
+    [
+      "86a84199"
+    ],
+    [
+      "11375563"
+    ],
+    [
+      "425134c9"
+    ],
+    [
+      "e04858d8"
+    ],
+    [
+      "9551a924"
+    ],
+    [
+      "69c2c7ff"
+    ],
+    [
+      "b65e1f25"
+    ],
+    [
+      "047d33fe",
+      "cab350c6"
+    ],
+    [
+      "51275a14",
+      "51cae8d3",
+      "9df020a5",
+      "d1d9a760"
+    ],
+    [
+      "3f1c15ef"
+    ]
+  ],
+  "width_decision": {
+    "binding": "pinned",
+    "budget_width": null,
+    "cpu_width": 10,
+    "disk_width": 4,
+    "memory_width": 8,
+    "rate_width": null,
+    "width": 4
+  }
+}

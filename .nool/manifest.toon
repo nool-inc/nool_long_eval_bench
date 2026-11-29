@@ -1,7 +1,7 @@
 commit_policy_hash: 2e8b563ff1a0f6d478257fc6a82b13ac853a3787b40d0cc00df2893e7522a5c1
 commit_policy_version: 1
 commit_template_hash: 686bd6f6d3f60a9716f8ca85195b61c4852e2e6d8a91cf7a01fc867d6252a9af
-intent: Update analysis scripts and trackc/trackg results
-knot_id: 07206965dd4c5ca48a7d302b4ef4f0817576b189673c39ce699967268ff6a9b8
-solidified_at: 1795985131304
+intent: Make workspace evolution v2 executable and admission-tested
+knot_id: 06eea65d596fb8d91c332a1145b57652c1f906e93890e2699e4acfd6a4e35889
+solidified_at: 1795986577089
 thread: main

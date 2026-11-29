@@ -12,6 +12,12 @@ credit. Declared footprints are information supplied equally to the structured
 SDD and Nool arms; the home-repository arm receives prose only.
 
 The corpus validator checks the graph, waves, task weights, conflict presence
-and minimum scale. Executable repository fixtures and held-out behavioral
-oracles are mandatory admission gates in the v2 protocol; no paid confirmatory
-run may begin until those gates and the frozen observed Nool plan are present.
+and minimum scale. `fixture.py` materializes healthy starter and reference
+workspaces. The held-out scorer combines per-task structural oracles with
+repository syntax and test health; its tests remove every reference marker in
+turn and require rejection. `observed_plan_v2.json` is captured from an actual
+no-spend `nool fleet plan --semantic` run over reviewed task criteria.
+
+`smoke.py` reconciles all of these artifacts. Paid confirmatory execution stays
+disabled until the model runner and Docker launcher for this tier are landed;
+the smoke-ready status is not permission to collect outcomes.

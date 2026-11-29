@@ -1,6 +1,6 @@
 {
   "protocol_id": "workspace-evolution-v2",
-  "status": "implementation-pending",
+  "status": "smoke-ready",
   "created_at": "2026-11-29T18:00:00+01:00",
   "primary_unit": "three-episode-workspace-trajectory",
   "corpus": "tasks/workspace_evolution/corpus_v2.json",
@@ -21,7 +21,8 @@
   "primary_endpoints": [
     "weighted_partial_credit",
     "trajectory_completion_rate",
-    "held_out_behavior_pass_rate",
+    "held_out_task_oracle_pass_rate",
+    "repository_health",
     "downstream_poisoned_tasks",
     "unresolved_contract_drift"
   ],
@@ -64,10 +65,10 @@
   },
   "admission_gates": {
     "corpus_structure_valid": true,
-    "executable_repository_fixtures_present": false,
-    "held_out_oracles_present": false,
-    "held_out_oracles_mutation_tested": false,
-    "observed_nool_plan_frozen": false,
+    "executable_repository_fixtures_present": true,
+    "held_out_oracles_present": true,
+    "held_out_oracles_mutation_tested": true,
+    "observed_nool_plan_frozen": true,
     "protocol_hash_pinned": true,
     "paid_execution_allowed": false
   },

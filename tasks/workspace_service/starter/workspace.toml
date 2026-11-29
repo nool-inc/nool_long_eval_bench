@@ -3,6 +3,7 @@ owner = "benchmark@nool.dev"
 
 [workspace.notices]
 enabled = true
+mode = "gate"
 
 [workspace.projects.billing-api]
 path = "engineering/platform/billing-api"

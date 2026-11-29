@@ -38,6 +38,44 @@ fail_fast = true
 wasm_policy_failure = "block"
 blast_block_threshold = 30
 
+# Semantic fleet planning is part of the treatment. Pin its concurrency and
+# enable the AST/blast-radius substrate explicitly so a missing or invalid
+# semantic index cannot silently turn the comparison into a serial scheduler.
+[analysis]
+ast_enabled = true
+
+[reification]
+enabled = true
+run_ghost_tests = true
+cascade_reification = true
+use_cow_acceleration = true
+
+[fleet]
+width = 2
+max_width = 2
+reserved_cpus = 1
+memory_per_agent_mb = 512
+
+# Keep the init-generated transport and try settings in the governed profile
+# instead of reconstructing them conditionally for only some arms.
+[bridge]
+git_mirror_path = ".nool/git_mirror/"
+sync_on_solidify = true
+auto_push_remotes = []
+use_host_repo = true
+transport = "git"
+
+[try]
+mode = "shared"
+max_worktrees = 64
+lease_ttl_ms = 1800000
+
+[playbook.benchmark-preflight]
+steps = [
+  { verb = "verify", args = "--all" },
+  { verb = "doctor" },
+]
+
 [trust]
 enabled = false
 

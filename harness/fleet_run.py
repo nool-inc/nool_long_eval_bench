@@ -684,6 +684,35 @@ def install_shared_governance(ws):
     _install(ws / ".pre-commit-config.yaml", "repos: []\n")
 
 
+def install_opencode_nool_integration(ws, parent):
+    """Install only Nool's official OpenCode MCP and command skill."""
+    integration_home = Path(parent) / "nool_agent_home"
+    xdg_config = integration_home / ".config"
+    integration_env = dict(ENV, HOME=str(integration_home),
+                           XDG_CONFIG_HOME=str(xdg_config))
+    installed = subprocess.run(
+        ["nool", "hooks", "mcp", "--agent", "opencode", "--global",
+         "--compact"], cwd=ws, env=integration_env, text=True,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
+    skill_root = xdg_config / "opencode" / "skills" / "nool-commands"
+    skill_files = [skill_root / "SKILL.md", skill_root / "Commands.md"]
+    mcp_config = xdg_config / "opencode" / "opencode.json"
+    if installed.returncode != 0 or not mcp_config.is_file() or not all(
+            path.is_file() for path in skill_files):
+        raise RuntimeError("official Nool OpenCode integration failed:\n"
+                           + installed.stdout)
+    return {
+        "installer": "nool hooks mcp --agent opencode --global",
+        "xdg_config_home": str(xdg_config),
+        "mcp_config_sha256": hashlib.sha256(mcp_config.read_bytes()).hexdigest(),
+        "skill_sha256": {
+            path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in skill_files
+        },
+        "operator_config_isolated": True,
+    }
+
+
 def setup_ws(arm, parent):
     """Workspace contract.
 
@@ -732,32 +761,8 @@ def setup_ws(arm, parent):
         prof = GOV / "nool_governed.toml"
         shutil.copy(prof, ws / "nool.toml")
         profile_sha = hashlib.sha256(prof.read_bytes()).hexdigest()
-        integration_home = Path(parent) / "nool_agent_home"
-        xdg_config = integration_home / ".config"
-        integration_env = dict(ENV, HOME=str(integration_home),
-                               XDG_CONFIG_HOME=str(xdg_config))
-        installed = subprocess.run(
-            ["nool", "hooks", "mcp", "--agent", "opencode", "--global",
-             "--compact"], cwd=ws, env=integration_env, text=True,
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
-        skill_root = xdg_config / "opencode" / "skills" / "nool-commands"
-        skill_files = [skill_root / "SKILL.md", skill_root / "Commands.md"]
-        mcp_config = xdg_config / "opencode" / "opencode.json"
-        if installed.returncode != 0 or not mcp_config.is_file() or not all(
-                path.is_file() for path in skill_files):
-            raise RuntimeError("official Nool OpenCode integration failed:\n"
-                               + installed.stdout)
-        SDD_STATE["setup"]["agent_integration"] = {
-            "installer": "nool hooks mcp --agent opencode --global",
-            "xdg_config_home": str(xdg_config),
-            "mcp_config_sha256": hashlib.sha256(
-                mcp_config.read_bytes()).hexdigest(),
-            "skill_sha256": {
-                path.name: hashlib.sha256(path.read_bytes()).hexdigest()
-                for path in skill_files
-            },
-            "operator_config_isolated": True,
-        }
+        SDD_STATE["setup"]["agent_integration"] = (
+            install_opencode_nool_integration(ws, parent))
         if ARMS[arm]["dispatch"] == "quorum":
             # A `fleet start` builder lands by running `nool propose` in
             # its worktree, through `shell.exec`, which only runs allowlisted

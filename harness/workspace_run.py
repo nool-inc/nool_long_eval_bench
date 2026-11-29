@@ -55,7 +55,8 @@ def setup_workspace(arm):
     ws = root / "workspace"
     shutil.copytree(TASK / "starter", ws)
     corpus = json.loads(CORPUS_PATH.read_text())
-    for rel in corpus["repositories"].values():
+    task_ids = {}
+    for name, rel in corpus["repositories"].items():
         repo = ws / rel
         init_git(repo)
         if arm == "nool_workspace_tasks_aram":
@@ -70,10 +71,30 @@ def setup_workspace(arm):
                     "--solidify", "--compact"], repo, timeout=600)
             if p.returncode:
                 raise RuntimeError(f"governance install failed: {p.stdout}\n{p.stderr}")
-    return root, ws, corpus
+            p = sh(["nool", "thread", "create", "--name", "workspace-contract-v1",
+                    "--desc", "Frozen cross-repository contract migration"], repo)
+            if p.returncode:
+                raise RuntimeError(f"thread creation failed: {p.stdout}\n{p.stderr}")
+            local = [t for t in corpus["tickets"] if t["repository"] == name]
+            for ticket in local:
+                cmd = ["nool", "task", "create", "--name", ticket["title"],
+                       "--desc", ticket["spec"], "--acceptance", ticket["spec"],
+                       "--scope", ",".join(ticket["footprint"]),
+                       "--thread", "workspace-contract-v1", "--solidify", "--json"]
+                for predecessor in ticket["depends_on"]:
+                    if predecessor in task_ids:
+                        cmd += ["--depends-on", task_ids[predecessor]]
+                created = sh(cmd, repo)
+                if created.returncode:
+                    raise RuntimeError(f"task creation failed: {created.stdout}\n{created.stderr}")
+                payload = json.loads(created.stdout[created.stdout.index("{"):])
+                task_ids[ticket["id"]] = payload.get("id") or payload.get("task_id")
+                if not task_ids[ticket["id"]]:
+                    raise RuntimeError(f"task creation omitted id: {created.stdout}")
+    return root, ws, corpus, task_ids
 
 
-def prompt_for(arm, ticket):
+def prompt_for(arm, ticket, nool_task_id=None):
     common = (f"Implement this ticket in the current repository. Title: {ticket['title']}. "
               f"Requirement: {ticket['spec']} Run the repository tests. ")
     if arm == "git_home_repo":
@@ -82,16 +103,19 @@ def prompt_for(arm, ticket):
                   f"{ticket['depends_on']}. Allowed footprint: {ticket['footprint']}. ")
     if arm == "git_structured_sdd":
         return structured + "Do not edit outside the footprint. Commit only your changes with git."
-    return (structured + "This is a Nool-governed repository. Do not use git to write history. "
-            "Land only the declared footprint with `nool propose --path <file> --intent "
-            "\"<ticket title>\" --why \"satisfy the frozen workspace task\" --solidify`." )
+    return (structured + f"This is Nool task {nool_task_id}. "
+            "This is a Nool-governed repository. Do not use git to write history. "
+            f"Pick and start task {nool_task_id}, then land only the declared footprint with "
+            f"`nool propose --path <file> --task {nool_task_id} --intent \"<ticket title>\" "
+            "--why \"satisfy the frozen workspace task\" --solidify`. Finish the task "
+            "through the landed knot and attach the test result." )
 
 
-def run_ticket(arm, ws, corpus, ticket, model, run_id, timeout):
+def run_ticket(arm, ws, corpus, ticket, model, run_id, timeout, task_ids):
     repo = ws / corpus["repositories"][ticket["repository"]]
     transcript = RESULTS / "transcripts" / f"{run_id}_{ticket['id']}.jsonl"
     transcript.parent.mkdir(parents=True, exist_ok=True)
-    result = adapter.run(repo, prompt_for(arm, ticket), model, 40, timeout,
+    result = adapter.run(repo, prompt_for(arm, ticket, task_ids.get(ticket["id"])), model, 40, timeout,
                          transcript, os.environ.copy())
     result["transcript"] = str(transcript.relative_to(REPO))
     result["transcript_sha256"] = file_sha256(transcript)
@@ -121,8 +145,7 @@ def score(ws, corpus):
         "w106": "/v2/charges" in reports_test,
     }
     probe = sh(["node", str(TASK / "acceptance" / "contract_probe.mjs"),
-                str(repos["billing-api"]), str(repos["checkout-web"]),
-                str(repos["usage-reports"])], REPO)
+                str(ws)], REPO)
     return accepted, tests, {"passed": probe.returncode == 0,
                              "output": (probe.stdout + probe.stderr)[-1500:]}
 
@@ -151,7 +174,7 @@ def notice_metrics(ws, corpus, arm):
 def run_arm(arm, model, seed, rep, timeout):
     protocol = json.loads(PROTOCOL_PATH.read_text())
     run_id = f"workspace_{rep}_{arm}_{uuid.uuid4().hex[:8]}"
-    root, ws, corpus = setup_workspace(arm)
+    root, ws, corpus, task_ids = setup_workspace(arm)
     agents = {}
     started = time.monotonic()
     attempt_path = RESULTS / "attempts.jsonl"
@@ -167,7 +190,7 @@ def run_arm(arm, model, seed, rep, timeout):
         for wave in corpus["expected_parallel_waves"]:
             with ThreadPoolExecutor(max_workers=protocol["execution"]["workers"]) as pool:
                 futures = [pool.submit(run_ticket, arm, ws, corpus, by_id[tid],
-                                       model, run_id, timeout) for tid in wave]
+                                       model, run_id, timeout, task_ids) for tid in wave]
                 for future in futures:
                     tid, result = future.result()
                     agents[tid] = result
@@ -185,6 +208,9 @@ def run_arm(arm, model, seed, rep, timeout):
                "agents": agents, "cost_usd": (round(sum(costs), 6)
                     if costs and all(x is not None for x in costs) else None),
                "tasks_attempted": len(agents), "acceptance": accepted,
+               "nool_task_ids": task_ids if arm == "nool_workspace_tasks_aram" else None,
+               "observed_plan": (json.loads((TASK / "observed_plan_v1.json").read_text())
+                                  if arm == "nool_workspace_tasks_aram" else None),
                "tasks_accepted": sum(accepted.values()),
                "repository_test_health": tests, "held_out_contract_probe": probe,
                "workspace_health": all(x["passed"] for x in tests.values()),

@@ -24,16 +24,19 @@ class WorkspaceRunTests(unittest.TestCase):
             accepted, tests, probe = workspace_run.score(root, corpus)
             self.assertFalse(any(accepted.values()))
             self.assertTrue(all(value["passed"] for value in tests.values()))
-            self.assertFalse(probe["passed"])
+            # The starter is internally consistent on v1; task acceptance,
+            # not this drift probe alone, distinguishes the completed v2 migration.
+            self.assertTrue(probe["passed"])
 
     def test_prompts_preserve_arm_information_boundary(self):
         ticket = json.loads(workspace_run.CORPUS_PATH.read_text())["tickets"][0]
         thin = workspace_run.prompt_for("git_home_repo", ticket)
         sdd = workspace_run.prompt_for("git_structured_sdd", ticket)
-        nool = workspace_run.prompt_for("nool_workspace_tasks_aram", ticket)
+        nool = workspace_run.prompt_for("nool_workspace_tasks_aram", ticket, "abc123")
         self.assertNotIn("Allowed footprint", thin)
         self.assertIn("Allowed footprint", sdd)
         self.assertIn("Nool-governed", nool)
+        self.assertIn("--task abc123", nool)
 
 
 if __name__ == "__main__":

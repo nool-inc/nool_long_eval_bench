@@ -1,0 +1,89 @@
+{
+  "protocol_id": "sdd-aram-v3-bedrock-qwen3-coder-next-confirmatory",
+  "status": "frozen",
+  "frozen_utc": "2026-11-29T00:00:00+01:00",
+  "purpose": "Confirmatory paired comparison of static SDD, conventional dependency-aware SDD, Nool coordination, and Nool semantic task planning using one OpenCode/Qwen agent runtime on AWS Bedrock.",
+  "primary_unit": "run",
+  "minimum_repetitions_per_arm_cell": 8,
+  "model_contract": {
+    "cli": "opencode 1.4.7",
+    "provider": "aws-bedrock",
+    "requested_model": "amazon-bedrock/qwen.qwen3-coder-next",
+    "execution": "opencode run --model amazon-bedrock/qwen.qwen3-coder-next --format json --dir <ticket-worktree>",
+    "container": "docker/bedrock.Dockerfile",
+    "identity_attestation": "OpenCode step event model/provider fields plus exact Bedrock model argument"
+  },
+  "pairing": {
+    "unit": "pair_id",
+    "require_explicit_shuffle_seed": true,
+    "seeds": [7, 19, 31, 43, 59, 71, 83, 97],
+    "arm_orders": [
+      ["git_sdd", "git_speckit", "nool_sdd_aram", "nool_tasks_sdd_aram"],
+      ["git_speckit", "nool_sdd_aram", "nool_tasks_sdd_aram", "git_sdd"],
+      ["nool_sdd_aram", "nool_tasks_sdd_aram", "git_sdd", "git_speckit"],
+      ["nool_tasks_sdd_aram", "git_sdd", "git_speckit", "nool_sdd_aram"]
+    ],
+    "same_within_pair": ["repository", "language", "corpus", "n_workers", "model", "harness", "ticket_tier", "footprint_source", "footprint_noise", "shuffle_seed", "ticket_order"]
+  },
+  "primary_estimands": {
+    "owned_acceptance_rate": "Mean per-run share of tickets whose own landed commit passes its hidden acceptance test.",
+    "workflow_throughput_owned_per_min": "Owned accepted changes per minute including setup and execution.",
+    "published_price_equivalent_per_owned_acceptance": "Exploratory bounded API list-price equivalent divided by owned accepted changes; not provider-billed cost."
+  },
+  "primary_comparisons": [["git_speckit", "nool_tasks_sdd_aram"]],
+  "secondary_comparisons": [["git_sdd", "git_speckit"], ["nool_sdd_aram", "nool_tasks_sdd_aram"], ["git_sdd", "nool_sdd_aram"]],
+  "factorial_cells": {
+    "git_sdd": {"sdd": true, "nool": false, "aram": false, "nool_tasks": false, "runner_arm": "git_sdd"},
+    "git_speckit": {"sdd": true, "nool": false, "aram": false, "nool_tasks": false, "structured_dependency_dag": true, "runner_arm": "git_speckit"},
+    "nool_sdd_aram": {"sdd": true, "nool": true, "aram": true, "nool_tasks": false, "runner_arm": "nool_sdd_aram"},
+    "nool_tasks_sdd_aram": {"sdd": true, "nool": true, "aram": true, "nool_tasks": true, "semantic_plan": true, "agent_runtime": "opencode", "runner_arm": "nool_tasks_sdd_aram"}
+  },
+  "published_token_price_estimator": {
+    "source": "https://aws.amazon.com/bedrock/pricing/",
+    "rates_as_of": "2026-11-29",
+    "units": "USD per 1M tokens",
+    "rates": {"input": 0.50, "output": 1.20},
+    "rule": "Use OpenCode's Bedrock-reported cost when present; independently reproduce the US East on-demand list-price equivalent from recorded input and output tokens.",
+    "billing_disclaimer": "Pricing is AWS Bedrock US East on-demand list pricing; credits and negotiated discounts are not treated as lower model cost."
+  },
+  "required_corpus_fields": ["corpus", "language", "repository", "source_kind", "footprint_source", "commands", "tickets"],
+  "required_commands": ["build", "test", "accept"],
+  "required_metrics": ["acceptance", "acceptance_conditional", "owned_acceptance", "throughput_accepted_per_min", "throughput_owned_per_min", "workflow_throughput_owned_per_min", "wall_ms", "workflow_wall_ms", "cost_usd", "cost_per_owned_acceptance_usd", "final_health", "integration", "methodology", "governance_setup", "task_ledger_metrics", "dependency_metrics", "policy_metrics", "pair_id", "ticket_order"],
+  "required_controls": {
+    "dependency_dag": true,
+    "three_module_dependency_chain": true,
+    "conflicting_task_footprints": true,
+    "gold_empty_and_predecessor_validation": true,
+    "disjoint_dependency_scopes": true,
+    "exact_conflict_oracle": true,
+    "same_dependency_dag_within_pair": true,
+    "scripted_runs_are_smoke_only": true
+  },
+  "stopping_rules": {
+    "launch_only_with_confirmed_provider_budget_usd": 500,
+    "confirmatory_batch_budget_cap_usd": 450,
+    "smoke_budget_cap_usd": 10,
+    "halt_on_rate_limit_auth_or_model_error": true,
+    "halt_on_model_identity_mismatch": true,
+    "record_every_attempt": true,
+    "no_outcome_based_reruns": true,
+    "infrastructure_retry_requires_invalidating_the_entire_pair": true
+  },
+  "analysis_rules": {
+    "never_treat_tickets_as_independent_replicates": true,
+    "exclude_scripted_adapter_from_evidence": true,
+    "exclude_all_v1_v2_and_pilot_runs": true,
+    "report_all_attempted_runs": true,
+    "require_explicit_shuffle_seed": true,
+    "require_pair_id_match_for_primary_comparisons": true,
+    "report_paired_effect_and_95pct_interval": true,
+    "published_price_estimate_is_exploratory_not_reconciled_cost": true,
+    "stratify_by": ["repository", "language", "corpus", "n_workers", "model", "harness", "ticket_tier", "footprint_source", "footprint_noise"]
+  },
+  "notes": [
+    "Runs created before this file and hash were frozen, including the 2026-11-29 three-arm pilot and interrupted fourth attempt, are excluded.",
+    "The primary comparison holds the authored dependency DAG and OpenCode/Qwen agent runtime constant: Git uses dependency scheduling and a gated queue while Nool imports the same SDD into tasks, computes semantic waves, enforces ARAM and lands changes.",
+    "Nool's native code agent is alpha and is excluded from this protocol; no native-agent smoke result is confirmatory evidence.",
+    "Eight paired runs are required before confirmatory inference; interim outcomes must not change the protocol or stopping rule."
+  ]
+}

@@ -1,7 +1,7 @@
 commit_policy_hash: 2e8b563ff1a0f6d478257fc6a82b13ac853a3787b40d0cc00df2893e7522a5c1
 commit_policy_version: 1
 commit_template_hash: 686bd6f6d3f60a9716f8ca85195b61c4852e2e6d8a91cf7a01fc867d6252a9af
-intent: Freeze workspace benchmark and supply observed semantic plan
-knot_id: d1c44d0c7fb59588f658b52001d5c79b23a518329dc813e97224fd9528534d02
-solidified_at: 1795917701163
+intent: Test observed-plan requirement after protocol freeze
+knot_id: fd6bc616c050f84f63e916763561438af8bf9bf3c9de2bbc9c4f65769968cc94
+solidified_at: 1795917739192
 thread: main

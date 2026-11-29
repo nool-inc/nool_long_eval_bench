@@ -27,11 +27,9 @@ class WorkspacePreflightTests(unittest.TestCase):
                  ["w105", "w106"]]
         validate(observed_plan=self.plan(waves, 2))
 
-    def test_draft_protocol_refuses_paid_execution(self):
-        waves = [["w101"], ["w102"], ["w103", "w104"],
-                 ["w105", "w106"]]
+    def test_paid_execution_requires_observed_plan(self):
         with self.assertRaises(SystemExit):
-            validate(observed_plan=self.plan(waves, 2), paid=True)
+            validate(paid=True)
 
 
 if __name__ == "__main__":

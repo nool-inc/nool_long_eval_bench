@@ -5,7 +5,8 @@
   "amended_before_outcomes_at": "2026-11-29T03:00:00+01:00",
   "amendment_reason": "Add execution semantics omitted from the initial freeze; no workspace outcome had been collected.",
   "observed_plan": "tasks/workspace_service/observed_plan_v1.json",
-  "observed_plan_sha256": "709bdac48e01a5b1c1fd2343657866123d2669da7a123be19f1eca0134a58638",
+  "observed_plan_sha256": "be2993f7aec2e9f1e37ab2ad3178972d58b58e8c7bd62805e723f721d525c5b8",
+  "notice_metric_definition": "Existing notice metrics count breaking notices only; contract-notice inventory is retained separately.",
   "primary_unit": "workspace_run",
   "minimum_repetitions_per_arm_cell": 8,
   "execution": {

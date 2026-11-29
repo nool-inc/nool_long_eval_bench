@@ -65,6 +65,8 @@ def main():
         raise RuntimeError(f"workspace edges differ: {actual_edges}")
     if manifest["workspace"]["notices"].get("enabled") is not True:
         raise RuntimeError("workspace notices must be enabled")
+    if manifest["workspace"]["notices"].get("mode") != "gate":
+        raise RuntimeError("workspace notices must use gate mode")
     with tempfile.TemporaryDirectory(prefix="nool_workspace_fixture_") as tmp:
         workspace = Path(tmp) / "acme"
         shutil.copytree(STARTER, workspace)

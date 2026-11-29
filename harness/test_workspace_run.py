@@ -68,6 +68,22 @@ class WorkspaceRunTests(unittest.TestCase):
         self.assertTrue(workspace_run.infrastructure_ok({"a": timeout}, 1))
         self.assertFalse(workspace_run.infrastructure_ok({"a": failure}, 1))
 
+    def test_corpus_requires_both_notice_severities(self):
+        corpus = json.loads(workspace_run.CORPUS_PATH.read_text())
+        self.assertEqual(corpus["evidence_contract"]["expected_notice_counts"],
+                         {"contract": 2, "breaking": 2})
+
+    def test_answered_breaking_notices_reconcile(self):
+        items = [
+            {"notice": {"severity": "contract"}, "replies": []},
+            {"notice": {"severity": "breaking"},
+             "replies": [{"verdict": "done"}]},
+        ]
+        result = workspace_run.summarize_notice_items(
+            items, [{"severity": "contract"}, {"severity": "breaking"}], 1)
+        self.assertEqual((result["delivered"], result["processed"],
+                          result["replies_done"]), (1, 1, 1))
+
 
 if __name__ == "__main__":
     unittest.main()

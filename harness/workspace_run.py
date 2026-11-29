@@ -90,6 +90,27 @@ def init_git(repo):
         raise RuntimeError(p.stderr)
 
 
+def create_task(repo, ticket, task_ids, corpus):
+    cmd = ["nool", "task", "create", "--name", ticket["title"],
+           "--desc", ticket["spec"], "--acceptance", ticket["spec"],
+           "--scope", ",".join(ticket["footprint"]),
+           "--thread", "workspace-contract-v1", "--solidify", "--json"]
+    for predecessor in ticket["depends_on"]:
+        predecessor_ticket = next(x for x in corpus["tickets"]
+                                  if x["id"] == predecessor)
+        if (predecessor in task_ids
+                and predecessor_ticket["repository"] == ticket["repository"]):
+            cmd += ["--depends-on", task_ids[predecessor]]
+    created = sh(cmd, repo)
+    if created.returncode:
+        raise RuntimeError(f"task creation failed: {created.stdout}\n{created.stderr}")
+    payload = json.loads(created.stdout[created.stdout.index("{"):])
+    task_id = payload.get("id") or payload.get("task_id")
+    if not task_id:
+        raise RuntimeError(f"task creation omitted id: {created.stdout}")
+    task_ids[ticket["id"]] = task_id
+
+
 def setup_workspace(arm):
     root = Path(tempfile.mkdtemp(prefix=f"workspace_{arm}_"))
     ws = root / "workspace"
@@ -117,30 +138,21 @@ def setup_workspace(arm):
                 raise RuntimeError(f"thread creation failed: {p.stdout}\n{p.stderr}")
             local = [t for t in corpus["tickets"] if t["repository"] == name]
             for ticket in local:
-                cmd = ["nool", "task", "create", "--name", ticket["title"],
-                       "--desc", ticket["spec"], "--acceptance", ticket["spec"],
-                       "--scope", ",".join(ticket["footprint"]),
-                       "--thread", "workspace-contract-v1", "--solidify", "--json"]
-                for predecessor in ticket["depends_on"]:
-                    predecessor_ticket = next(
-                        item for item in corpus["tickets"] if item["id"] == predecessor)
-                    # Nool task dependencies are ledger-local. Cross-repository
-                    # edges are governed by workspace.toml and the frozen global
-                    # semantic plan, not by an invalid foreign task reference.
-                    if (predecessor in task_ids
-                            and predecessor_ticket["repository"] == name):
-                        cmd += ["--depends-on", task_ids[predecessor]]
-                created = sh(cmd, repo)
-                if created.returncode:
-                    raise RuntimeError(f"task creation failed: {created.stdout}\n{created.stderr}")
-                payload = json.loads(created.stdout[created.stdout.index("{"):])
-                task_ids[ticket["id"]] = payload.get("id") or payload.get("task_id")
-                if not task_ids[ticket["id"]]:
-                    raise RuntimeError(f"task creation omitted id: {created.stdout}")
+                if ticket["id"] in ("w101", "w102"):
+                    create_task(repo, ticket, task_ids, corpus)
+            if name == "billing-api":
+                marker = repo / ".benchmark-contract-baseline"
+                marker.write_text("v1\n")
+                base = sh(["nool", "propose", "--path", marker.name,
+                           "--intent", "Record contract baseline",
+                           "--why", "prime workspace notice comparison",
+                           "--solidify", "--compact"], repo, timeout=600)
+                if base.returncode:
+                    raise RuntimeError(f"baseline landing failed: {base.stdout}\n{base.stderr}")
     return root, ws, corpus, task_ids
 
 
-def prompt_for(arm, ticket, nool_task_id=None):
+def prompt_for(arm, ticket, nool_task_id=None, notice_id=None):
     common = (f"Implement this ticket in the current repository. Title: {ticket['title']}. "
               f"Requirement: {ticket['spec']} Run the repository tests. ")
     if arm == "git_home_repo":
@@ -149,15 +161,20 @@ def prompt_for(arm, ticket, nool_task_id=None):
                   f"{ticket['depends_on']}. Allowed footprint: {ticket['footprint']}. ")
     if arm == "git_structured_sdd":
         return structured + "Do not edit outside the footprint. Commit only your changes with git."
-    return (structured + f"This is Nool task {nool_task_id}. "
+    notice = (f"First run `nool notice show {notice_id}` and use that notice as context. "
+              if notice_id else "")
+    reply = (f"After landing, run `nool notice reply {notice_id} --verdict done` "
+             "with a reason naming the landed change. " if notice_id else "")
+    return (structured + notice + f"This is Nool task {nool_task_id}. "
             "This is a Nool-governed repository. Do not use git to write history. "
             f"Pick and start task {nool_task_id}, then land only the declared footprint with "
             f"`nool propose --path <file> --task {nool_task_id} --intent \"<ticket title>\" "
             "--why \"satisfy the frozen workspace task\" --solidify`. Finish the task "
-            "through the landed knot and attach the test result." )
+            "through the landed knot and attach the test result. " + reply)
 
 
-def run_ticket(arm, ws, corpus, ticket, model, run_id, timeout, task_ids):
+def run_ticket(arm, ws, corpus, ticket, model, run_id, timeout, task_ids,
+               notice_ids):
     repo = ws / corpus["repositories"][ticket["repository"]]
     transcript = RESULTS / "transcripts" / f"{run_id}_{ticket['id']}.jsonl"
     transcript.parent.mkdir(parents=True, exist_ok=True)
@@ -167,7 +184,8 @@ def run_ticket(arm, ws, corpus, ticket, model, run_id, timeout, task_ids):
     with tempfile.TemporaryDirectory(prefix=f"opencode_{run_id}_{ticket['id']}_") as data_home:
         worker_env = dict(os.environ, XDG_DATA_HOME=data_home)
         result = adapter.run(
-            repo, prompt_for(arm, ticket, task_ids.get(ticket["id"])),
+            repo, prompt_for(arm, ticket, task_ids.get(ticket["id"]),
+                             notice_ids.get(ticket["id"])),
             model, 40, timeout, transcript, worker_env)
     if result.get("model_reported") is None and not result.get("is_error"):
         result["model_reported"] = model
@@ -205,25 +223,54 @@ def score(ws, corpus):
                              "output": (probe.stdout + probe.stderr)[-1500:]}
 
 
-def notice_metrics(ws, corpus, arm):
+def prepare_notice_tasks(ws, corpus, task_ids):
+    mapping = {"checkout-web": ("w103", "w105"),
+               "usage-reports": ("w104", "w106")}
+    notice_ids, processed = {}, []
+    by_id = {ticket["id"]: ticket for ticket in corpus["tickets"]}
+    for name, (migration, test_task) in mapping.items():
+        repo = ws / corpus["repositories"][name]
+        result = sh(["nool", "notice", "process", "--json"], repo)
+        if result.returncode:
+            raise RuntimeError(f"notice process failed: {result.stdout}\n{result.stderr}")
+        items = json.loads(result.stdout)
+        processed.extend(items)
+        breaking = [item for item in items if item.get("severity") == "breaking"]
+        if len(breaking) != 1:
+            raise RuntimeError(f"expected one breaking notice for {name}: {items}")
+        task_ids[migration] = breaking[0]["task_id"]
+        notice_ids[migration] = breaking[0]["id"]
+        create_task(repo, by_id[test_task], task_ids, corpus)
+    return notice_ids, processed
+
+
+def summarize_notice_items(items, processed, expected):
+    breaking = [item for item in items
+                if item.get("notice", {}).get("severity") == "breaking"]
+    replies = sum(reply.get("verdict") == "done" for item in breaking
+                  for reply in item.get("replies", []))
+    return {"expected": expected, "delivered": len(breaking),
+            "processed": sum(x.get("severity") == "breaking" for x in processed),
+            "replies_done": replies, "all": items, "applicable": True}
+
+
+def notice_metrics(ws, corpus, arm, processed):
     expected = corpus["evidence_contract"]["expected_notice_recipients"]
     if arm != "nool_workspace_tasks_aram":
         return {"expected": len(expected), "delivered": None,
-                "processed": None, "replies_done": None, "applicable": False}
-    delivered = processed = replies = 0
+                "processed": None, "replies_done": None, "all": None,
+                "applicable": False}
+    all_items = []
     for name in expected:
         repo = ws / corpus["repositories"][name]
-        p = sh(["nool", "notice", "list", "--json"], repo)
+        p = sh(["nool", "notice", "list", "--all", "--json"], repo)
         if p.returncode == 0:
             try:
                 items = json.loads(p.stdout)
             except json.JSONDecodeError:
                 items = []
-            delivered += len(items) if isinstance(items, list) else 0
-            processed += sum(bool(x.get("processed")) for x in items if isinstance(x, dict))
-            replies += sum(x.get("reply") == "done" for x in items if isinstance(x, dict))
-    return {"expected": len(expected), "delivered": delivered,
-            "processed": processed, "replies_done": replies, "applicable": True}
+            all_items.extend(items)
+    return summarize_notice_items(all_items, processed, len(expected))
 
 
 def run_arm(arm, model, seed, rep, timeout):
@@ -231,6 +278,7 @@ def run_arm(arm, model, seed, rep, timeout):
     run_id = f"workspace_{rep}_{arm}_{uuid.uuid4().hex[:8]}"
     root, ws, corpus, task_ids = setup_workspace(arm)
     agents = {}
+    notice_ids, processed_notices = {}, []
     started = time.monotonic()
     attempt_path = RESULTS / "attempts.jsonl"
     proto = {"path": str(PROTOCOL_PATH.relative_to(REPO)),
@@ -243,14 +291,18 @@ def run_arm(arm, model, seed, rep, timeout):
     try:
         by_id = {t["id"]: t for t in corpus["tickets"]}
         for wave in corpus["expected_parallel_waves"]:
+            if arm == "nool_workspace_tasks_aram" and wave == ["w103", "w104"]:
+                notice_ids, processed_notices = prepare_notice_tasks(
+                    ws, corpus, task_ids)
             with ThreadPoolExecutor(max_workers=protocol["execution"]["workers"]) as pool:
                 futures = [pool.submit(run_ticket, arm, ws, corpus, by_id[tid],
-                                       model, run_id, timeout, task_ids) for tid in wave]
+                                       model, run_id, timeout, task_ids,
+                                       notice_ids) for tid in wave]
                 for future in futures:
                     tid, result = future.result()
                     agents[tid] = result
         accepted, tests, probe = score(ws, corpus)
-        notices = notice_metrics(ws, corpus, arm)
+        notices = notice_metrics(ws, corpus, arm, processed_notices)
         costs = [a.get("cost_usd") for a in agents.values()]
         rec = {"evidence_schema": "workspace-run/v1", "run_id": run_id,
                "rep": rep, "seed": seed, "arm": arm, "harness": "opencode",
@@ -273,6 +325,7 @@ def run_arm(arm, model, seed, rep, timeout):
                "notices_delivered": notices["delivered"],
                "notices_processed": notices["processed"],
                "replies_done": notices["replies_done"],
+               "notice_inventory": notices["all"],
                "unresolved_contract_drift": 0 if probe["passed"] else 1,
                "observed_parallel_width": max(map(len, corpus["expected_parallel_waves"])),
                "execution_ok": agents_executed_ok(agents, len(corpus["tickets"])),

@@ -28,6 +28,7 @@
     "expected_notice_recipients": ["checkout-web", "usage-reports"],
     "notice_processing_tasks": {"checkout-web": "w103", "usage-reports": "w104"},
     "required_reply_verdict": "done",
+    "expected_notice_counts": {"contract": 2, "breaking": 2},
     "held_out_probe": "acceptance/contract_probe.mjs"
   },
   "tickets": [

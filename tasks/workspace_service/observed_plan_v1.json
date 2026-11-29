@@ -4,9 +4,9 @@
   "nool_version": "8.0.2",
   "command": "nool fleet plan --thread workspace-contract-v1 --semantic --width 2 --json",
   "inputs_sha256": {
-    "tickets_workspace_v1.json": "7cbfcfffb13f776a4895d9b1e054130476665dcff4aaa9a47b3da0c7aa53f510",
+    "tickets_workspace_v1.json": "0880b296167011f881293705efef8d04a8601c994570ff78850a4e677940b15a",
     "nool_governed.toml": "67c7ed6937ae0920048ae89a827b06567171f865d25fb7eea6e5265e26d113ac",
-    "workspace.toml": "29770c62175c91e2cbdc40726278ceee51430fa7aee06f8e658e43432d285e5e"
+    "workspace.toml": "e21b0f0135791557a5a634d4e8a7b0f2b8fe480161346d1a173dbecbfee34f5e"
   },
   "task_id_map": {
     "w101": "5b8ca16b1a53ed20d11d46650b4ac586692662bcd1a61e7cafdd11f3e1a104c8",

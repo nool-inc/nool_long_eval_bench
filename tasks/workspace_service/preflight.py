@@ -56,6 +56,8 @@ def validate(*, observed_plan=None, paid=False):
         errors.append(f"workspace contract edges differ: {sorted(actual_edges)}")
     if manifest.get("notices", {}).get("enabled") is not True:
         errors.append("workspace notices are disabled")
+    if manifest.get("notices", {}).get("mode") != "gate":
+        errors.append("workspace notices must use gate mode")
 
     for section, key, expected in (
         ("analysis", "ast_enabled", True),
@@ -85,7 +87,11 @@ def validate(*, observed_plan=None, paid=False):
             errors.append("workspace protocol hash does not match its pin")
 
     if observed_plan is not None:
-        plan = load(observed_plan)
+        observed_path = Path(observed_plan)
+        if hashlib.sha256(observed_path.read_bytes()).hexdigest() != protocol.get(
+                "observed_plan_sha256"):
+            errors.append("observed plan hash does not match the frozen protocol")
+        plan = load(observed_path)
         waves = plan.get("waves") or []
         observed_ids = [item for wave in waves for item in wave]
         if set(observed_ids) != set(by_id) or len(observed_ids) != len(by_id):

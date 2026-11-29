@@ -1,4 +1,7 @@
 export async function chargeCart(billingUrl, fetchImpl = fetch) {
-  const response = await fetchImpl(`${billingUrl}/v1/charges`, {method: "POST"});
+  const billing = {
+    post: (path) => fetchImpl(`${billingUrl}${path}`, {method: "POST"}),
+  };
+  const response = await billing.post("/v1/charges");
   return response.json();
 }

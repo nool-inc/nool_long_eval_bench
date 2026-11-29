@@ -1,7 +1,7 @@
 commit_policy_hash: 2e8b563ff1a0f6d478257fc6a82b13ac853a3787b40d0cc00df2893e7522a5c1
 commit_policy_version: 1
 commit_template_hash: 686bd6f6d3f60a9716f8ca85195b61c4852e2e6d8a91cf7a01fc867d6252a9af
-intent: Enable workspace notice gate mode
-knot_id: a673a99e5f803f4401ed231a4f3aa9c5cf43cd1c362baa050e3f5da90cdaa819
-solidified_at: 1795968295290
+intent: Execute the Nool notice lifecycle
+knot_id: 336dcc7a68838f8ea2be72b158383ffaca009dbc5e895b5c94b4e06ef007acc1
+solidified_at: 1795969166505
 thread: main

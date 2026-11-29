@@ -23,9 +23,7 @@ class WorkspacePreflightTests(unittest.TestCase):
             validate(observed_plan=self.plan(singleton, 1))
 
     def test_expected_parallel_plan_passes(self):
-        waves = [["w101"], ["w102"], ["w103", "w104"],
-                 ["w105", "w106"]]
-        validate(observed_plan=self.plan(waves, 2))
+        validate(observed_plan=Path(__file__).with_name("observed_plan_v1.json"))
 
     def test_paid_execution_requires_observed_plan(self):
         with self.assertRaises(SystemExit):

@@ -300,9 +300,17 @@ python3 tasks/workspace_service/validate.py
 The fixture validator initializes every child repository, runs every test
 suite, validates the repository playbook, runs a held-out caller/provider
 contract probe, and requires `nool workspace doctor --json` to report a healthy
-three-project topology. `preflight.py --paid` additionally refuses a draft or
-un-pinned protocol and any observed semantic plan whose width is one. This is
-setup validation, not buyer evidence. Serious
+three-project topology. The frozen protocol pins the real Nool 8.0.2 semantic
+plan in `observed_plan_v1.json`: four dependency waves with widths 1, 1, 2,
+and 2. Paid admission verifies that plan's command, Nool task IDs, corpus,
+governance and workspace hashes as well as the protocol pin:
+
+```bash
+python3 tasks/workspace_service/preflight.py --paid \
+  --observed-plan tasks/workspace_service/observed_plan_v1.json
+```
+
+This is setup validation, not buyer evidence. Serious
 buyer data collection additionally requires a frozen cross-repository runner,
 held-out end-to-end contract checks, matched Git/home-repo controls, complete
 notice and reply accounting, invalid-pair rules for provider failures, and

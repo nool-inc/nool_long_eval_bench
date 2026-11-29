@@ -1,7 +1,7 @@
 commit_policy_hash: 2e8b563ff1a0f6d478257fc6a82b13ac853a3787b40d0cc00df2893e7522a5c1
 commit_policy_version: 1
 commit_template_hash: 686bd6f6d3f60a9716f8ca85195b61c4852e2e6d8a91cf7a01fc867d6252a9af
-intent: Constrain OpenCode installer behavior under mutation
-knot_id: ebf8b9cb6c0a84786eb2ecb6967bef531057051ea4061a8775d5ea34a0a5c416
-solidified_at: 1795917379285
+intent: Freeze workspace benchmark and supply observed semantic plan
+knot_id: d1c44d0c7fb59588f658b52001d5c79b23a518329dc813e97224fd9528534d02
+solidified_at: 1795917701163
 thread: main

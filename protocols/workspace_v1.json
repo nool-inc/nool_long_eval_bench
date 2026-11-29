@@ -1,6 +1,9 @@
 {
   "protocol_id": "workspace-contract-v1-pre-registration",
-  "status": "draft",
+  "status": "frozen",
+  "frozen_at": "2026-11-29T00:00:00+01:00",
+  "observed_plan": "tasks/workspace_service/observed_plan_v1.json",
+  "observed_plan_sha256": "709bdac48e01a5b1c1fd2343657866123d2669da7a123be19f1eca0134a58638",
   "primary_unit": "workspace_run",
   "minimum_repetitions_per_arm_cell": 8,
   "arms": ["git_home_repo", "git_structured_sdd", "nool_workspace_tasks_aram"],

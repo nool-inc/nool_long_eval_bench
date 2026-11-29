@@ -2,10 +2,30 @@
   "protocol_id": "workspace-contract-v1-pre-registration",
   "status": "frozen",
   "frozen_at": "2026-11-29T00:00:00+01:00",
+  "amended_before_outcomes_at": "2026-11-29T03:00:00+01:00",
+  "amendment_reason": "Add execution semantics omitted from the initial freeze; no workspace outcome had been collected.",
   "observed_plan": "tasks/workspace_service/observed_plan_v1.json",
   "observed_plan_sha256": "709bdac48e01a5b1c1fd2343657866123d2669da7a123be19f1eca0134a58638",
   "primary_unit": "workspace_run",
   "minimum_repetitions_per_arm_cell": 8,
+  "execution": {
+    "harness": "opencode",
+    "requested_model": "amazon-bedrock/qwen.qwen3-coder-next",
+    "seeds": [101, 211, 307, 401, 503, 601, 701, 809],
+    "arm_orders": [
+      ["git_home_repo", "git_structured_sdd", "nool_workspace_tasks_aram"],
+      ["nool_workspace_tasks_aram", "git_home_repo", "git_structured_sdd"],
+      ["git_structured_sdd", "nool_workspace_tasks_aram", "git_home_repo"]
+    ],
+    "workers": 2,
+    "agent_timeout_seconds": 600,
+    "batch_budget_usd": 500,
+    "schedule": "rep-major; dependency waves fixed; tasks within a parallel wave start concurrently",
+    "git_home_repo_information": "ticket title and prose spec only; dependency waves are supplied by the harness",
+    "git_structured_sdd_information": "ticket id, title, prose spec, dependencies, repository and declared footprint",
+    "nool_workspace_information": "the same structured task fields plus Nool task ledger, observed semantic fleet plan and active governed profile",
+    "outcome_independent_retry": "retry a complete three-arm block only for auth, rate-limit, provider transport, container or harness failure"
+  },
   "arms": ["git_home_repo", "git_structured_sdd", "nool_workspace_tasks_aram"],
   "primary_comparisons": [
     ["git_home_repo", "nool_workspace_tasks_aram"],

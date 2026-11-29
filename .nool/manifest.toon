@@ -1,7 +1,7 @@
 commit_policy_hash: 2e8b563ff1a0f6d478257fc6a82b13ac853a3787b40d0cc00df2893e7522a5c1
 commit_policy_version: 1
 commit_template_hash: 686bd6f6d3f60a9716f8ca85195b61c4852e2e6d8a91cf7a01fc867d6252a9af
-intent: Make benchmark documentation readable for human reviewers
-knot_id: f8121ef8a9011c525dcdcab24fc46a2686af4e547165a1d53292e655965ee3cb
-solidified_at: 1795917844930
+intent: Freeze workspace execution schedule
+knot_id: d50a4cdf177493818cf458f357ee68380ef953d7ef568f9b0434ddb9e3992dd9
+solidified_at: 1795918254082
 thread: main

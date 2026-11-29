@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Execute one arm of the frozen cross-repository workspace protocol."""
+
+from __future__ import annotations
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import uuid
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+sys.path.insert(0, str(HERE))
+from adapters import opencode as adapter  # noqa: E402
+from attempt_ledger import attempt_finished, attempt_started  # noqa: E402
+from provenance import file_sha256, host_provenance, tree_sha256  # noqa: E402
+
+# The shared adapter's original studies intentionally expose only Go tools.
+# Extend the in-process permission surface for this Node corpus without
+# changing those studies' adapter contract.
+adapter.ALLOWED_BASH = [*adapter.ALLOWED_BASH, "npm test *", "npm run *", "node *"]
+
+TASK = REPO / "tasks" / "workspace_service"
+CORPUS_PATH = TASK / "tickets_workspace_v1.json"
+PROTOCOL_PATH = REPO / "protocols" / "workspace_v1.json"
+RESULTS = REPO / "results" / "workspace_v1"
+
+
+def sh(cmd, cwd, timeout=180):
+    return subprocess.run(cmd, cwd=cwd, text=True, capture_output=True,
+                          timeout=timeout)
+
+
+def init_git(repo):
+    sh(["git", "init", "-q", "-b", "main"], repo)
+    sh(["git", "config", "user.name", "Workspace Benchmark"], repo)
+    sh(["git", "config", "user.email", "benchmark@nool.dev"], repo)
+    sh(["git", "add", "."], repo)
+    p = sh(["git", "commit", "-qm", "starter"], repo)
+    if p.returncode:
+        raise RuntimeError(p.stderr)
+
+
+def setup_workspace(arm):
+    root = Path(tempfile.mkdtemp(prefix=f"workspace_{arm}_"))
+    ws = root / "workspace"
+    shutil.copytree(TASK / "starter", ws)
+    corpus = json.loads(CORPUS_PATH.read_text())
+    for rel in corpus["repositories"].values():
+        repo = ws / rel
+        init_git(repo)
+        if arm == "nool_workspace_tasks_aram":
+            p = sh(["nool", "init"], repo, timeout=600)
+            if p.returncode:
+                raise RuntimeError(f"nool init failed: {p.stdout}\n{p.stderr}")
+            shutil.copy2(REPO / "harness" / "governance" / "nool_governed.toml",
+                         repo / "nool.toml")
+            p = sh(["nool", "propose", "--path", "nool.toml", "--kind", "config",
+                    "--intent", "Install frozen workspace governance",
+                    "--justification", "Match the preregistered Nool treatment",
+                    "--solidify", "--compact"], repo, timeout=600)
+            if p.returncode:
+                raise RuntimeError(f"governance install failed: {p.stdout}\n{p.stderr}")
+    return root, ws, corpus
+
+
+def prompt_for(arm, ticket):
+    common = (f"Implement this ticket in the current repository. Title: {ticket['title']}. "
+              f"Requirement: {ticket['spec']} Run the repository tests. ")
+    if arm == "git_home_repo":
+        return common + "Commit only your changes with git."
+    structured = (common + f"Ticket: {ticket['id']}. Dependencies: "
+                  f"{ticket['depends_on']}. Allowed footprint: {ticket['footprint']}. ")
+    if arm == "git_structured_sdd":
+        return structured + "Do not edit outside the footprint. Commit only your changes with git."
+    return (structured + "This is a Nool-governed repository. Do not use git to write history. "
+            "Land only the declared footprint with `nool propose --path <file> --intent "
+            "\"<ticket title>\" --why \"satisfy the frozen workspace task\" --solidify`." )
+
+
+def run_ticket(arm, ws, corpus, ticket, model, run_id, timeout):
+    repo = ws / corpus["repositories"][ticket["repository"]]
+    transcript = RESULTS / "transcripts" / f"{run_id}_{ticket['id']}.jsonl"
+    transcript.parent.mkdir(parents=True, exist_ok=True)
+    result = adapter.run(repo, prompt_for(arm, ticket), model, 40, timeout,
+                         transcript, os.environ.copy())
+    result["transcript"] = str(transcript.relative_to(REPO))
+    result["transcript_sha256"] = file_sha256(transcript)
+    result["ticket"] = ticket["id"]
+    result["repository"] = ticket["repository"]
+    return ticket["id"], result
+
+
+def score(ws, corpus):
+    repos = {name: ws / rel for name, rel in corpus["repositories"].items()}
+    tests = {}
+    for name, repo in repos.items():
+        p = sh(corpus["commands"][name]["test"], repo)
+        tests[name] = {"passed": p.returncode == 0,
+                       "output_tail": (p.stdout + p.stderr)[-1500:]}
+    billing = (repos["billing-api"] / "src/routes.js").read_text()
+    checkout = (repos["checkout-web"] / "src/billing.js").read_text()
+    reports = (repos["usage-reports"] / "src/billing.js").read_text()
+    checkout_test = (repos["checkout-web"] / "test/billing.test.js").read_text()
+    reports_test = (repos["usage-reports"] / "test/billing.test.js").read_text()
+    accepted = {
+        "w101": "/v2/charges" in billing,
+        "w102": "/v2/charges" in billing and "/v1/charges" not in billing,
+        "w103": "/v2/charges" in checkout and "/v1/charges" not in checkout,
+        "w104": "/v2/charges" in reports and "/v1/charges" not in reports,
+        "w105": "/v2/charges" in checkout_test,
+        "w106": "/v2/charges" in reports_test,
+    }
+    probe = sh(["node", str(TASK / "acceptance" / "contract_probe.mjs"),
+                str(repos["billing-api"]), str(repos["checkout-web"]),
+                str(repos["usage-reports"])], REPO)
+    return accepted, tests, {"passed": probe.returncode == 0,
+                             "output": (probe.stdout + probe.stderr)[-1500:]}
+
+
+def notice_metrics(ws, corpus, arm):
+    expected = corpus["evidence_contract"]["expected_notice_recipients"]
+    if arm != "nool_workspace_tasks_aram":
+        return {"expected": len(expected), "delivered": None,
+                "processed": None, "replies_done": None, "applicable": False}
+    delivered = processed = replies = 0
+    for name in expected:
+        repo = ws / corpus["repositories"][name]
+        p = sh(["nool", "notice", "list", "--json"], repo)
+        if p.returncode == 0:
+            try:
+                items = json.loads(p.stdout)
+            except json.JSONDecodeError:
+                items = []
+            delivered += len(items) if isinstance(items, list) else 0
+            processed += sum(bool(x.get("processed")) for x in items if isinstance(x, dict))
+            replies += sum(x.get("reply") == "done" for x in items if isinstance(x, dict))
+    return {"expected": len(expected), "delivered": delivered,
+            "processed": processed, "replies_done": replies, "applicable": True}
+
+
+def run_arm(arm, model, seed, rep, timeout):
+    protocol = json.loads(PROTOCOL_PATH.read_text())
+    run_id = f"workspace_{rep}_{arm}_{uuid.uuid4().hex[:8]}"
+    root, ws, corpus = setup_workspace(arm)
+    agents = {}
+    started = time.monotonic()
+    attempt_path = RESULTS / "attempts.jsonl"
+    proto = {"path": str(PROTOCOL_PATH.relative_to(REPO)),
+             "sha256": file_sha256(PROTOCOL_PATH)}
+    attempt_started(attempt_path, {"run_id": run_id, "arm": arm,
+        "harness": "opencode", "model": model, "protocol": proto,
+        "corpus_sha256": file_sha256(CORPUS_PATH),
+        "task_artifacts_sha256": tree_sha256(TASK)})
+    error = None
+    try:
+        by_id = {t["id"]: t for t in corpus["tickets"]}
+        for wave in corpus["expected_parallel_waves"]:
+            with ThreadPoolExecutor(max_workers=protocol["execution"]["workers"]) as pool:
+                futures = [pool.submit(run_ticket, arm, ws, corpus, by_id[tid],
+                                       model, run_id, timeout) for tid in wave]
+                for future in futures:
+                    tid, result = future.result()
+                    agents[tid] = result
+        accepted, tests, probe = score(ws, corpus)
+        notices = notice_metrics(ws, corpus, arm)
+        costs = [a.get("cost_usd") for a in agents.values()]
+        rec = {"evidence_schema": "workspace-run/v1", "run_id": run_id,
+               "rep": rep, "seed": seed, "arm": arm, "harness": "opencode",
+               "model": model, "protocol": proto,
+               "corpus_sha256": file_sha256(CORPUS_PATH),
+               "task_artifacts_sha256": tree_sha256(TASK),
+               "environment": host_provenance(),
+               "started_utc": datetime.now(timezone.utc).isoformat(),
+               "workflow_wall_ms": round((time.monotonic() - started) * 1000, 1),
+               "agents": agents, "cost_usd": (round(sum(costs), 6)
+                    if costs and all(x is not None for x in costs) else None),
+               "tasks_attempted": len(agents), "acceptance": accepted,
+               "tasks_accepted": sum(accepted.values()),
+               "repository_test_health": tests, "held_out_contract_probe": probe,
+               "workspace_health": all(x["passed"] for x in tests.values()),
+               "notices_expected": notices["expected"],
+               "notices_delivered": notices["delivered"],
+               "notices_processed": notices["processed"],
+               "replies_done": notices["replies_done"],
+               "unresolved_contract_drift": 0 if probe["passed"] else 1,
+               "observed_parallel_width": max(map(len, corpus["expected_parallel_waves"])),
+               "execution_ok": len(agents) == len(corpus["tickets"]) and all(
+                    not a.get("is_error") and not a.get("timed_out") for a in agents.values())}
+        RESULTS.mkdir(parents=True, exist_ok=True)
+        with (RESULTS / "runs.jsonl").open("a") as out:
+            out.write(json.dumps(rec, sort_keys=True) + "\n")
+        return rec
+    except Exception as exc:
+        error = type(exc).__name__
+        raise
+    finally:
+        attempt_finished(attempt_path, run_id, error is None, error)
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--arm", required=True)
+    p.add_argument("--model", required=True)
+    p.add_argument("--seed", type=int, required=True)
+    p.add_argument("--rep", type=int, required=True)
+    p.add_argument("--timeout", type=int, default=600)
+    a = p.parse_args()
+    protocol = json.loads(PROTOCOL_PATH.read_text())
+    if a.arm not in protocol["arms"]:
+        p.error("arm is not in the frozen protocol")
+    if a.model != protocol["execution"]["requested_model"]:
+        p.error("model differs from the frozen protocol")
+    rec = run_arm(a.arm, a.model, a.seed, a.rep, a.timeout)
+    print(json.dumps({"run_id": rec["run_id"], "arm": a.arm,
+                      "accepted": rec["tasks_accepted"],
+                      "cost_usd": rec["cost_usd"],
+                      "execution_ok": rec["execution_ok"]}))
+
+
+if __name__ == "__main__":
+    main()

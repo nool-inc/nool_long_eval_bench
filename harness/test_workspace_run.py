@@ -1,0 +1,40 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import workspace_run
+
+
+class WorkspaceRunTests(unittest.TestCase):
+    def test_protocol_has_complete_execution_contract(self):
+        protocol = json.loads(workspace_run.PROTOCOL_PATH.read_text())
+        execution = protocol["execution"]
+        self.assertEqual(len(execution["seeds"]), 8)
+        self.assertEqual(execution["workers"], 2)
+        self.assertEqual(set(protocol["arms"]),
+                         {arm for order in execution["arm_orders"] for arm in order})
+
+    def test_hidden_score_rejects_unchanged_starter(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "workspace"
+            import shutil
+            shutil.copytree(workspace_run.TASK / "starter", root)
+            corpus = json.loads(workspace_run.CORPUS_PATH.read_text())
+            accepted, tests, probe = workspace_run.score(root, corpus)
+            self.assertFalse(any(accepted.values()))
+            self.assertTrue(all(value["passed"] for value in tests.values()))
+            self.assertFalse(probe["passed"])
+
+    def test_prompts_preserve_arm_information_boundary(self):
+        ticket = json.loads(workspace_run.CORPUS_PATH.read_text())["tickets"][0]
+        thin = workspace_run.prompt_for("git_home_repo", ticket)
+        sdd = workspace_run.prompt_for("git_structured_sdd", ticket)
+        nool = workspace_run.prompt_for("nool_workspace_tasks_aram", ticket)
+        self.assertNotIn("Allowed footprint", thin)
+        self.assertIn("Allowed footprint", sdd)
+        self.assertIn("Nool-governed", nool)
+
+
+if __name__ == "__main__":
+    unittest.main()

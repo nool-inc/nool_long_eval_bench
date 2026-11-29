@@ -69,6 +69,11 @@ class WorkspaceRunTests(unittest.TestCase):
         self.assertTrue(workspace_run.infrastructure_ok({"a": timeout}, 1))
         self.assertFalse(workspace_run.infrastructure_ok({"a": failure}, 1))
 
+    def test_cost_requires_nonempty_complete_native_accounting(self):
+        self.assertIsNone(workspace_run.reconciled_cost([]))
+        self.assertIsNone(workspace_run.reconciled_cost([0.25, None]))
+        self.assertEqual(workspace_run.reconciled_cost([0.1, 0.2]), 0.3)
+
     def test_corpus_requires_both_notice_severities(self):
         corpus = json.loads(workspace_run.CORPUS_PATH.read_text())
         self.assertEqual(corpus["evidence_contract"]["expected_notice_counts"],

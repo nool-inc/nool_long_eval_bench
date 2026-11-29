@@ -1,7 +1,7 @@
 commit_policy_hash: 2e8b563ff1a0f6d478257fc6a82b13ac853a3787b40d0cc00df2893e7522a5c1
 commit_policy_version: 1
 commit_template_hash: 686bd6f6d3f60a9716f8ca85195b61c4852e2e6d8a91cf7a01fc867d6252a9af
-intent: Add a longitudinal workspace-evolution benchmark and derived metrics
-knot_id: 4ee7e19257f78b6f51d0e079b1fa355a10a4d5e44a3f8a908837902ff52d57f7
-solidified_at: 1795972069354
+intent: Constrain workspace cost reconciliation
+knot_id: 80d39cca4b7df28a638909405df457a9cf197ed24593fa2b5a4f73471f350960
+solidified_at: 1795972114007
 thread: main

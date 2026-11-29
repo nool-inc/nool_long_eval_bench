@@ -82,6 +82,13 @@ def infrastructure_ok(agents, expected):
         for agent in agents.values())
 
 
+def reconciled_cost(costs):
+    """Return a total only when at least one complete native cost exists."""
+    if not costs or any(cost is None for cost in costs):
+        return None
+    return round(sum(costs), 6)
+
+
 def init_git(repo):
     sh(["git", "init", "-q", "-b", "main"], repo)
     sh(["git", "config", "user.name", "Workspace Benchmark"], repo)
@@ -310,8 +317,7 @@ def run_arm(arm, model, seed, rep, timeout):
         notices = notice_metrics(ws, corpus, arm, processed_notices)
         costs = [a.get("cost_usd") for a in agents.values()]
         workflow_wall_ms = round((time.monotonic() - started) * 1000, 1)
-        total_cost = (round(sum(costs), 6)
-                      if costs and all(x is not None for x in costs) else None)
+        total_cost = reconciled_cost(costs)
         derived = outcome_metrics(corpus["tickets"],
                                   corpus["expected_parallel_waves"], accepted,
                                   agents, workflow_wall_ms, total_cost)

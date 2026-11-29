@@ -41,6 +41,16 @@ class WorkspaceRunTests(unittest.TestCase):
     def test_node_permission_allows_exact_npm_test(self):
         self.assertIn("npm test", workspace_run.adapter.ALLOWED_BASH)
 
+    def test_nonzero_agent_exit_fails_execution(self):
+        agents = {"w101": {"exit_code": 1, "is_error": False,
+                            "timed_out": False}}
+        self.assertFalse(workspace_run.agents_executed_ok(agents, 1))
+
+    def test_successful_agents_reconcile_to_expected_count(self):
+        good = {"exit_code": 0, "is_error": False, "timed_out": False}
+        self.assertTrue(workspace_run.agents_executed_ok({"a": good}, 1))
+        self.assertFalse(workspace_run.agents_executed_ok({"a": good}, 2))
+
 
 if __name__ == "__main__":
     unittest.main()

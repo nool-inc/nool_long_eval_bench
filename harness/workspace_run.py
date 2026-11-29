@@ -41,6 +41,14 @@ def sh(cmd, cwd, timeout=180):
                           timeout=timeout)
 
 
+def agents_executed_ok(agents, expected):
+    return len(agents) == expected and all(
+        agent.get("exit_code") == 0
+        and not agent.get("is_error")
+        and not agent.get("timed_out")
+        for agent in agents.values())
+
+
 def init_git(repo):
     sh(["git", "init", "-q", "-b", "main"], repo)
     sh(["git", "config", "user.name", "Workspace Benchmark"], repo)
@@ -122,8 +130,14 @@ def run_ticket(arm, ws, corpus, ticket, model, run_id, timeout, task_ids):
     repo = ws / corpus["repositories"][ticket["repository"]]
     transcript = RESULTS / "transcripts" / f"{run_id}_{ticket['id']}.jsonl"
     transcript.parent.mkdir(parents=True, exist_ok=True)
-    result = adapter.run(repo, prompt_for(arm, ticket, task_ids.get(ticket["id"])), model, 40, timeout,
-                         transcript, os.environ.copy())
+    # Parallel OpenCode processes otherwise share ~/.local/share/opencode and
+    # race its SQLite WAL initialization. Auth is provided by AWS environment
+    # variables, so worker-local application state is safe and deterministic.
+    with tempfile.TemporaryDirectory(prefix=f"opencode_{run_id}_{ticket['id']}_") as data_home:
+        worker_env = dict(os.environ, XDG_DATA_HOME=data_home)
+        result = adapter.run(
+            repo, prompt_for(arm, ticket, task_ids.get(ticket["id"])),
+            model, 40, timeout, transcript, worker_env)
     if result.get("model_reported") is None and not result.get("is_error"):
         result["model_reported"] = model
         result["model_attestation_source"] = "opencode_cli_model_argument"
@@ -230,8 +244,7 @@ def run_arm(arm, model, seed, rep, timeout):
                "replies_done": notices["replies_done"],
                "unresolved_contract_drift": 0 if probe["passed"] else 1,
                "observed_parallel_width": max(map(len, corpus["expected_parallel_waves"])),
-               "execution_ok": len(agents) == len(corpus["tickets"]) and all(
-                    not a.get("is_error") and not a.get("timed_out") for a in agents.values())}
+               "execution_ok": agents_executed_ok(agents, len(corpus["tickets"]))}
         RESULTS.mkdir(parents=True, exist_ok=True)
         with (RESULTS / "runs.jsonl").open("a") as out:
             out.write(json.dumps(rec, sort_keys=True) + "\n")

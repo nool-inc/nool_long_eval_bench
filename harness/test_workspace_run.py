@@ -41,6 +41,17 @@ class WorkspaceRunTests(unittest.TestCase):
     def test_node_permission_allows_exact_npm_test(self):
         self.assertIn("npm test", workspace_run.adapter.ALLOWED_BASH)
 
+    def test_workspace_permission_config_has_no_catch_all_ask_override(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = workspace_run.workspace_permission_config(tmp)
+            config = json.loads(path.read_text())
+            self.assertNotIn("permissions", config)
+            permission = config["permission"]
+            self.assertEqual(permission["bash"], "allow")
+            self.assertEqual(permission["edit"], "allow")
+            self.assertEqual(permission["webfetch"], "deny")
+            self.assertNotIsInstance(permission["bash"], dict)
+
     def test_nonzero_agent_exit_fails_execution(self):
         agents = {"w101": {"exit_code": 1, "is_error": False,
                             "timed_out": False}}

@@ -30,6 +30,29 @@ from provenance import file_sha256, host_provenance, tree_sha256  # noqa: E402
 adapter.ALLOWED_BASH = [*adapter.ALLOWED_BASH, "npm test", "npm test *",
                         "npm run *", "node *"]
 
+
+def workspace_permission_config(workdir):
+    """Write fail-noninteractive permissions for the pinned OpenCode binary."""
+    cfg_dir = Path(workdir) / ".opencode"
+    cfg_dir.mkdir(exist_ok=True)
+    path = cfg_dir / "opencode.json"
+    path.write_text(json.dumps({
+        "$schema": "https://opencode.ai/config.json",
+        "permission": {
+            "edit": "allow",
+            "webfetch": "deny",
+            "bash": "allow",
+        },
+    }, indent=2))
+    return path
+
+
+# The shared adapter supports historical OpenCode V1 evidence. This frozen
+# workspace protocol pins OpenCode 1.4.7, whose bundled validator still uses
+# the V1 permission/bash schema. A trailing `"*": "ask"` map entry must not
+# be used: last-match-wins makes it override every command-specific allow.
+adapter._permission_config = workspace_permission_config
+
 TASK = REPO / "tasks" / "workspace_service"
 CORPUS_PATH = TASK / "tickets_workspace_v1.json"
 PROTOCOL_PATH = REPO / "protocols" / "workspace_v1.json"

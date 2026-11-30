@@ -8,6 +8,19 @@ import fleet_run
 
 
 class IntegrationEvidenceTests(unittest.TestCase):
+    def test_opencode_stderr_rate_limit_is_detected(self):
+        result = {
+            "stderr_tail": (
+                '{"error":{"type":"provider.rate-limit",'
+                '"message":"Too many requests, please wait before trying again.",'
+                '"status":429}}')
+        }
+
+        self.assertTrue(fleet_run.adapter_result_rate_limited(result))
+        self.assertFalse(fleet_run.adapter_result_rate_limited({
+            "stderr_tail": '{"type":"step_finish","status":"allowed"}'
+        }))
+
     def test_fleet_attempt_classification_separates_infrastructure(self):
         base = {
             "execution_ok": True,

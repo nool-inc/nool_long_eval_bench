@@ -135,6 +135,9 @@ ADAPTERS = {"claude": claude_adapter, "opencode": opencode_adapter,
 _RATE_LIMIT_MARKERS = (
     '"api_error_status": 429',
     '"error": "rate_limit"',
+    '"type": "provider.rate-limit"',
+    '"status": 429',
+    "too many requests, please wait before trying again",
 )
 
 
@@ -189,6 +192,13 @@ def transcript_rate_limited(tpath):
             if status and not status.startswith("allowed"):
                 return True
     return False
+
+
+def adapter_result_rate_limited(result):
+    text = "\n".join(str(result.get(key) or "")
+                     for key in ("stderr_tail", "error"))
+    lower = text.lower()
+    return any(marker.lower() in lower for marker in _RATE_LIMIT_MARKERS)
 
 
 REPO = Path(__file__).resolve().parent.parent
@@ -898,7 +908,7 @@ _WORKTREE_ADD_LOCK = threading.Lock()
 # routes through this function) spreads the ramp-up instead of spiking it.
 _LAUNCH_LOCK = threading.Lock()
 _LAST_LAUNCH = [0.0]
-LAUNCH_STAGGER_S = 1.5
+LAUNCH_STAGGER_S = 5.0
 
 
 def _throttle_launch():
@@ -959,7 +969,8 @@ def agent_ticket(ws, parent, ticket, model, run_id, adapter, arm, suffix=""):
     _throttle_launch()
     res = adapter.run(wt, prompt, model, max_turns=30, timeout_s=600,
                       transcript_path=tpath, env=agent_env(arm))
-    if _ABORT.is_set() or transcript_rate_limited(tpath):
+    if (_ABORT.is_set() or transcript_rate_limited(tpath)
+            or adapter_result_rate_limited(res)):
         # Stop the batch before it writes a corrupted record: a 429 wall is
         # provider state, not an arm outcome (see invalidated_2026-08-2*
         # NOTEs). The partial record is intentionally NOT appended.
@@ -1654,7 +1665,8 @@ def agent_ticket_try(ws, parent, ticket, model, run_id, adapter, arm,
     _throttle_launch()
     res = adapter.run(wt, prompt, model, max_turns=30, timeout_s=600,
                       transcript_path=tpath, env=agent_env(arm))
-    if _ABORT.is_set() or transcript_rate_limited(tpath):
+    if (_ABORT.is_set() or transcript_rate_limited(tpath)
+            or adapter_result_rate_limited(res)):
         _ABORT.set()
         raise RateLimitAbort(
             f"{ticket['id']}: rate-limit signature in transcript "

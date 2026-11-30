@@ -1,7 +1,7 @@
 commit_policy_hash: 2e8b563ff1a0f6d478257fc6a82b13ac853a3787b40d0cc00df2893e7522a5c1
 commit_policy_version: 1
 commit_template_hash: 686bd6f6d3f60a9716f8ca85195b61c4852e2e6d8a91cf7a01fc867d6252a9af
-intent: Classify tracked-carrier proposal refusals as infrastructure-invalid
-knot_id: 85a9eeb78525a613647e7a1e0e08143f08fa59b6168496a4354868f98b75a9b9
-solidified_at: 1796008828183
+intent: Read the frozen confirmatory cap from stopping rules
+knot_id: 5e5dee2dafbfcb4312203a5a1be62bef84e05ad29d31c462d194b67bc631f62c
+solidified_at: 1796025142499
 thread: main

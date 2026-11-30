@@ -23,6 +23,10 @@ def trackd_admission_order(admission):
     return order
 
 
+def confirmatory_budget_cap(protocol):
+    return protocol["stopping_rules"]["confirmatory_batch_budget_cap_usd"]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--harness", default="opencode", choices=("opencode",))
@@ -68,7 +72,7 @@ def main():
             if args.pairs <= 0:
                 parser.error("--pairs must be positive")
             seeds = seeds[:args.pairs]
-        phase_cap = protocol["budget"]["confirmatory_batch_budget_cap_usd"]
+        phase_cap = confirmatory_budget_cap(protocol)
     if args.budget_usd is not None:
         if args.budget_usd <= 0:
             parser.error("--budget-usd must be positive")

@@ -32,8 +32,14 @@ func TestOrderTotals(t *testing.T) {
 	if _, err := orders.Create(u, 750); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := orders.Create("user-y", 5000); err != nil {
+		t.Fatal(err)
+	}
 	if got := orders.TotalFor(u); got != 1000 {
 		t.Fatalf("TotalFor = %d, want 1000", got)
+	}
+	if got := orders.TotalFor("user-y"); got != 5000 {
+		t.Fatalf("TotalFor(user-y) = %d, want 5000", got)
 	}
 	if got := service.Invoice(1000); got != 1100 {
 		t.Fatalf("Invoice(1000) = %d, want 1100", got)

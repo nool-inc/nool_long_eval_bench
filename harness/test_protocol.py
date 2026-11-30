@@ -31,6 +31,19 @@ class ProtocolTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unique"):
             validate_corpus(corpus, self.protocol)
 
+    def test_contention_control_is_enforced_without_a_dependency_dag(self):
+        protocol = copy.deepcopy(self.protocol)
+        protocol.setdefault("required_controls", {})
+        protocol["required_controls"]["dependency_dag"] = False
+        protocol["required_controls"]["conflicting_task_footprints"] = True
+        self.assertTrue(validate_corpus(self.corpus, protocol))
+
+        corpus = copy.deepcopy(self.corpus)
+        for index, ticket in enumerate(corpus["tickets"]):
+            ticket["footprint"] = [f"unique/{index}.go"]
+        with self.assertRaisesRegex(ValueError, "overlapping task footprints"):
+            validate_corpus(corpus, protocol)
+
 
 if __name__ == "__main__":
     unittest.main()

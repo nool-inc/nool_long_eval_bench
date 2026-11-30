@@ -39,8 +39,12 @@ class WorkspaceRunTests(unittest.TestCase):
         self.assertIn("Nool-governed", nool)
         self.assertIn("--task abc123", nool)
 
-    def test_node_permission_allows_exact_npm_test(self):
-        self.assertIn("npm test", workspace_run.adapter.ALLOWED_BASH)
+    def test_workspace_profile_does_not_mutate_shared_adapter(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = workspace_run.adapter._permission_config(tmp)
+            rules = json.loads(path.read_text())["permission"]["bash"]
+        self.assertIsInstance(rules, dict)
+        self.assertEqual(rules["*"], "ask")
 
     def test_workspace_permission_config_has_no_catch_all_ask_override(self):
         with tempfile.TemporaryDirectory() as tmp:

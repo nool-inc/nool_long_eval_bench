@@ -188,15 +188,19 @@ class EvidenceGateTests(unittest.TestCase):
 
     def test_owned_success_and_workflow_metrics_must_reconcile(self):
         mutations = (
-            lambda row: row["owned_acceptance"].update(t1=False),
-            lambda row: row.update(workflow_wall_ms=1),
-            lambda row: row.update(workflow_throughput_owned_per_min=999),
-            lambda row: row.update(cost_per_owned_acceptance_usd=999),
+            ("owned_acceptance", lambda row:
+             row["owned_acceptance"].update(t1=False)),
+            ("workflow_wall_ms", lambda row:
+             row.update(workflow_wall_ms=1)),
+            ("workflow_throughput", lambda row:
+             row.update(workflow_throughput_owned_per_min=999)),
+            ("cost_per_owned_acceptance", lambda row:
+             row.update(cost_per_owned_acceptance_usd=999)),
         )
-        for mutate in mutations:
+        for label, mutate in mutations:
             rows = self.paired_rows()
             mutate(rows[0])
-            with self.subTest(mutate=mutate):
+            with self.subTest(mutation=label):
                 self.assertEqual(self.run_audit(rows)["status"], "invalid")
 
     def test_tickets_are_not_mistaken_for_replicates(self):

@@ -87,51 +87,57 @@ def validate_corpus(corpus, protocol):
         visit(tid)
 
     controls = protocol.get("required_controls") or {}
-    if controls.get("dependency_dag"):
-        edges = [(dep, ticket["id"]) for ticket in corpus["tickets"]
-                 for dep in ticket["depends_on"]]
-        if not edges:
-            raise ValueError("protocol requires a non-empty dependency DAG")
-        overlaps = []
+    edges = [(dep, ticket["id"]) for ticket in corpus["tickets"]
+             for dep in ticket["depends_on"]]
+    if controls.get("dependency_dag") and not edges:
+        raise ValueError("protocol requires a non-empty dependency DAG")
+    overlaps = []
+    if controls.get("conflicting_task_footprints") or controls.get(
+            "exact_conflict_oracle"):
         for i, left in enumerate(corpus["tickets"]):
             for right in corpus["tickets"][i + 1:]:
                 if set(left["footprint"]) & set(right["footprint"]):
                     overlaps.append((left["id"], right["id"]))
         if controls.get("conflicting_task_footprints") and not overlaps:
             raise ValueError("protocol requires overlapping task footprints")
-        if controls.get("disjoint_dependency_scopes"):
-            touching = [(left, right) for left, right in edges
-                        if set(by_id[left]["footprint"]) &
-                        set(by_id[right]["footprint"])]
-            if touching:
-                raise ValueError(f"dependency edges must be scope-disjoint: {touching}")
-            if not any(len(t["depends_on"]) > 1 for t in corpus["tickets"]):
-                raise ValueError("scope-disjoint corpus requires a multi-parent join")
-        if controls.get("exact_conflict_oracle"):
-            oracle = corpus.get("conflict_oracle") or {}
-            expected = {tuple(pair) for pair in oracle.get("exact_file_pairs", [])}
-            actual = set(overlaps)
-            if expected != actual:
-                raise ValueError(f"conflict oracle {sorted(expected)} != overlaps {sorted(actual)}")
-            if oracle.get("authored_dependency_edges") != len(edges):
-                raise ValueError("conflict oracle dependency edge count mismatch")
-        if controls.get("three_module_dependency_chain"):
-            memo = {}
-            def chains(tid):
-                if tid not in memo:
-                    deps = by_id[tid]["depends_on"]
-                    memo[tid] = ([[tid]] if not deps else
-                                 [chain + [tid] for dep in deps
-                                  for chain in chains(dep)])
-                return memo[tid]
-            valid = False
-            for tid in by_id:
-                for chain in chains(tid):
-                    modules = {path.split("/", 1)[0] for node in chain
-                               for path in by_id[node]["footprint"]}
-                    valid |= len(chain) >= 3 and len(modules) >= 3
-            if not valid:
-                raise ValueError("protocol requires a dependency chain spanning three modules")
+    if controls.get("disjoint_dependency_scopes"):
+        touching = [(left, right) for left, right in edges
+                    if set(by_id[left]["footprint"]) &
+                    set(by_id[right]["footprint"])]
+        if touching:
+            raise ValueError(f"dependency edges must be scope-disjoint: {touching}")
+        if not any(len(t["depends_on"]) > 1 for t in corpus["tickets"]):
+            raise ValueError("scope-disjoint corpus requires a multi-parent join")
+    if controls.get("exact_conflict_oracle"):
+        oracle = corpus.get("conflict_oracle") or {}
+        expected = {tuple(pair) for pair in oracle.get("exact_file_pairs", [])}
+        actual = set(overlaps)
+        if expected != actual:
+            raise ValueError(f"conflict oracle {sorted(expected)} != overlaps {sorted(actual)}")
+        if oracle.get("authored_dependency_edges") != len(edges):
+            raise ValueError("conflict oracle dependency edge count mismatch")
+    if controls.get("three_module_dependency_chain"):
+        memo = {}
+        def chains(tid):
+            if tid not in memo:
+                deps = by_id[tid]["depends_on"]
+                if not deps:
+                    memo[tid] = [[tid]]
+                else:
+                    memo[tid] = [
+                        chain + [tid]
+                        for dep in deps
+                        for chain in chains(dep)
+                    ]
+            return memo[tid]
+        valid = False
+        for tid in by_id:
+            for chain in chains(tid):
+                modules = {path.split("/", 1)[0] for node in chain
+                           for path in by_id[node]["footprint"]}
+                valid |= len(chain) >= 3 and len(modules) >= 3
+        if not valid:
+            raise ValueError("protocol requires a dependency chain spanning three modules")
     return True
 
 

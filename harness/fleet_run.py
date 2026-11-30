@@ -98,6 +98,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import threading
 import time
@@ -112,8 +113,12 @@ from adapters import scripted as scripted_adapter  # noqa: E402
 from adapters import codex as codex_adapter  # noqa: E402
 from protocol import (DEFAULT_PROTOCOL, protocol_provenance,
                       validate_corpus)  # noqa: E402
-from run_experiment import ENV, RESULTS, TRANSCRIPTS, sh  # noqa: E402
+from run_experiment import ENV, EVIDENCE, RESULTS, TRANSCRIPTS, sh  # noqa: E402
 from sdd_artifacts import install_bundle, prompt_suffix  # noqa: E402
+from evidence import create_run_bundle  # noqa: E402
+from study_budget import record_spend, recorded_spend  # noqa: E402
+from admission_gate import (verify_trackc_admission,
+                            verify_trackd_admission)  # noqa: E402
 
 # "scripted" is the deterministic no-LLM validation adapter; its records are
 # for harness plumbing verification only and must never be pooled with
@@ -322,6 +327,9 @@ ARMS = {
     # It combines the ordinary controls a competent engineering team would
     # deploy and is the primary git comparator in frozen protocol v4.
     "git_competitive": {"dispatch": "footprint", "ci_gate": True,  "merge": "git",  "nool_ws": False, "retry": True},
+    # Same strong conventional controls and frozen SDD artifacts, so the
+    # primary decision contrast does not confound task workflow with SDD input.
+    "git_competitive_sdd": {"dispatch": "footprint", "ci_gate": True, "merge": "git", "nool_ws": False, "retry": True, "sdd": True},
     # New protocol: identical frozen SDD artifacts in both primary arms.
     # The Git cell keeps the strong merge queue and executable secret scan.
     "git_sdd":         {"dispatch": "footprint", "ci_gate": True,  "merge": "git",  "nool_ws": False, "retry": True, "sdd": True},
@@ -2390,12 +2398,15 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
               seed=None, fp_drop=0.0, fp_add=0.0, fp_seed=None,
               tier="all", task_root="tasks/fleet_service",
               protocol_path=DEFAULT_PROTOCOL, nool_model=None,
-              nool_executor="openrouter", nool_task_budget=None):
+              nool_executor="openrouter", nool_task_budget=None,
+              phase="confirmatory", budget_usd=None, reserve_usd=0.0):
     global TASK, STARTER_PIN, ACTIVE_LANGUAGE, ACTIVE_REPOSITORY
     global ACTIVE_COMMANDS, ACTIVE_HARNESS, NOOL_MODEL, NOOL_EXECUTOR
     global NOOL_TASK_BUDGET
     if arm not in ARMS:
         raise SystemExit(f"unknown arm {arm!r}; valid: {', '.join(ARMS)}")
+    if phase not in ("admission", "confirmatory"):
+        raise SystemExit(f"unknown run phase {phase!r}")
     if harness == "codex" and ARMS[arm].get("hooks"):
         raise SystemExit(f"{arm} requires Claude tool-blocking hooks; "
                          "Codex cannot exercise that treatment")
@@ -2421,14 +2432,139 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
     corpus = json.loads(corpus_path.read_text())
     proto_prov, protocol = protocol_provenance(protocol_path)
     validate_corpus(corpus, protocol)
+    corpus_contract = protocol.get("corpus_contract")
+    if corpus_contract:
+        actual_digest = hashlib.sha256(corpus_path.read_bytes()).hexdigest()
+        if tickets_file != corpus_contract["tickets_file"]:
+            raise SystemExit(
+                f"protocol requires --tickets {corpus_contract['tickets_file']}")
+        if actual_digest != corpus_contract["sha256"]:
+            raise SystemExit(
+                f"ticket corpus hash {actual_digest} does not match frozen "
+                f"hash {corpus_contract['sha256']}")
+        if len(corpus["tickets"]) != corpus_contract[
+                "confirmatory_ticket_count"]:
+            raise SystemExit("frozen ticket count does not match protocol")
+        if corpus.get("corpus") != corpus_contract["corpus"]:
+            raise SystemExit("ticket corpus version does not match protocol")
+        expected_workers = protocol["pairing"][
+            "admission_worker_count" if phase == "admission"
+            else "confirmatory_worker_count"]
+        if n_workers != expected_workers:
+            raise SystemExit(
+                f"protocol requires {expected_workers} workers in {phase}")
+        expected_limit = (corpus_contract["admission_ticket_limit"]
+                          if phase == "admission" else None)
+        if limit != expected_limit:
+            raise SystemExit(
+                f"protocol requires --limit {expected_limit} in {phase}")
+        tickets_for_overlap = corpus["tickets"][:(
+            limit if limit is not None else len(corpus["tickets"]))]
+        overlap_count = sum(
+            bool(set(left["footprint"]) & set(right["footprint"]))
+            for index, left in enumerate(tickets_for_overlap)
+            for right in tickets_for_overlap[index + 1:])
+        expected_overlaps = (
+            corpus_contract["admission_slice_overlapping_pairs"]
+            if phase == "admission"
+            else corpus_contract["declared_overlapping_ticket_pairs"])
+        if overlap_count != expected_overlaps:
+            raise SystemExit(
+                f"frozen corpus overlap count {overlap_count} does not match "
+                f"protocol {expected_overlaps}")
+    allowed_arms = (
+        (protocol.get("admission") or {}).get("track_d_required_arms", [])
+        if phase == "admission"
+        else protocol.get("pairing", {}).get("confirmatory_arms", []))
+    if allowed_arms and arm not in allowed_arms:
+        raise SystemExit(f"arm {arm!r} is not allowed in {phase}")
+    model_contract = protocol.get("model_contract") or {}
+    adapter = ADAPTERS[harness]
+    adapter_preflight = adapter.preflight()
+    if model_contract.get("requested_model") and model != model_contract[
+            "requested_model"]:
+        raise SystemExit(
+            f"frozen protocol requires model {model_contract['requested_model']}")
+    expected_cli = model_contract.get("cli")
+    if expected_cli:
+        expected_harness = expected_cli.split()[0]
+        if harness != expected_harness:
+            raise SystemExit(
+                f"frozen protocol requires --harness {expected_harness}")
+        if adapter_preflight.get("cli_version") != expected_cli:
+            raise SystemExit(
+                f"frozen protocol requires {expected_cli}; "
+                f"found {adapter_preflight.get('cli_version')}")
+    if model_contract.get("provider") == "aws-bedrock":
+        try:
+            credential_ttl = int(os.environ.get(
+                "BENCH_BEDROCK_CREDENTIAL_TTL_SECONDS", "0"))
+        except ValueError:
+            credential_ttl = 0
+        minimum_ttl = protocol["credential_refresh"][
+            "minimum_credential_ttl_seconds_at_admission"]
+        if (os.environ.get("BENCH_BEDROCK_CREDENTIALS_VALIDATED") != "1"
+                or os.environ.get(
+                    "BENCH_BEDROCK_CREDENTIAL_REFRESH_ENABLED") != "1"
+                or credential_ttl < minimum_ttl):
+            raise SystemExit(
+                "Bedrock run requires the credential launcher and at least "
+                f"{minimum_ttl}s remaining credentials")
+        if os.environ.get("AWS_REGION") != model_contract["region"]:
+            raise SystemExit(
+                f"credential launcher must set AWS_REGION="
+                f"{model_contract['region']}")
+    admission = protocol.get("admission") or {}
+    if phase == "confirmatory":
+        confirmatory_arms = protocol.get("pairing", {}).get(
+            "confirmatory_arms")
+        if confirmatory_arms and arm not in confirmatory_arms:
+            raise SystemExit(
+                f"arm {arm!r} is admission-only in this protocol")
+        ready, reason = verify_trackd_admission(
+            RESULTS / "fleet_runs.jsonl", protocol["protocol_id"], model,
+            admission.get("track_d_required_arms", []), REPO,
+            expected_seed=admission.get("track_d_seed"),
+            expected_worker_count=protocol.get("pairing", {}).get(
+                "admission_worker_count"),
+            expected_ticket_limit=protocol.get("corpus_contract", {}).get(
+                "admission_ticket_limit"))
+        if not ready:
+            raise SystemExit(f"confirmatory runs blocked: {reason}")
+    else:
+        ready, reason = verify_trackc_admission(
+            RESULTS / "admission_runs.jsonl", protocol["protocol_id"], model,
+            protocol.get("track_c", {}).get(
+                "admission_task_ids",
+                protocol.get("track_c", {}).get("task_ids", [])),
+            protocol.get("track_c", {}).get(
+                "admission_cells",
+                protocol.get("track_c", {}).get("cells", [])),
+            REPO, expected_seed=protocol.get("track_c", {}).get(
+                "admission_seed"))
+        if not ready:
+            raise SystemExit(f"Track D admission blocked: {reason}")
     if ((protocol.get("analysis_rules") or {}).get(
             "require_explicit_shuffle_seed") and seed is None):
         raise SystemExit("the frozen protocol requires an explicit --seed so "
                          "comparison arms can be paired")
+    if budget_usd is not None:
+        spent, unknown_cost_runs = recorded_spend(
+            protocol["protocol_id"], model)
+        if unknown_cost_runs:
+            raise SystemExit(
+                "unknown recorded study costs block new runs: "
+                + ", ".join(unknown_cost_runs))
+        total_cap = (protocol.get("budget") or {}).get(
+            "user_confirmed_total_usd", budget_usd)
+        if spent >= budget_usd or spent + reserve_usd >= total_cap:
+            raise SystemExit(
+                f"budget reserve reached: spent=${spent:.6f}, "
+                f"reserve=${reserve_usd:.2f}, phase_cap=${budget_usd:.2f}, "
+                f"total_cap=${total_cap:.2f}")
     ACTIVE_LANGUAGE = corpus["language"]
     ACTIVE_REPOSITORY = corpus["repository"]
     ACTIVE_COMMANDS = corpus["commands"]
-    adapter = ADAPTERS[harness]
     ACTIVE_HARNESS = harness
     NOOL_MODEL = nool_model or model
     NOOL_EXECUTOR = nool_executor
@@ -2496,6 +2632,7 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
     corpus_digest = file_sha256(corpus_path)
     task_digest = tree_sha256(TASK)
     pair_material = {
+        "protocol": protocol["protocol_id"], "phase": phase,
         "repository": corpus["repository"], "language": corpus["language"],
         "corpus": corpus.get("corpus", "v1"), "n_workers": n_workers,
         "model": model, "harness": harness, "ticket_tier": tier,
@@ -2517,6 +2654,7 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
     rec = {"evidence_schema": "fleet-run/v2",
            "run_id": run_id, "arm": arm, "arm_policy": ARMS[arm],
            "harness": harness, "model": model, "n_workers": n_workers,
+           "phase": phase,
            "corpus": corpus.get("corpus", "v1"), "tickets_file": tickets_file,
            "corpus_sha256": corpus_digest,
            "task_artifacts_sha256": task_digest,
@@ -2541,7 +2679,15 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
            "governance_profile_sha": gov_profile_sha,
            "starter_sha": sha,
            "started_utc": datetime.now(timezone.utc).isoformat(),
-           "preflight": adapter.preflight(),
+           "preflight": adapter_preflight,
+           "credential_guard": {
+               "validated": os.environ.get(
+                   "BENCH_BEDROCK_CREDENTIALS_VALIDATED") == "1",
+               "ttl_seconds_at_launch": os.environ.get(
+                   "BENCH_BEDROCK_CREDENTIAL_TTL_SECONDS"),
+               "refresh_enabled": os.environ.get(
+                   "BENCH_BEDROCK_CREDENTIAL_REFRESH_ENABLED") == "1",
+           },
            "nool_model": (None if ARMS[arm]["merge"] != "fleet" else
                           f"{_STUB_MODEL} (stub)" if harness == "scripted"
                           else NOOL_MODEL),
@@ -2550,6 +2696,8 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
            "git_version": ver(["git", "--version"]),
            "go_version": (ver(["go", "version"])
                           if ACTIVE_LANGUAGE == "go" else None),
+           "opencode_version": (ver(["opencode", "--version"])
+                                if harness == "opencode" else None),
            "agents": {}, "integration": [], "gating": {}, "releases": {}}
     if fp_noise:
         rec["footprint_noise"] = fp_noise
@@ -2694,10 +2842,31 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
                 rec["task_ledger_metrics"]["imported"] == len(tickets)
                 and rec["task_ledger_metrics"]["completed"]
                 == rec["task_ledger_metrics"]["landed"])
+    except Exception as exc:
+        rec["fatal_error"] = repr(exc)
+        rec["exception_type"] = type(exc).__name__
+        rec["finished_utc"] = datetime.now(timezone.utc).isoformat()
     finally:
-        error_type = sys.exc_info()[0]
-        attempt_finished(attempt_path, run_id, error_type is None,
-                         error_type.__name__ if error_type else None)
+        rec["attempt_classification"] = classify_fleet_attempt(rec)
+        try:
+            if ws and Path(ws).is_dir():
+                transcripts = _recorded_transcripts(rec)
+                if not transcripts:
+                    raise FileNotFoundError(
+                        "no agent transcripts were recorded for the run")
+                rec.update(create_run_bundle(
+                    run_id, rec, ws, TASK, protocol_path, transcripts,
+                    EVIDENCE, REPO))
+        except (OSError, ValueError, tarfile.TarError) as exc:
+            rec["evidence_error"] = repr(exc)
+            rec["attempt_classification"] = "infrastructure_invalid"
+        failure_type = (rec.get("exception_type")
+                        or ("EvidenceError" if rec.get("evidence_error")
+                            else None))
+        attempt_finished(
+            attempt_path, run_id,
+            rec["attempt_classification"] != "infrastructure_invalid",
+            failure_type)
         # Crash-safe: the throwaway workspace must never outlive the run
         # (leaked worktrees re-register with nool/git state on later runs).
         shutil.rmtree(parent, ignore_errors=True)
@@ -2709,6 +2878,12 @@ def run_fleet(arm, model, n_workers, tickets_file="tickets.json",
                 else "fleet_runs.jsonl")
     with open(RESULTS / out_name, "a") as f:
         f.write(json.dumps(rec) + "\n")
+    record_spend(proto_prov["id"], model, run_id, rec.get("cost_usd"),
+                 rec["attempt_classification"])
+    if rec["attempt_classification"] == "infrastructure_invalid":
+        print(f"[{run_id}] infrastructure-invalid attempt; inspect "
+              "attempt ledger and evidence_error/fatal_error", flush=True)
+        raise SystemExit(f"infrastructure-invalid Track D attempt {run_id}")
     passed = sum(1 for v in rec["acceptance"].values() if v)
     cost_label = (f"${rec['cost_usd']}" if rec["cost_usd"] is not None else "unknown")
     print(f"[{run_id}] accepted {passed}/{len(tickets)} "
@@ -2732,6 +2907,35 @@ def total_native_cost(agents):
     return round(sum(costs), 4) if costs and all(c is not None for c in costs) else None
 
 
+def _recorded_transcripts(value):
+    found = set()
+    if isinstance(value, dict):
+        transcript = value.get("transcript")
+        if isinstance(transcript, str):
+            path = Path(transcript)
+            found.add(path if path.is_absolute() else REPO / path)
+        for child in value.values():
+            found.update(_recorded_transcripts(child))
+    elif isinstance(value, list):
+        for child in value:
+            found.update(_recorded_transcripts(child))
+    return found
+
+
+def classify_fleet_attempt(record):
+    if (record.get("fatal_error") or record.get("evidence_error")
+            or not record.get("execution_ok")):
+        return "infrastructure_invalid"
+    if record.get("harness") == "opencode":
+        agents = record.get("agents") or {}
+        if any(agent.get("model_identity_matches") is not True
+               for agent in agents.values()):
+            return "infrastructure_invalid"
+    return ("valid_agent_success"
+            if any(record.get("owned_acceptance", {}).values())
+            else "valid_agent_failure")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
@@ -2744,6 +2948,10 @@ def main():
                     help="corpus directory under tasks/ (language-neutral)")
     ap.add_argument("--protocol", default=str(DEFAULT_PROTOCOL),
                     help="frozen protocol JSON recorded by SHA-256")
+    ap.add_argument("--phase", choices=("admission", "confirmatory"),
+                    default="confirmatory")
+    ap.add_argument("--budget-usd", type=float)
+    ap.add_argument("--reserve-usd", type=float, default=0.0)
     ap.add_argument("--tier", default="all",
                     choices=("all", "prescriptive", "ambiguous"),
                     help="run all tickets or one declared specification tier")
@@ -2795,7 +3003,9 @@ def main():
                       protocol_path=args.protocol,
                       nool_model=args.nool_model,
                       nool_executor=args.nool_executor,
-                      nool_task_budget=args.nool_task_budget)
+                      nool_task_budget=args.nool_task_budget,
+                      phase=args.phase, budget_usd=args.budget_usd,
+                      reserve_usd=args.reserve_usd)
             if not record.get("execution_ok", False):
                 raise SystemExit("Agent execution failed; inspect the recorded attempt before rerunning")
 

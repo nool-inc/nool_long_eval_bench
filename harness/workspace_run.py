@@ -26,13 +26,6 @@ from provenance import file_sha256, host_provenance, tree_sha256  # noqa: E402
 from workspace_metrics import (notice_lifecycle_metrics, outcome_metrics,
                                plan_quality)  # noqa: E402
 
-# The shared adapter's original studies intentionally expose only Go tools.
-# Extend the in-process permission surface for this Node corpus without
-# changing those studies' adapter contract.
-adapter.ALLOWED_BASH = [*adapter.ALLOWED_BASH, "npm test", "npm test *",
-                        "npm run *", "node *"]
-
-
 def workspace_permission_config(workdir):
     """Write fail-noninteractive permissions for the pinned OpenCode binary."""
     cfg_dir = Path(workdir) / ".opencode"
@@ -48,12 +41,6 @@ def workspace_permission_config(workdir):
     }, indent=2))
     return path
 
-
-# The shared adapter supports historical OpenCode V1 evidence. This frozen
-# workspace protocol pins OpenCode 1.4.7, whose bundled validator still uses
-# the V1 permission/bash schema. A trailing `"*": "ask"` map entry must not
-# be used: last-match-wins makes it override every command-specific allow.
-adapter._permission_config = workspace_permission_config
 
 TASK = REPO / "tasks" / "workspace_service"
 CORPUS_PATH = TASK / "tickets_workspace_v1.json"
@@ -195,7 +182,8 @@ def run_ticket(arm, ws, corpus, ticket, model, run_id, timeout, task_ids,
         result = adapter.run(
             repo, prompt_for(arm, ticket, task_ids.get(ticket["id"]),
                              notice_ids.get(ticket["id"])),
-            model, 40, timeout, transcript, worker_env)
+            model, 40, timeout, transcript, worker_env,
+            permission_config=workspace_permission_config)
     if result.get("model_reported") is None and not result.get("is_error"):
         result["model_reported"] = model
         result["model_attestation_source"] = "opencode_cli_model_argument"

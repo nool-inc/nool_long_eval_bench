@@ -37,10 +37,67 @@ class OpenCodeSetupTests(unittest.TestCase):
                                  "PATH": "/bin",
                                  "BENCH_OPENCODE_CONFIG_HOME": "/isolated/nool",
                              })
-            self.assertEqual(called.call_args.kwargs["env"]["XDG_CONFIG_HOME"],
+            run_call = called.call_args_list[0]
+            self.assertEqual(run_call.kwargs["env"]["XDG_CONFIG_HOME"],
                              "/isolated/nool")
             self.assertIn("opencode_bench_data_",
-                          called.call_args.kwargs["env"]["XDG_DATA_HOME"])
+                          run_call.kwargs["env"]["XDG_DATA_HOME"])
+
+    def test_run_uses_supported_cli_flags_and_isolated_working_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            transcript = root / "events.jsonl"
+            completed = subprocess.CompletedProcess([], 0, "", "")
+            with mock.patch.object(opencode.subprocess, "run",
+                                   return_value=completed) as called:
+                opencode.run(root, "smoke prompt", "provider/model", 1, 1,
+                             transcript, {"PATH": "/bin"})
+            run_call = called.call_args_list[0]
+            cmd = run_call.args[0]
+            self.assertEqual(cmd[:2], ["opencode", "run"])
+            self.assertEqual(cmd[-1], "smoke prompt")
+            self.assertNotIn("--dir", cmd)
+            self.assertEqual(run_call.kwargs["cwd"], str(root))
+            self.assertEqual(run_call.kwargs["env"]["PWD"], str(root))
+
+    def test_session_export_attests_actual_provider_model(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            transcript = root / "events.jsonl"
+            events = json.dumps({
+                "type": "step_finish", "sessionID": "session-1",
+                "part": {"tokens": {"input": 1, "output": 1}, "cost": 0.1},
+            }) + "\n"
+            export = json.dumps({
+                "info": {"model": {
+                    "id": "us.anthropic.claude-sonnet-4-6",
+                    "providerID": "amazon-bedrock",
+                }},
+                "messages": [{
+                    "model": {
+                        "id": "us.anthropic.claude-sonnet-4-6",
+                        "providerID": "amazon-bedrock",
+                    },
+                }],
+            })
+            completed = [
+                subprocess.CompletedProcess([], 0, events, ""),
+                subprocess.CompletedProcess([], 0, export, ""),
+            ]
+            with mock.patch.object(opencode.subprocess, "run",
+                                   side_effect=completed) as called:
+                result = opencode.run(
+                    root, "test",
+                    "amazon-bedrock/us.anthropic.claude-sonnet-4-6", 1, 1,
+                    transcript, {"PATH": "/bin"})
+            self.assertEqual(result["session_id"], "session-1")
+            self.assertEqual(result["model_reported"],
+                             "amazon-bedrock/us.anthropic.claude-sonnet-4-6")
+            self.assertTrue(result["model_identity_matches"])
+            self.assertIsNone(result["model_attestation_error"])
+            self.assertEqual(called.call_args_list[1].args[0],
+                             ["opencode", "session", "export", "--sanitize",
+                              "session-1"])
 
     def test_specific_shell_allows_follow_catch_all(self):
         with tempfile.TemporaryDirectory() as tmp:

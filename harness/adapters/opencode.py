@@ -71,6 +71,34 @@ def _allow_all_bash(env):
     return env.get("BENCH_OPENCODE_ALLOW_ALL_BASH") == "1"
 
 
+def _session_model_attestation(session_id, workdir, env):
+    exported = subprocess.run(
+        ["opencode", "session", "export", "--sanitize", session_id],
+        cwd=str(workdir), env=env, timeout=30, stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE, text=True)
+    if exported.returncode != 0:
+        return None, f"session export exited {exported.returncode}: {exported.stderr[-1000:]}"
+    try:
+        data = json.loads(exported.stdout)
+    except json.JSONDecodeError as exc:
+        return None, f"session export returned invalid JSON: {exc}"
+    models = []
+    session_model = (data.get("info") or {}).get("model")
+    if isinstance(session_model, dict):
+        models.append(session_model)
+    for message in data.get("messages") or []:
+        model = message.get("model") if isinstance(message, dict) else None
+        if isinstance(model, dict):
+            models.append(model)
+    identities = {
+        f"{model.get('providerID')}/{model.get('id')}"
+        for model in models if model.get("providerID") and model.get("id")
+    }
+    if len(identities) != 1:
+        return None, f"session export reported {len(identities)} distinct model identities"
+    return identities.pop(), None
+
+
 def preflight():
     v = subprocess.run(["opencode", "--version"], capture_output=True,
                        text=True, timeout=30)
@@ -86,7 +114,7 @@ def preflight():
 
 
 def run(workdir, prompt_text, model, max_turns, timeout_s, transcript_path,
-        env):
+        env, permission_config=None):
     # Throwaway XDG_CONFIG_HOME per call; left in the system temp dir on
     # purpose (opencode may still write there after the process exits).
     # Treatment sessions may use a dedicated config populated solely by
@@ -96,19 +124,18 @@ def run(workdir, prompt_text, model, max_turns, timeout_s, transcript_path,
         prefix="opencode_bench_cfg_")
     isolated_data = _isolated_data_home(env)
     cmd = [
-        "opencode", "run", prompt_text,
+        "opencode", "run",
         "--model", model,
         "--format", "json",
-        # opencode resolves the workspace from --dir / $PWD, not getcwd()
-        # (observed 2026-08-22: with only cwd= set, sessions landed in the
-        # operator's shell directory and agents wandered into the harness
-        # repo). Pin both.
-        "--dir", str(workdir),
+        prompt_text,
     ]
     run_env = dict(env, XDG_CONFIG_HOME=isolated_cfg,
                    XDG_DATA_HOME=isolated_data, PWD=str(workdir))
-    perm_path = _permission_config(
-        workdir, allow_all_bash=_allow_all_bash(env))
+    if permission_config is None:
+        perm_path = _permission_config(
+            workdir, allow_all_bash=_allow_all_bash(env))
+    else:
+        perm_path = permission_config(workdir)
     try:
         t0 = time.monotonic()
         try:
@@ -147,6 +174,7 @@ def run(workdir, prompt_text, model, max_turns, timeout_s, transcript_path,
         "transcript_sha256": hashlib.sha256(transcript_bytes).hexdigest(),
         "transcript_bytes": len(transcript_bytes),
     }
+    session_id = None
     tool_calls = 0
     num_turns = 0
     tok_in = tok_out = cache_read = cache_write = 0
@@ -160,6 +188,7 @@ def run(workdir, prompt_text, model, max_turns, timeout_s, transcript_path,
         except json.JSONDecodeError:
             continue
         part = ev.get("part") or {}
+        session_id = session_id or ev.get("sessionID") or part.get("sessionID")
         if not model_reported:
             mid = part.get("modelID") or ev.get("modelID")
             if mid:
@@ -189,11 +218,25 @@ def run(workdir, prompt_text, model, max_turns, timeout_s, transcript_path,
             "cache_creation_tokens": cache_write or None,
             "cost_usd": round(cost, 6),
         })
+    result["session_id"] = session_id
+    if session_id:
+        model_reported, attestation_error = _session_model_attestation(
+            session_id, workdir, run_env)
+        result["model_attestation_error"] = attestation_error
+    else:
+        result["model_attestation_error"] = "OpenCode transcript has no session ID"
     result["model_reported"] = model_reported
+    result["model_requested"] = model
+    result["model_identity_matches"] = model_reported == model
+    if not result["model_identity_matches"]:
+        result["model_attestation_error"] = (
+            result["model_attestation_error"]
+            or f"requested {model}, session reported {model_reported}")
     result["tool_calls"] = tool_calls or None
     # Some provider/configuration failures are emitted as JSON error events
     # while opencode itself exits zero.  Treat those (and a zero-exit run that
     # never completed a model step) as failed execution so an empty worktree
     # cannot be counted as a successful agent run.
-    result["is_error"] = saw_error or (exit_code == 0 and not saw_step)
+    result["is_error"] = (saw_error or (exit_code == 0 and not saw_step)
+                          or bool(result["model_attestation_error"]))
     return result

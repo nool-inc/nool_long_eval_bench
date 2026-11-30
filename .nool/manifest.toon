@@ -1,7 +1,7 @@
 commit_policy_hash: 2e8b563ff1a0f6d478257fc6a82b13ac853a3787b40d0cc00df2893e7522a5c1
 commit_policy_version: 1
 commit_template_hash: 686bd6f6d3f60a9716f8ca85195b61c4852e2e6d8a91cf7a01fc867d6252a9af
-intent: Freeze Sonnet 4.6 protocol, corpus, and preflight evidence
-knot_id: 5ca46fb78d8303733433d9eb6cac54955f340454dacc59287d55961fa5252c6c
-solidified_at: 1795996990974
+intent: Prepare Sonnet 4.6 decision-study admission with fail-fast gates and auditable evidence
+knot_id: e0bd42b9b78674aab095c17d6b7a670a47364ebe6c4d5e82802de52420a222c9
+solidified_at: 1796005092157
 thread: main

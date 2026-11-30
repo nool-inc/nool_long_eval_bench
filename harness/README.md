@@ -1,20 +1,69 @@
-# Track C harness
+# Track C and decision-study harness
 
 Drives coding-agent CLIs headlessly over `tasks/` in a 2×2 design
 (VCS: git|nool × mode: single|multi). See the design spec (§3) for the
 experimental controls; this file documents the adapter contract.
 
-## Running
+## Sonnet 4.6 admission
 
 ```bash
-python3 run_experiment.py --harness claude --model <pinned-model-id> \
-    --tasks redux_go --cells all --reps 5
+python3 scripts/with_bedrock_credentials.py -- python3 \
+  harness/run_experiment.py --harness opencode \
+  --model amazon-bedrock/us.anthropic.claude-sonnet-4-6 \
+  --phase admission --tasks redux_go --cells all --seed 7
 ```
 
-One pinned model id is used for every cell of an experiment; the adapter
-records the model the CLI actually reports (`model_reported`) so drift is
-detectable. Results append to `results/trackc/runs.jsonl` (committed);
-full transcripts go to `results/trackc/transcripts/` (gitignored, local).
+This is the required, capped Git/Nool permission pair. Track C is admission
+only in protocol v5; its paired attempts and evidence bundles are recorded in
+`results/trackc/admission_runs.jsonl` and `results/trackc/evidence/`.
+Confirmatory inference is limited to the primary Track D comparison described
+below.
+
+## Sonnet 4.6 decision study
+
+The frozen v5 decision asks whether Nool semantic task execution improves
+owned acceptance by at least 10 percentage points while keeping cost per
+owned acceptance and workflow time within 20% of the strong Git control.
+It uses the pinned 60-ticket, high-contention `v3.1` corpus, 12 workers, and
+20 paired seeds. The confirmatory contrast is
+`git_competitive_sdd` vs `nool_tasks_sdd_aram`; both receive identical SDD
+artifacts, while the Git control adds footprint scheduling, a CI/secret-gated
+queue, and one conflict-recovery pass. The other two arms are run only in the
+four-arm admission seed. The 12-ticket admission slice has 13 overlapping
+ticket pairs; the full corpus has 122.
+The four-arm admission order is shuffled from its pinned seed, and the two
+confirmatory arm orders alternate evenly across the 20 pairs.
+
+After the Track C admission pair passes, run the four-arm admission seed:
+
+```bash
+python3 scripts/with_bedrock_credentials.py -- python3 \
+  harness/run_sdd_v3.py --phase admission
+```
+
+Only if all admission arms are execution-valid and have verified model
+identity, transcripts, scoring, and evidence bundles may confirmatory runs
+start:
+
+```bash
+python3 scripts/with_bedrock_credentials.py -- python3 \
+  harness/run_sdd_v3.py --phase confirmatory
+python3 analysis/decision_study.py \
+  --protocol protocols/sdd_aram_v5_sonnet46.json \
+  --output results/trackc/decision_analysis_v5.json
+```
+
+The sample-size plan is 20 pairs: an exact paired t sensitivity calculation
+gives about 80.7% power for a 10-point paired effect at paired SD 0.15; SD 0.20
+would require about 34 pairs. This comparison estimates the complete Nool
+semantic-task workflow package against the strong Git workflow, not semantic
+planning in isolation. The corpus is a pinned synthetic service workload, so
+results should not be generalized to all production repositories. No comparable Sonnet 4.6 pilot estimates that
+SD, so the protocol treats it as an assumption and the final decision can be
+inconclusive. Each attempt remains in the raw run ledger; the analysis excludes
+infrastructure-invalid attempts from quality inference and reports paired
+bootstrap intervals. Every run bundle contains its transcript(s), hashes,
+protocol, task corpus, CLI versions, and final workspace snapshot.
 
 ## Adapter contract
 

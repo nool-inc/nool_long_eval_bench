@@ -66,8 +66,6 @@ def _permissive_permission_config(workdir):
     return path
 
 
-opencode_adapter._permission_config = _permissive_permission_config
-
 REPO = HERE.parent
 TASK = REPO / "tasks" / "brownfield_service"
 RESULTS = REPO / "results" / "trackg"
@@ -234,7 +232,9 @@ def run_cell(cell, base, parent, model, timeout_s, phase_a_timeout=None):
         TRANSCRIPTS.mkdir(parents=True, exist_ok=True)
         res = opencode_adapter.run(ws, text, model, max_turns=40,
                                    timeout_s=tmo, transcript_path=tp,
-                                   env=os.environ.copy())
+                                   env=os.environ.copy(),
+                                   permission_config=
+                                   _permissive_permission_config)
         prompts_run.append({"tag": tag,
                             "prompt_sha": sha(text),
                             "prompt_bytes": len(text)})

@@ -1,10 +1,73 @@
+import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import run_experiment
+import fleet_run
 
 
 class IntegrationEvidenceTests(unittest.TestCase):
+    def test_fleet_attempt_classification_separates_infrastructure(self):
+        base = {
+            "execution_ok": True,
+            "harness": "opencode",
+            "agents": {"t1": {"model_identity_matches": True}},
+            "owned_acceptance": {"t1": True},
+        }
+        self.assertEqual(
+            fleet_run.classify_fleet_attempt(base), "valid_agent_success")
+        failed = dict(base, owned_acceptance={"t1": False})
+        self.assertEqual(
+            fleet_run.classify_fleet_attempt(failed), "valid_agent_failure")
+        invalid = dict(base, evidence_error="missing transcript")
+        self.assertEqual(
+            fleet_run.classify_fleet_attempt(invalid), "infrastructure_invalid")
+        mismatch = dict(base, agents={
+            "t1": {"model_identity_matches": False}})
+        self.assertEqual(
+            fleet_run.classify_fleet_attempt(mismatch), "infrastructure_invalid")
+
+    def test_scoring_copies_nested_hidden_tests_and_removes_them(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            task_root = root / "task"
+            hidden = task_root / "hidden_tests" / "accept" / "t101"
+            workspace = root / "workspace"
+            hidden.mkdir(parents=True)
+            workspace.mkdir()
+            test_file = hidden / "t101_test.go"
+            test_file.write_text("package t101\n")
+            task = {"dir": task_root}
+            target = workspace / "accept" / "t101" / "t101_test.go"
+
+            def verify_hidden_tests_are_present(command, cwd, **kwargs):
+                self.assertEqual(cwd, workspace)
+                self.assertTrue(target.is_file())
+                return 0, "ok"
+
+            with mock.patch.object(
+                    run_experiment, "sh",
+                    side_effect=verify_hidden_tests_are_present) as mocked:
+                result = run_experiment.score(task, workspace)
+
+            self.assertEqual(mocked.call_count, 2)
+            self.assertTrue(result["build_ok"])
+            self.assertTrue(result["tests_ok"])
+            self.assertFalse(target.exists())
+            self.assertFalse((workspace / "accept" / "t101").exists())
+
+    def test_scoring_refuses_empty_hidden_test_tree(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            task_root = root / "task"
+            (task_root / "hidden_tests").mkdir(parents=True)
+            workspace = root / "workspace"
+            workspace.mkdir()
+
+            with self.assertRaisesRegex(FileNotFoundError, "hidden tests missing"):
+                run_experiment.score({"dir": task_root}, workspace)
+
     def test_integration_classification_covers_each_outcome(self):
         cases = (
             (0, False, "merged", "landed"),

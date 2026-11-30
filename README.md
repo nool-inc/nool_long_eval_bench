@@ -13,6 +13,7 @@ or agent coordination—and keeps its raw evidence separate.
 |---|---|
 | Understand the results | [Results overview](docs/findings/2026-11-01-benchmark-results.md) |
 | Review the study design | [Preregistered design](docs/superpowers/specs/2026-08-20-nool-benchmark-suite-design.md) |
+| Review the proposed buyer study | [Buyer-grade workspace v3 design](docs/superpowers/specs/2026-11-30-buyer-decision-study-v3.md) |
 | Audit the Codex setup | [Codex benchmark audit](docs/findings/2026-11-02-codex-benchmark-audit.md) |
 | Evaluate enterprise controls | [Enterprise benchmark profile](docs/enterprise-benchmarks.md) |
 | Run the free deterministic tests | `make trackB` |
@@ -40,6 +41,11 @@ same task + same model + same runtime
 
 ## What the evidence says so far
 
+This snapshot is current through **2026-11-30**. Earlier results remain part of
+the record; later admission attempts do not overwrite or reinterpret them.
+
+### Established earlier evidence
+
 - Nool prevented several merge, attribution, and recovery failures in the
   deterministic mechanism tests.
 - Nool’s governed landing path was slower than the comparable Git hook in the
@@ -48,18 +54,60 @@ same task + same model + same runtime
   both accepted all tickets.
 - With deliberately noisy footprints, Nool had a small lead, but that result
   has only two repetitions per condition.
-- Coding-agent and enterprise runs are integration pilots, not procurement
+- Coding-agent and enterprise runs remain integration pilots, not procurement
   evidence.
-- The 2026-11-29 OpenCode/Qwen Track C run is invalid for product comparison:
-  all four cells scored 0/5, the intended shell allowlist was overridden by
-  its catch-all rule, and the run transcripts were not retained. Track D
-  stopped before one complete pair, as required by its frozen stopping rule.
+- The 2026-11-29 OpenCode/Qwen Track C run remains invalid for product
+  comparison: all four cells scored 0/5, the intended shell allowlist was
+  overridden by its catch-all rule, and the run transcripts were not retained.
+  Track D stopped before one complete pair under its frozen stopping rule.
 
-There is no defensible single winner yet. See the
-[results overview](docs/findings/2026-11-01-benchmark-results.md) for numbers,
-sample sizes, and exclusions. The later Qwen run and its invalidation are
-documented in the
-[2026-11-29 Track C/D audit](docs/findings/2026-11-29-qwen-bcd-run.md).
+### Claude Sonnet 4.6 admission results
+
+The single-task Track C admission pair was valid:
+
+| Arm | Accepted | Wall time | Model cost |
+|---|---:|---:|---:|
+| Git | 1/1 | 32.8 s | $0.208413 |
+| Nool | 1/1 | 37.2 s | $0.222819 |
+
+The corrected 12-ticket Track D admission cells were also valid:
+
+| Arm | Owned acceptance | Wall time | Model cost |
+|---|---:|---:|---:|
+| `git_competitive_sdd` | 12/12 | 193.7 s | $2.4252 |
+| `nool_tasks_sdd_aram` | 12/12 | 700.9 s | $4.4221 |
+| `git_speckit` | 12/12 | 191.3 s | $2.4038 |
+| `nool_sdd_aram` | 12/12 | 322.4 s | $3.6049 |
+
+All four arms tied on owned acceptance and final repository health. In the
+primary admission comparison, the Nool task workflow used about 1.82 times the
+model cost and 3.62 times the wall time of competitive Git. One admission seed
+is useful plumbing evidence, not an efficacy estimate.
+
+An earlier `nool_tasks_sdd_aram` attempt reported 0/12 because the harness
+included the tracked `.nool/knot.bin` carrier in every task proposal. That
+attempt is retained but quarantined as infrastructure-invalid; it is not a
+product-quality outcome. See the
+[carrier invalidation note](results/trackc/invalidated_2026-11-30_nool-carrier-binary/NOTE.md).
+
+### Confirmatory status
+
+No valid confirmatory pair exists. The first 60-ticket Git attempt reached
+55/60 apparent acceptance but six agents received Bedrock HTTP 429 responses,
+making the complete run infrastructure-invalid. It cost $10.6528. The retry
+stopped early on the first detected rate limit, as intended; its complete cost
+was not reconciled. No matched Nool confirmatory arm ran.
+
+Consequently, the admission results do not establish a winner and the 55/60
+invalid run must not be used as comparative evidence.
+
+See the [results overview](docs/findings/2026-11-01-benchmark-results.md) for
+the earlier studies and the
+[2026-11-29 Track C/D audit](docs/findings/2026-11-29-qwen-bcd-run.md) for the
+Qwen invalidation. The retained Sonnet 4.6 ledgers are
+[`admission_runs.jsonl`](results/trackc/admission_runs.jsonl),
+[`fleet_runs.jsonl`](results/trackc/fleet_runs.jsonl), and
+[`sonnet46_spend.jsonl`](results/trackc/sonnet46_spend.jsonl).
 
 ## The workspace study
 
@@ -117,6 +165,39 @@ A passing preflight proves that the setup is internally consistent. It is not
 a benchmark result. Buyer evidence still requires the full matched run,
 notice/reply accounting, provider-failure invalidation, and replication on
 buyer-selected repositories.
+
+## Buyer-grade workspace study — prospective
+
+The frozen six-task workspace study and the smoke-ready
+`workspace-evolution-v2` artifacts remain unchanged. They are setup evidence,
+not paid benchmark results. The proposed v3 study is a new preregistration; it
+does not replace or retroactively change any earlier protocol or outcome.
+
+The planned workload has 24 executable tasks across `billing-api`,
+`checkout-web`, `usage-reports`, and `fraud-worker`, carried through four
+stateful episodes:
+
+1. Roll out integer minor-unit money, idempotency, and a compatible v2 charge
+   boundary across the provider and all consumers.
+2. Evolve the charge-event schema through a dual-publish compatibility window,
+   migrate consumers, and retire the old schema safely.
+3. Exercise compatible same-file edits, a disjoint-file semantic contract
+   conflict, and deliberately incomplete scope information.
+4. Recover from a compatibility rollback, an injected regression, an
+   edit-before-land worker interruption, and a submit-before-response
+   interruption.
+
+A separate deterministic governance lane will test secret detection,
+billing-code-without-test enforcement, scope rails, independent approval, and
+safe lookalike false positives against equivalent Git controls.
+
+Paid execution remains disabled until the fixture has real behavioral hidden
+tests, every task oracle rejects its starter and behavioral mutants, the full
+reference composition passes, longitudinal regressions are detected, all
+attempt and cost records reconcile, and the protocol is frozen and
+hash-pinned. The complete task matrix, controls, metrics, and buyer decision
+rule are in the
+[buyer-grade workspace v3 design](docs/superpowers/specs/2026-11-30-buyer-decision-study-v3.md).
 
 ## Run the benchmarks
 

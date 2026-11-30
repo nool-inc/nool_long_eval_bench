@@ -1,7 +1,7 @@
 commit_policy_hash: 2e8b563ff1a0f6d478257fc6a82b13ac853a3787b40d0cc00df2893e7522a5c1
 commit_policy_version: 1
 commit_template_hash: 686bd6f6d3f60a9716f8ca85195b61c4852e2e6d8a91cf7a01fc867d6252a9af
-intent: Fail fast on OpenCode Bedrock throttling
-knot_id: 5780fc51439c8ef697bb544eb8790b576e8b281723d55b8dfc1cccd7397c53bf
-solidified_at: 1796026338446
+intent: Preserve benchmark history and propose the buyer-grade workspace task design
+knot_id: 7175664779099b05319e8f385b3d26bfaa33626dac1ce2270e39f17fc8029f18
+solidified_at: 1796027916353
 thread: main

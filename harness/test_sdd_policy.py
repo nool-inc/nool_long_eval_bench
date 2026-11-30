@@ -3,7 +3,10 @@
 import tomllib
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
+import fleet_run
 from fleet_run import ARMS, SECRET_PATTERNS
 from protocol import REPO, load_protocol
 
@@ -18,6 +21,34 @@ POLICY_TO_GIT_LABELS = {
 
 
 class SDDPolicyTests(unittest.TestCase):
+    def test_task_proposal_excludes_nool_carrier(self):
+        calls = []
+
+        def fake_sh(cmd, cwd, timeout=300, check=False):
+            calls.append(cmd)
+            if cmd[:3] == ["git", "diff", "--name-only"]:
+                return 0, ".nool/knot.bin\nservice/users.go\n"
+            if cmd[:3] == ["git", "diff", "--binary"]:
+                self.assertEqual(cmd[-1], "service/users.go")
+                return 0, "ticket patch"
+            if cmd[:2] == ["nool", "propose"]:
+                return 0, "landed"
+            self.fail(f"unexpected command: {cmd}")
+
+        completed = SimpleNamespace(returncode=0, stdout="")
+        with (patch.object(fleet_run, "sh", side_effect=fake_sh),
+              patch.object(fleet_run.subprocess, "run", return_value=completed),
+              patch.dict(fleet_run.SDD_STATE["task_ids"],
+                         {"t1": "task-id"}, clear=True)):
+            code, _ = fleet_run._propose_task_branch(
+                Path("/unused"), {"id": "t1", "title": "ticket"},
+                "ticket_t1")
+
+        self.assertEqual(code, 0)
+        propose = next(cmd for cmd in calls if cmd[:2] == ["nool", "propose"])
+        self.assertNotIn(".nool/knot.bin", propose)
+        self.assertEqual(propose[propose.index("--binary") + 1], "skip")
+
     def test_new_protocol_is_frozen_and_pinned(self):
         protocol, digest, _ = load_protocol(
             REPO / "protocols" / "sdd_aram_v1.json")

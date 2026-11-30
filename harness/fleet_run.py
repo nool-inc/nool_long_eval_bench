@@ -982,22 +982,28 @@ def agent_ticket(ws, parent, ticket, model, run_id, adapter, arm, suffix=""):
 
 def _propose_task_branch(ws, ticket, branch):
     """Apply a completed Git branch and land it as one task-bound Nool Knot."""
-    diff_code, patch = sh(
-        ["git", "diff", "--binary", f"main...{branch}", "--"], ws,
-        timeout=120)
     names_code, names_out = sh(
         ["git", "diff", "--name-only", f"main...{branch}", "--"], ws,
         timeout=120)
-    paths = [line for line in names_out.splitlines() if line.strip()]
-    if diff_code != 0 or names_code != 0 or not paths:
+    paths = [line for line in names_out.splitlines()
+             if line.strip() and not line.startswith(".nool/")]
+    if names_code != 0 or not paths:
         return 1, "task branch has no applicable diff"
+    diff_code, patch = sh(
+        ["git", "diff", "--binary", f"main...{branch}", "--", *paths], ws,
+        timeout=120)
+    if diff_code != 0:
+        return diff_code, patch
     applied = subprocess.run(
         ["git", "apply", "--whitespace=nowarn", "-"], cwd=str(ws), env=ENV,
         input=patch, text=True, stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT, timeout=120)
     if applied.returncode != 0:
         return applied.returncode, applied.stdout
-    cmd = ["nool", "propose", "--path", *paths, "--task",
+    # Task transitions legitimately update the tracked binary carrier before
+    # integration. The authored paths above are explicit and exclude .nool/;
+    # skip that dirty carrier rather than embedding it in every ticket Knot.
+    cmd = ["nool", "propose", "--path", *paths, "--binary", "skip", "--task",
            SDD_STATE["task_ids"][ticket["id"]], "--intent",
            f"Ticket {ticket['id']}: {ticket['title']}", "--why",
            "Implement the frozen Git/Markdown SDD task under active ARAM",

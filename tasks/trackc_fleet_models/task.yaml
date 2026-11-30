@@ -1,0 +1,8 @@
+id: trackc_fleet_models
+language: go
+description: Add independent user and order model fields to a Go service.
+spec_detail: high
+multi_agent_k: 2
+timeouts:
+  agent_seconds: 600
+  score_seconds: 120

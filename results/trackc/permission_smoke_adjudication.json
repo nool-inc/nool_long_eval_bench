@@ -1,0 +1,50 @@
+{
+  "schema": "permission-smoke-adjudication/v1",
+  "smoke_id": "opencode-permissions-sonnet46-admission-cli-retry1",
+  "classification": "admission_smoke_verified",
+  "product_comparison_evidence": false,
+  "prior_attempt": {
+    "smoke_id": "opencode-permissions-sonnet46-admission",
+    "classification": "infrastructure_invalid",
+    "model_call_made": false,
+    "cost_usd": 0.0,
+    "transcript_path": "results/trackc/transcripts/permission_smoke_sonnet46.jsonl",
+    "transcript_sha256": "3d1a1381cf050735504ae3a8a4b2e05f9b2467549f91821d282b64e2871d5336",
+    "reason": "The OpenCode v2.4.0 CLI rejected the unsupported --dir invocation before starting a model session."
+  },
+  "model_requested": "amazon-bedrock/us.anthropic.claude-sonnet-4-6",
+  "model_reported": "amazon-bedrock/us.anthropic.claude-sonnet-4-6",
+  "model_identity_matches": true,
+  "opencode_version": "opencode v2.4.0",
+  "required_command_checks": {
+    "go build ./...": {
+      "exit_code": 0
+    },
+    "go test ./...": {
+      "exit_code": 0
+    },
+    "git status --short": {
+      "exit_code": 0
+    },
+    "nool status --compact": {
+      "exit_code": 0
+    }
+  },
+  "cost_usd": 0.106364,
+  "source_ledger": {
+    "path": "results/trackc/permission_smokes.jsonl",
+    "sha256": "e5bbc3a7957e3d5d9ad73af965d3adddc0fac18e582a2f6348b9c3bf53cc0333",
+    "note": "The original row is preserved; its parser failed to extract shell command inputs and model identity."
+  },
+  "transcript": {
+    "path": "results/trackc/transcripts/permission_smoke_sonnet46_cli_retry1.jsonl",
+    "sha256": "7e1289c0278ba856a4ec6e70d42d96eae99d1a4e78c42497153389659442788e",
+    "bytes": 12326
+  },
+  "sanitized_session_export": {
+    "path": "results/trackc/transcripts/permission_smoke_sonnet46_cli_retry1.session.json",
+    "sha256": "1e2daaae57452bc55355afc63e994f0fd8305e2bcc59ee134b26d5776c6e1ed7",
+    "bytes": 9236
+  },
+  "adjudication": "The raw OpenCode transcript records all four required shell commands with exit code 0. The sanitized session export reports exactly one provider/model identity, matching the pinned Bedrock model. The successful smoke is retained as permission/model preflight evidence only; it is not included in agent-quality outcomes."
+}

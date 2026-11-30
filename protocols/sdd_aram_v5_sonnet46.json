@@ -1,0 +1,190 @@
+{
+  "protocol_id": "sdd-aram-v5-bedrock-sonnet-4-6-decision",
+  "supersedes_protocol_id": "sdd-aram-v4-bedrock-sonnet-4-6-confirmatory",
+  "status": "frozen",
+  "frozen_utc": "2026-11-29T23:33:13Z",
+  "purpose": "Decision-focused paired comparison of dependency-aware Git task execution with Nool semantic task execution using OpenCode with Claude Sonnet 4.6 on AWS Bedrock.",
+  "credential_refresh": {
+    "source_profile": "default",
+    "provider_profile": "benchmark-bedrock",
+    "mechanism": "AWS CLI credential_process invokes aws configure export-credentials from the login-backed source profile for each OpenCode process.",
+    "login_session_max_hours": 12,
+    "maximum_model_session_seconds": 600,
+    "minimum_credential_ttl_seconds_at_admission": 721,
+    "expired_bearer_token_must_be_unset": true
+  },
+  "track_c": {
+    "task_ids": ["redux_go", "trackc_fleet_models"],
+    "cells": ["single_git", "single_nool", "multi_git", "multi_nool"],
+    "admission_task_ids": ["redux_go"],
+    "admission_cells": ["single_git", "single_nool"],
+    "admission_seed": 7,
+    "admission_reps_per_cell": 1,
+    "confirmatory_required": false,
+    "reps_per_cell": 4,
+    "agent_timeout_seconds": 600,
+    "pairing_unit": "task_id + repetition",
+    "cell_order_cycles": [
+      ["single_git", "single_nool", "multi_git", "multi_nool"],
+      ["single_nool", "multi_git", "multi_nool", "single_git"],
+      ["multi_git", "multi_nool", "single_git", "single_nool"],
+      ["multi_nool", "single_git", "single_nool", "multi_git"]
+    ],
+    "order_rule": "Seed-shuffle the four cyclic orders, then apply one per repetition; this counterbalances each cell's position exactly for each four-repetition block."
+  },
+  "primary_unit": "run",
+  "minimum_repetitions_per_arm_cell": 20,
+  "model_contract": {
+    "cli": "opencode v2.4.0",
+    "provider": "aws-bedrock",
+    "requested_model": "amazon-bedrock/us.anthropic.claude-sonnet-4-6",
+    "region": "us-east-1",
+    "execution": "Run OpenCode v2.4.0 from the isolated ticket-worktree cwd with --model amazon-bedrock/us.anthropic.claude-sonnet-4-6 --format json; the adapter does not use the unsupported --dir flag.",
+    "identity_attestation": "Sanitized OpenCode session export model/provider metadata plus the exact Bedrock inference-profile argument"
+  },
+  "pairing": {
+    "unit": "pair_id",
+    "require_explicit_shuffle_seed": true,
+    "seeds": [7, 19, 31, 43, 59, 71, 83, 97, 109, 127, 139, 151, 163, 179, 191, 211, 223, 239, 251, 263],
+    "arm_orders": [
+      ["git_competitive_sdd", "nool_tasks_sdd_aram"],
+      ["nool_tasks_sdd_aram", "git_competitive_sdd"]
+    ],
+    "confirmatory_arms": ["git_competitive_sdd", "nool_tasks_sdd_aram"],
+    "confirmatory_worker_count": 12,
+    "admission_worker_count": 12,
+    "admission_ticket_limit": 12,
+    "counterbalance_rule": "Alternate the two arm orders over the 20 seeded pairs so each arm runs first exactly 10 times.",
+    "same_within_pair": ["repository", "language", "corpus", "n_workers", "model", "harness", "ticket_tier", "footprint_source", "footprint_noise", "shuffle_seed", "ticket_order"]
+  },
+  "admission": {
+    "track_d_seed": 1,
+    "track_d_arm_order": ["git_competitive_sdd", "git_speckit", "nool_sdd_aram", "nool_tasks_sdd_aram"],
+    "track_d_order_rule": "Shuffle track_d_arm_order with random.Random(track_d_seed) once before executing the admission arms; record the realized order.",
+    "track_d_required_arms": ["git_competitive_sdd", "git_speckit", "nool_sdd_aram", "nool_tasks_sdd_aram"],
+    "max_spend_usd": 100,
+    "rule": "Complete and verify the Track C Git/Nool pair first. Then complete one four-arm Track D seed. Start confirmatory pairs only when all admission attempts have exact model identity, valid refreshed credentials, successful execution, transcripts, scoring, and evidence bundles."
+  },
+  "decision_threshold": {
+    "question": "Under realistic, high-contention work, does Nool's semantic task workflow increase correctly accepted work enough to justify its added cost and latency?",
+    "minimum_worthwhile_owned_acceptance_improvement": 0.10,
+    "maximum_acceptable_cost_per_owned_acceptance_ratio": 1.20,
+    "maximum_acceptable_workflow_time_ratio": 1.20,
+    "decision_rule": "Adopt only if the paired owned-acceptance point estimate is at least +10 percentage points, its 95% confidence interval excludes zero in the positive direction, and point-estimated cost per owned acceptance and workflow time are each no more than 1.20x the Git control. Otherwise report no-go or inconclusive according to the interval and missing-cost rules."
+  },
+  "sample_size_plan": {
+    "confirmatory_pairs": 20,
+    "planning_paired_sd_owned_acceptance": 0.15,
+    "target_effect": 0.10,
+    "test": "Two-sided paired t-test approximation at alpha=0.05, 80% power; 20 pairs yield approximately 80.7% power for a 10 percentage-point paired effect when the paired SD is 0.15.",
+    "sensitivity": {
+      "paired_sd_0_10": 10,
+      "paired_sd_0_15": 20,
+      "paired_sd_0_20": 34
+    },
+    "evidence_limit": "No directly comparable Sonnet 4.6 paired pilot exists; the SD is a planning assumption, not an empirical estimate. Report sensitivity and treat results as inconclusive if observed uncertainty remains too wide."
+  },
+  "corpus_contract": {
+    "tickets_file": "tickets_v3.json",
+    "sha256": "f6ef48aeaf85f2f75edb8d1473ab273f210e9cf8ac883ee2408993b16b1db8b0",
+    "corpus": "v3.1",
+    "confirmatory_ticket_count": 60,
+    "declared_overlapping_ticket_pairs": 122,
+    "admission_ticket_limit": 12,
+    "admission_slice_overlapping_pairs": 13,
+    "footprint_source": "author-oracle",
+    "selection_rationale": "The SDD-specific 12-ticket corpus has only one overlapping pair and is not sufficiently contention-rich. The pinned 60-ticket v3.1 corpus has 122 overlapping pairs; its first 12 tickets provide a deterministic low-cost admission slice with 13 overlaps."
+  },
+  "primary_estimands": {
+    "owned_acceptance_rate": "Mean per-run share of tickets whose own landed commit passes its hidden acceptance test.",
+    "workflow_throughput_owned_per_min": "Owned accepted changes per minute including setup and execution.",
+    "bedrock_reported_cost_per_owned_acceptance": "Exploratory OpenCode-reported Bedrock cost divided by owned accepted changes; reconcile separately with the AWS bill."
+  },
+  "published_token_price_reference": {
+    "source": "AWS Bedrock pricing excerpt supplied by the operator",
+    "rates_as_of": "2026-11-29",
+    "pricing_tier": "On-Demand, Global Cross-region Inference",
+    "region_label": "US East (Ohio)",
+    "units": "USD per 1M tokens",
+    "rates": {
+      "input": 3.0,
+      "output": 15.0,
+      "cache_write_5m": 3.75,
+      "cache_write_1h": 6.0,
+      "cache_read": 0.3
+    },
+    "rule": "Reference pricing only. Retain OpenCode-reported Bedrock cost as the run metric; do not infer billed cost from token counts because the adapter does not distinguish cache-write duration and the active US cross-region profile may have different rate presentation."
+  },
+  "primary_comparisons": [["git_competitive_sdd", "nool_tasks_sdd_aram"]],
+  "secondary_comparisons": [],
+  "factorial_cells": {
+    "git_sdd": {"sdd": true, "nool": false, "aram": false, "nool_tasks": false, "runner_arm": "git_sdd"},
+    "git_speckit": {"sdd": true, "nool": false, "aram": false, "nool_tasks": false, "structured_dependency_dag": true, "runner_arm": "git_speckit"},
+    "git_competitive": {"sdd": false, "nool": false, "aram": false, "nool_tasks": false, "strong_git_baseline": true, "runner_arm": "git_competitive"},
+    "git_competitive_sdd": {"sdd": true, "nool": false, "aram": false, "nool_tasks": false, "strong_git_baseline": true, "runner_arm": "git_competitive_sdd"},
+    "nool_sdd_aram": {"sdd": true, "nool": true, "aram": true, "nool_tasks": false, "runner_arm": "nool_sdd_aram"},
+    "nool_tasks_sdd_aram": {"sdd": true, "nool": true, "aram": true, "nool_tasks": true, "semantic_plan": true, "agent_runtime": "opencode", "runner_arm": "nool_tasks_sdd_aram"}
+  },
+  "required_corpus_fields": ["corpus", "language", "repository", "source_kind", "footprint_source", "commands", "tickets"],
+  "required_commands": ["build", "test", "accept"],
+  "required_metrics": ["acceptance", "acceptance_conditional", "owned_acceptance", "throughput_accepted_per_min", "throughput_owned_per_min", "workflow_throughput_owned_per_min", "wall_ms", "workflow_wall_ms", "cost_usd", "cost_per_owned_acceptance_usd", "final_health", "integration", "methodology", "governance_setup", "task_ledger_metrics", "dependency_metrics", "policy_metrics", "pair_id", "ticket_order"],
+  "required_controls": {
+    "dependency_dag": false,
+    "three_module_dependency_chain": false,
+    "conflicting_task_footprints": true,
+    "gold_empty_and_predecessor_validation": false,
+    "disjoint_dependency_scopes": false,
+    "exact_conflict_oracle": false,
+    "same_dependency_dag_within_pair": false,
+    "scripted_runs_are_smoke_only": true
+  },
+  "budget": {
+    "user_confirmed_total_usd": 600,
+    "admission_seed_cap_usd": 100,
+    "reserve_before_starting_another_arm_usd": 30,
+    "scope": "Combined paid Track C and Track D runs; deterministic Track B is excluded.",
+    "planning_estimate": {
+      "historical_reference_model": "claude-sonnet-5",
+      "historical_median_per_60_ticket_run_usd": 8.4,
+      "sonnet_4_6_to_sonnet_5_price_ratio": 1.5,
+      "estimated_cost_per_full_run_usd": 12.6,
+      "confirmatory_runs": 40,
+      "estimated_confirmatory_cost_usd": 504,
+      "limitation": "Historical run costs are for a different protocol/model and only inform a rough cap check; the shared ledger and hard budget guard are authoritative."
+    },
+    "guard": "Check the shared Sonnet spend ledger before every run. Stop at the admission or confirmatory phase cap, or when cumulative spend plus the $30 reserve reaches the confirmed total."
+  },
+  "stopping_rules": {
+    "launch_only_with_confirmed_provider_budget_usd": 600,
+    "confirmatory_batch_budget_cap_usd": 570,
+    "admission_seed_budget_cap_usd": 100,
+    "halt_on_rate_limit_auth_or_model_error": true,
+    "halt_on_model_identity_mismatch": true,
+    "record_every_attempt": true,
+    "no_outcome_based_reruns": true,
+    "infrastructure_retry_requires_invalidating_the_entire_pair": true,
+    "admission_gate": "Complete the Track C single-agent Git/Nool permission pair first, then one complete four-arm Track D seed. Proceed to the 20 confirmatory pairs only if admission has exact model identity, refreshed credentials, successful execution, transcripts, scoring, and self-contained evidence bundles."
+  },
+  "analysis_rules": {
+    "never_treat_tickets_as_independent_replicates": true,
+    "paired_inference_unit": "pair_id",
+    "report_paired_effect_and_95pct_bootstrap_interval": true,
+    "exclude_infrastructure_invalid_attempts_from_agent_quality_estimates": true,
+    "retain_infrastructure_invalid_attempts_in_attempt_ledger": true,
+    "exclude_scripted_adapter_from_evidence": true,
+    "exclude_all_v1_v2_and_pilot_runs": true,
+    "exclude_admission_seed_from_primary_inference": true,
+    "report_all_attempted_runs": true,
+    "require_explicit_shuffle_seed": true,
+    "require_pair_id_match_for_primary_comparisons": true,
+    "report_paired_effect_and_95pct_interval": true,
+    "bedrock_reported_cost_is_not_reconciled_cloud_billing": true,
+    "stratify_by": ["repository", "language", "corpus", "n_workers", "model", "harness", "ticket_tier", "footprint_source", "footprint_noise"]
+  },
+  "notes": [
+    "This Sonnet 4.6 v5 decision study supersedes the unstarted v4 preregistration before confirmatory data collection; it must not be pooled with Qwen v3 or earlier pilots.",
+    "Track C first runs one paired Git/Nool permission-and-workflow admission task; Track D first runs one complete four-arm admission seed on the high-contention corpus slice. Admission records are excluded from confirmatory inference.",
+    "AWS credentials remain local; AWS_BEARER_TOKEN_BEDROCK must be unset for this run because the inherited bearer token is expired. The configured AWS profile is used in us-east-1.",
+    "Track C is admission-only; no broad Track C confirmatory rerun is planned. The four-arm Track D design is admission-only; confirmatory spending is restricted to git_competitive_sdd versus nool_tasks_sdd_aram on all 60 pinned tickets, with 12 workers. This estimates the full Nool semantic-task workflow package against a strong Git workflow, not the isolated effect of semantic planning alone."
+  ]
+}

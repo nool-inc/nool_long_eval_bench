@@ -2932,6 +2932,11 @@ def classify_fleet_attempt(record):
     if (record.get("fatal_error") or record.get("evidence_error")
             or not record.get("execution_ok")):
         return "infrastructure_invalid"
+    carrier_error = "Binary (non-UTF-8) files in proposal: .nool/knot.bin"
+    if any(carrier_error in line
+           for item in record.get("integration", [])
+           for line in item.get("merge_tail", [])):
+        return "infrastructure_invalid"
     if record.get("harness") == "opencode":
         agents = record.get("agents") or {}
         if any(agent.get("model_identity_matches") is not True

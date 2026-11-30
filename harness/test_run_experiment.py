@@ -27,6 +27,14 @@ class IntegrationEvidenceTests(unittest.TestCase):
             "t1": {"model_identity_matches": False}})
         self.assertEqual(
             fleet_run.classify_fleet_attempt(mismatch), "infrastructure_invalid")
+        carrier_failure = dict(base, integration=[{
+            "merge_tail": [
+                "Error: Binary (non-UTF-8) files in proposal: .nool/knot.bin"
+            ]
+        }])
+        self.assertEqual(
+            fleet_run.classify_fleet_attempt(carrier_failure),
+            "infrastructure_invalid")
 
     def test_scoring_copies_nested_hidden_tests_and_removes_them(self):
         with tempfile.TemporaryDirectory() as tmp:
